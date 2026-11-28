@@ -162,6 +162,7 @@ export function HandFootTable({ view, names, onAction, onExit, error, subtitle, 
   const opponents = partners ? [1] : Array.from({ length: n - 1 }, (_, i) => i + 1);
   const sideName = side => (partners ? (side === 0 ? 'Us' : 'Them') : side === 0 ? 'You' : names[side]);
   const hand = sortHand(view.hands[0]);
+  const drawn = view.drawn ?? [];                              // the 2 cards you just drew (lit up until you discard)
   const selected = picked.filter(id => hand.some(c => c.id === id));   // (cards that have left your hand drop out)
   const playing = view.phase === 'draw' || view.phase === 'play';
   // Your own turn (not while you're waiting for your partner's answer about going out)…
@@ -327,9 +328,13 @@ export function HandFootTable({ view, names, onAction, onExit, error, subtitle, 
       <div ref={handRow} className="flex flex-wrap justify-center content-start gap-y-3 pt-5 pl-3 md:pl-8">
         {hand.map(c => {
           const isSelected = selected.includes(c.id);
+          const justDrawn = yourTurn && drawn.includes(c.id);
           return (
-            <div key={c.id} className={`-ml-3 md:-ml-8 transition-transform ${isSelected ? '-translate-y-4' : ''}`}>
-              <HFCard card={c} selected={isSelected} onClick={yourTurn ? () => toggle(c.id) : undefined} />
+            <div key={c.id} className={`relative -ml-3 md:-ml-8 transition-transform ${isSelected ? '-translate-y-4' : ''}`}>
+              <div className={justDrawn ? 'rounded-xl ring-4 ring-sky-300 shadow-lg shadow-sky-300/50' : ''}>
+                <HFCard card={c} selected={isSelected} onClick={yourTurn ? () => toggle(c.id) : undefined} />
+              </div>
+              {justDrawn && <span className="pointer-events-none absolute -top-2.5 left-0.5 rounded-full bg-sky-300 px-1.5 text-[9px] md:text-[10px] font-bold text-sky-950">NEW</span>}
             </div>
           );
         })}

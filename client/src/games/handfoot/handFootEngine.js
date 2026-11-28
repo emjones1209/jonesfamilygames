@@ -147,6 +147,7 @@ export function viewFor(s, seat) {
   return {
     ...s,
     robotPlan: undefined, turnStart: undefined,          // (left out when sent)
+    drawn: s.turn === seat ? s.drawn ?? [] : [],         // (what someone else drew stays secret)
     hands: s.hands.map((h, i) => (i === seat ? h : hide(h))),
     feet: s.feet.map(hide),
     stock: hide(s.stock),
