@@ -532,11 +532,23 @@ describe('Hand and Foot game engine', () => {
     expect(checked).toBeGreaterThan(500);
   });
 
+  it('remembers the two cards just drawn, for that player only, until they discard', () => {
+    let s = newGame();
+    const seat = s.turn;
+    const top = s.stock.slice(-2).map(c => c.id);
+    s = act(s, { type: 'draw', seat });
+    expect([...s.drawn].sort()).toEqual([...top].sort());
+    expect(viewFor(s, seat).drawn).toEqual(s.drawn);
+    expect(viewFor(s, (seat + 1) % 4).drawn).toEqual([]);
+    s = act(s, { type: 'discard', seat, id: s.hands[seat][0].id });
+    expect(s.drawn).toEqual([]);
+  });
+
   it('plays three-player games, everyone for themselves', () => {
     const start = newGame({ players: 3 });
     expect(start.hands).toHaveLength(3);
     expect(start.melds).toHaveLength(3);
-    expect(count(start)).toBe(216);                              // four decks
+    expect(count(start)).toBe(324);                              // six decks
     const s = autoplay(start, ['hard', 'medium', 'easy']);
     expect(s.phase).toBe('gameOver');
     expect(s.scores).toHaveLength(3);

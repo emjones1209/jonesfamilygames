@@ -4,8 +4,9 @@
  * "Side" below means a partnership, or a single player when there are three.
  * A close cousin of Canasta, with the common house rules:
  *
- * - One more deck than players, with their jokers (270 cards for four players,
- *   216 for three). Everyone is dealt a hand and a
+ * - Five decks with their jokers (270 cards) for four players; an odd number
+ *   playing each for themselves get two more decks than players (Jones family
+ *   rules, so the stock lasts — 324 cards for three). Everyone is dealt a hand and a
  *   foot of 11 cards each; you play your hand, then pick up your foot.
  * - Jokers and 2s are wild. 3s can't be melded, only discarded (a 3 on top
  *   blocks the pile). Red 3s stay in your hand (Jones family rules): each one
@@ -65,6 +66,8 @@ const BOOKS_NEEDED = '2 pure books and 3 impure books';     // (the Joneses' nam
 export const partnerOf = (s, seat) => (seat + 2) % s.players;   // (four players only)
 
 // ── Cards ────────────────────────────────────────────────────────────────────
+/** How many decks to play with: one more than players, plus two more for an odd number playing alone. */
+export const decksFor = players => (players === 4 ? 5 : players + 1 + (players % 2 ? 2 : 0));
 export function makeDeck(decks = 5) {
   const deck = [];
   for (let d = 1; d <= decks; d++) {
@@ -233,7 +236,7 @@ function placeCards(s, team, rank, cards, target = null) {
 }
 
 // ── Dealing ──────────────────────────────────────────────────────────────────
-export function dealRound({ players = 4, round = 0, dealer = players - 1, scores, deck = shuffle(makeDeck(players + 1)) } = {}) {
+export function dealRound({ players = 4, round = 0, dealer = players - 1, scores, deck = shuffle(makeDeck(decksFor(players))) } = {}) {
   const sides = players === 4 ? 2 : players;
   const each = (n, make) => Array.from({ length: n }, make);
   const s = {
@@ -252,6 +255,7 @@ export function dealRound({ players = 4, round = 0, dealer = players - 1, scores
     discardLog: [],                      // [{ seat, card }] (for the computer players)
     outBy: null,
     outAsk: null,                        // partners: has the player whose turn it is asked to go out? null | asking | yes | no
+    drawn: [],                           // ids of the 2 cards the player whose turn it is drew (to point them out)
   };
   for (let seat = 0; seat < players; seat++) {
     s.hands[seat] = s.stock.splice(-PILE_SIZE);
@@ -309,6 +313,7 @@ export function act(s, action) {
       const next = clone(s);
       const drawn = next.stock.splice(-2).reverse();
       next.hands[seat].push(...drawn);
+      next.drawn = drawn.map(c => c.id);
       if (!drawn.length) return endHand(next, null);         // the stock ran out
       return startPlay(next);
     }
@@ -394,6 +399,7 @@ export function act(s, action) {
       next.phase = 'draw';
       next.turnStart = null;
       next.outAsk = null;
+      next.drawn = [];
       return next;
     }
 
