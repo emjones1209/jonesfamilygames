@@ -86,6 +86,27 @@ async function migrate() {
       )
     `);
 
+    // Saved game logs (see routes/gameLogs.js), and each player's private link to them
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS game_logs (
+        id         TEXT PRIMARY KEY,
+        user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
+        game       TEXT NOT NULL,
+        game_key   TEXT NOT NULL,
+        title      TEXT,
+        body       TEXT NOT NULL,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW(),
+        UNIQUE (user_id, game_key)
+      )
+    `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS game_log_links (
+        user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        key     TEXT UNIQUE NOT NULL
+      )
+    `);
+
     await client.query(`
       CREATE TABLE IF NOT EXISTS app_settings (
         name  TEXT PRIMARY KEY,

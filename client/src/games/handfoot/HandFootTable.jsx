@@ -4,7 +4,7 @@
  * with seat 2 when four play; with three, everyone plays for themselves.
  * Used by the single-player game and by play-together tables.
  */
-import { useState, useRef, useLayoutEffect } from 'react';
+import { useState, useRef, useLayoutEffect, useEffect } from 'react';
 import { ArrowLeft, ScrollText, X } from 'lucide-react';
 import { PlayingCard } from '../../components/PlayingCard';
 import { CARD_BOX } from '../../components/cardSizes';
@@ -19,6 +19,8 @@ import {
 } from './handFootRules';
 import { logFor } from './handFootEngine';
 import { logRounds, logText } from './handFootLog';
+import { coachRound } from './handFootCoach';
+import api from '../../utils/api';
 
 const BG = 'from-game-bg to-cyan-900';
 const SUIT = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' };
@@ -150,14 +152,14 @@ function describe(m, names) {
  * the round is over, then everything shows — the deal, every draw and what everyone was
  * left holding — so you can check the computer players play fair. Can be saved as text.
  */
-function MoveLog({ view, names, className = '', showLabel = false }) {
+function MoveLog({ view, names, about, className = '', showLabel = false }) {
   const [open, setOpen] = useState(false);
   const end = useRef(null);
   const log = logFor(view, 0);
   const rounds = logRounds(log, names);
   useLayoutEffect(() => { if (open) end.current?.scrollIntoView({ block: 'end' }); }, [open]);
   const save = () => {
-    const url = URL.createObjectURL(new Blob([logText(log, names)], { type: 'text/plain' }));
+    const url = URL.createObjectURL(new Blob([logText(log, names, { players: view.players, about })], { type: 'text/plain' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `hand-and-foot-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.txt` });
     document.body.appendChild(a); a.click(); a.remove();
     URL.revokeObjectURL(url);
@@ -188,9 +190,11 @@ function MoveLog({ view, names, className = '', showLabel = false }) {
                       <li key={i} className={`text-sm leading-snug ${l.seat === 0 ? 'text-white' : l.seat == null ? 'text-amber-300' : 'text-white/70'}`}>{l.text}</li>
                     ))}
                   </ol>
+                  <CoachNotes notes={coachRound(log, r.round, names, view.players)} className="mt-2" />
                 </section>
               ))}
               <div ref={end} />
+              <ClaudeLink />
             </div>
             <div className="px-5 py-3 border-t border-white/10 flex gap-2">
               <button onClick={save} className="flex-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold py-2.5 min-h-[44px]">Save as text</button>
@@ -206,6 +210,55 @@ function MoveLog({ view, names, className = '', showLabel = false }) {
   );
 }
 
+const NOTE_ICON = { tip: '💡', fact: '📋', good: '✅' };
+
+/** The coach's notes on a finished round (see handFootCoach.js). */
+function CoachNotes({ notes, className = '' }) {
+  if (!notes.length) return null;
+  return (
+    <div className={`rounded-xl bg-white/5 border border-white/10 p-3 text-left ${className}`}>
+      <p className="text-game-gold text-xs font-bold mb-1">🧑‍🏫 Coach</p>
+      <ul className="space-y-1">
+        {notes.map((n, i) => <li key={i} className="text-white/85 text-xs md:text-sm leading-snug">{NOTE_ICON[n.kind]} {n.text}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * Your private link to your saved games (saved at the end of every round: see
+ * server/routes/gameLogs.js) — to paste into a chat with Claude, to look over them together.
+ */
+function ClaudeLink() {
+  const [link, setLink] = useState(null);
+  const [status, setStatus] = useState('');
+  const fetchLink = reset => {
+    setStatus('…');
+    (reset ? api.post('/game-logs/link/reset') : api.get('/game-logs/link'))
+      .then(({ data }) => { setLink(data.url); setStatus(reset ? 'New link made: the old one no longer works.' : ''); })
+      .catch(() => setStatus('Couldn\'t get your link — try again in a moment.'));
+  };
+  const copy = () => navigator.clipboard?.writeText(link).then(() => setStatus('Copied! Paste it into your chat with Claude.'), () => setStatus('Select the link above to copy it.'));
+  return (
+    <section className="rounded-xl bg-white/5 border border-white/10 p-3">
+      <p className="text-white text-sm font-semibold mb-1">🤖 Look over your games with Claude</p>
+      <p className="text-white/60 text-xs mb-2">Every round you finish is saved. Paste your private link into a chat with Claude and ask it to look over your games. Anyone with the link can read them, so share it only with Claude — you can make a new one at any time.</p>
+      {link ? (
+        <>
+          <p className="text-white text-xs break-all bg-black/30 rounded-lg p-2 mb-2 select-all">{link}</p>
+          <div className="flex gap-2">
+            <button onClick={copy} className="flex-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold min-h-[40px]">Copy link</button>
+            <button onClick={() => fetchLink(true)} className="flex-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/70 text-sm min-h-[40px]">New link</button>
+          </div>
+        </>
+      ) : (
+        <button onClick={() => fetchLink(false)} className="w-full rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold min-h-[40px]">Show my link for Claude</button>
+      )}
+      {status && <p className="text-white/60 text-xs mt-2">{status}</p>}
+    </section>
+  );
+}
+
 /**
  * @param view        game view with the viewer as seat 0
  * @param names       display name for each seat (seat 0 = the viewer, usually "You")
@@ -213,8 +266,9 @@ function MoveLog({ view, names, className = '', showLabel = false }) {
  * @param subtitle    shown after the game's name (e.g. the difficulty)
  * @param reactions   seat → emoji being shown right now
  * @param overlay     extra content drawn over the table (e.g. the reactions bar)
+ * @param about       lines about the game for its saved log (who the robots are, how hard they play)
  */
-export function HandFootTable({ view, names, onAction, onExit, error, subtitle, reactions = {}, overlay, gameOverActions }) {
+export function HandFootTable({ view, names, onAction, onExit, error, subtitle, reactions = {}, overlay, gameOverActions, about = [] }) {
   const [picked, setSelected] = useState([]);                 // ids of your selected cards
   const [note, setNote] = useState(null);                     // a hint of yours, until the next move
   const [peeking, setPeeking] = useState(false);              // looking at the top of the pile (Jones family rules)
@@ -288,6 +342,26 @@ export function HandFootTable({ view, names, onAction, onExit, error, subtitle, 
     el.style.minHeight = `${el.offsetHeight}px`;
   });
   const result = view.result;
+  const logAbout = [
+    `Played ${new Date().toLocaleString()}${subtitle ? ` · ${subtitle}` : ''}`,
+    `Seats clockwise: ${names.slice(0, n).join(', ')}${partners ? ` · partners: ${names[0]} & ${names[2]} vs ${names[1]} & ${names[3]}` : ''}`,
+    ...about,
+  ];
+  const coach = result ? coachRound(logFor(view, 0), view.round, names, n) : [];
+
+  // At the end of every round, the game's log so far is saved (to look back over, with
+  // Claude too: see ClaudeLink). Only finished rounds: nothing secret leaves a round in play.
+  const savedRound = useRef(null);
+  useEffect(() => {
+    if (!result || !view.gameId) return;
+    const key = `${view.gameId}:${view.round}`;
+    if (savedRound.current === key) return;
+    savedRound.current = key;
+    const title = `Hand and Foot · ${new Date().toLocaleDateString()} · ${partners ? `${names[0]} & ${names[2]} vs ${names[1]} & ${names[3]}` : names.slice(0, n).join(', ')} · round ${view.round + 1} of ${ROUNDS}`;
+    api.post('/game-logs', { game: 'handfoot', gameKey: view.gameId, title, body: logText(logFor(view, 0), names, { title, players: n, about: logAbout }) })
+      .catch(() => {});                                       // (saving is a nice extra: never in the way of the game)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, view.gameId, view.round]);
 
   return (
     <div className={`min-h-screen bg-gradient-to-br ${BG} p-3 flex flex-col gap-2 select-none`}>
@@ -297,7 +371,7 @@ export function HandFootTable({ view, names, onAction, onExit, error, subtitle, 
             <ArrowLeft size={20} />
           </button>
           <RulesButton game="handfoot" title="Hand and Foot" />
-          <MoveLog view={view} names={names} className="ml-1" />
+          <MoveLog view={view} names={names} about={logAbout} className="ml-1" />
         </div>
         <div className="text-white/80 text-sm font-semibold text-center min-w-0">
           <Wide>Hand and Foot · </Wide>Round {view.round + 1} of {ROUNDS}{subtitle && <Wide> · {subtitle}</Wide>}
@@ -488,7 +562,13 @@ export function HandFootTable({ view, names, onAction, onExit, error, subtitle, 
               <tr className="font-bold text-game-gold"><td className="text-left">Total</td>{view.scores.map((sc, side) => <td key={side}>{sc}</td>)}</tr>
             </tbody>
           </table>
-          <div className="flex justify-center mb-3"><MoveLog view={view} names={names} showLabel /></div>
+          {coach.length > 0 && (
+            <details className="mb-3 text-left" open={coach.some(c => c.kind === 'tip')}>
+              <summary className="text-game-gold text-sm font-semibold cursor-pointer">🧑‍🏫 Coach: {coach.filter(c => c.kind === 'tip').length || 'no'} tip{coach.filter(c => c.kind === 'tip').length === 1 ? '' : 's'} for you</summary>
+              <CoachNotes notes={coach} className="mt-2 max-h-48 overflow-y-auto" />
+            </details>
+          )}
+          <div className="flex justify-center mb-3"><MoveLog view={view} names={names} about={logAbout} showLabel /></div>
           {view.phase === 'handOver'
             ? <Button variant="gold" className="w-full" onClick={() => onAction({ type: 'nextHand' })}>Next round (first meld {minimumFor({ round: view.round + 1 })})</Button>
             : gameOverActions}

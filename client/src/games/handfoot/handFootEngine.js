@@ -18,19 +18,22 @@
  * A computer player plans its whole turn at once but plays it a step at a
  * time: the rest of the plan waits in `robotPlan`, which nobody is ever sent.
  */
-import { dealRound, act as rulesAct, scoreHand, teamOf, couldGoOutNow, nextSeat, partnerOf, topOfPile, isNatural, ROUNDS, TAKE } from './handFootRules.js';
+import { dealRound, act as rulesAct, scoreHand, teamOf, couldGoOutNow, nextSeat, partnerOf, topOfPile, isNatural, isWild, ROUNDS, TAKE } from './handFootRules.js';
 import { chooseDraw, choosePlay, chooseAnswer } from './handFootAI.js';
 
 const MOVES = ['draw', 'takePile', 'meld', 'undo', 'discard', 'askOut'];
 
-function deal({ players, scores, history, log = [] }, round, dealer) {
+function deal({ players, scores, history, log = [], gameId }, round, dealer) {
   const s = dealRound({ players, round, dealer, scores });
   const dealt = { round, kind: 'deal', dealer, hands: s.hands.map(ids), feet: s.feet.map(ids), up: s.discard[0].id };
-  return { ...s, history, log: [...log, dealt], moves: [], robotPlan: null, result: null, winners: null };
+  return { ...s, gameId, history, log: [...log, dealt], moves: [], robotPlan: null, result: null, winners: null };
 }
 
+/** A name for this game, so its saved log is updated round by round rather than saved again. */
+const gameId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
 export function newGame({ players = 4, dealer = players - 1 } = {}) {
-  return deal({ players, scores: undefined, history: [] }, 0, dealer);
+  return { ...deal({ players, scores: undefined, history: [] }, 0, dealer), gameId: gameId() };
 }
 
 // ── The move log ─────────────────────────────────────────────────────────────
@@ -44,6 +47,7 @@ const ids = cards => cards.map(c => c.id);
 
 function logEntries(before, after, seat, a) {
   const round = before.round;
+  const coach = coachNotes(before, seat, a);
   const entry = (() => {
     switch (a.type) {
       case 'draw': return after.phase === 'over' && !after.drawn?.length ? { kind: 'stockOut' } : { kind: 'draw', cards: after.drawn ?? [] };
@@ -55,9 +59,36 @@ function logEntries(before, after, seat, a) {
       default: return { kind: a.type };              // undo, askOut
     }
   })();
-  const out = [{ round, seat, ...entry }];
+  const out = [{ round, seat, ...entry, ...(coach && { coach }) }];
   if (!before.inFoot[seat] && after.inFoot[seat]) out.push({ round, seat, kind: 'foot', cards: ids(before.feet[seat]) });
   return out;
+}
+
+/**
+ * What the coach notices about a choice, at the moment it's made (for the round's report:
+ * see handFootCoach.js). Only from what the player could see — their own cards, the pile
+ * and the melds — so it's fair advice, not hindsight. Null when there's nothing to say.
+ *   draw:    the pile could have been taken (and the Hard computer player would have): { pile: [ids of the pair], size }
+ *   discard: { wild } threw away a wild card; { meldable } it could have gone on one of the side's melds
+ */
+function coachNotes(s, seat, a) {
+  try {
+    if (a.type === 'draw' && s.phase === 'draw') {
+      const best = chooseDraw(s, 'hard');
+      return best.type === 'takePile' ? { pile: best.ids, size: Math.min(s.discard.length, TAKE) } : null;
+    }
+    if (a.type === 'discard' && s.phase === 'play') {
+      const card = s.hands[seat].find(c => c.id === a.id);
+      if (!card) return null;
+      if (isWild(card)) return { wild: true };
+      const team = teamOf(s, seat);
+      // (a card of a rank the side has a meld of, once it's made its first meld, when keeping it was allowed)
+      if (isNatural(card) && s.initialDone[team] && s.melds[team].some(m => m.rank === card.rank)) {
+        try { rulesAct(s, { type: 'meld', ids: [card.id] }); return { meldable: true }; } catch { return null; }
+      }
+    }
+  } catch { /* advice is never worth breaking a move for */ }
+  return null;
 }
 
 /**
@@ -71,8 +102,11 @@ export function logFor(s, seat) {
   return (s.log ?? []).map(e => {
     if (!playing || e.round !== s.round) return e;
     if (e.kind === 'deal') return { ...e, hands: e.hands.map((h, i) => (i === seat ? h : hide(h))), feet: e.feet.map(hide) };
-    if ((e.kind === 'draw' || e.kind === 'foot') && e.seat !== seat) return { ...e, cards: hide(e.cards) };
-    return e;
+    // (Coaching on others' choices would give their cards away: it waits for the round's end too)
+    const { coach, ...rest } = e;
+    const mine = e.seat === seat;
+    if ((e.kind === 'draw' || e.kind === 'foot') && !mine) return { ...rest, cards: hide(e.cards) };
+    return mine || !coach ? e : rest;
   });
 }
 
@@ -145,7 +179,8 @@ function finishHand(s) {
   const last = s.round + 1 >= ROUNDS;
   const best = Math.max(...scores);
   // What everyone was left holding (it counts against them)
-  const ended = { round: s.round, kind: 'end', outBy: s.outBy, left: s.hands.map((h, seat) => ids([...h, ...s.feet[seat]])), totals: res.map(r => r.total) };
+  const ended = { round: s.round, kind: 'end', outBy: s.outBy, left: s.hands.map((h, seat) => ids([...h, ...s.feet[seat]])), totals: res.map(r => r.total),
+    books: res.map(r => ({ clean: r.clean, dirty: r.dirty })) };
   return {
     ...s, scores, robotPlan: null,
     log: [...(s.log ?? []), ended],
@@ -227,7 +262,7 @@ export function rotate(s, seat) {
       ...(e.seat != null && { seat: r(e.seat) }),
       ...(e.asker != null && { asker: r(e.asker) }),
       ...(e.hands && { hands: arr(e.hands), feet: arr(e.feet) }),
-      ...(e.left && { left: arr(e.left), totals: teams(e.totals), outBy: r(e.outBy) }),
+      ...(e.left && { left: arr(e.left), totals: teams(e.totals), books: e.books && teams(e.books), outBy: r(e.outBy) }),
     })),
     discardLog: s.discardLog.map(d => ({ ...d, seat: r(d.seat) })),
     moves: s.moves.map(m => ({ ...m, seat: r(m.seat), ...(m.asker != null && { asker: r(m.asker) }) })),

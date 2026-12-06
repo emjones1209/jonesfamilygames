@@ -437,6 +437,8 @@ export default function TablePage() {
 
   return (
     <game.Table view={view} names={names} error={error} reactions={shown} absent={absent}
+      // (for the saved game log: who's a robot, and how well robots play)
+      about={[`Robots (${table.level}): ${table.seats.map((seat, i) => (seat?.type === 'robot' || seat?.away ? names[(i - you + n) % n] : null)).filter(Boolean).join(', ') || 'none'}.`]}
       // The server fills in your real seat; anything counted from your seat is turned back first
       onAction={action => send('mp:action', { action: game.unrotate ? game.unrotate(action, you, n) : action })}
       onExit={() => navigate('/')}

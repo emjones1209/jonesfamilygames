@@ -4,6 +4,8 @@
  * Cards are named from their ids ("9-clubs-3" → 9♣, "JK-2-1" → Joker); a card the
  * viewer may not see yet is null and shows as 🂠.
  */
+import { coachRound } from './handFootCoach.js';
+
 const SUIT = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' };
 
 export function cardName(id) {
@@ -59,7 +61,21 @@ export function logRounds(log = [], names) {
   return rounds;
 }
 
-/** The whole log as plain text, to save. */
-export function logText(log, names, title = 'Hand and Foot') {
-  return [title, ...logRounds(log, names).flatMap(r => ['', `Round ${r.round + 1}`, ...r.lines.map(l => `  ${l.text}`)])].join('\n') + '\n';
+/**
+ * The whole log as plain text: to save, and what's kept on the server for looking back
+ * over a game (with Claude too). Each finished round ends with the score and the coach's notes.
+ */
+export function logText(log, names, { title = 'Hand and Foot', players = 4, about = [] } = {}) {
+  const ends = new Map((log ?? []).filter(e => e.kind === 'end').map(e => [e.round, e]));
+  const sideName = side => (players === 4 ? (side === 0 ? `${names[0]} & ${names[2]}` : `${names[1]} & ${names[3]}`) : names[side]);
+  const lines = [title, ...about];
+  for (const r of logRounds(log, names)) {
+    lines.push('', `Round ${r.round + 1}`, ...r.lines.map(l => `  ${l.text}`));
+    const end = ends.get(r.round);
+    if (!end) continue;
+    lines.push(`  Score this round: ${end.totals.map((t, side) => `${sideName(side)} ${t}`).join(', ')}`);
+    const notes = coachRound(log, r.round, names, players);
+    if (notes.length) lines.push(`  Coach (for ${names[0]}):`, ...notes.map(n => `    ${n.kind === 'tip' ? '•' : n.kind === 'good' ? '✓' : '–'} ${n.text}`));
+  }
+  return lines.join('\n') + '\n';
 }
