@@ -5,7 +5,7 @@
  * Used by the single-player game and by play-together tables.
  */
 import { useState, useRef, useLayoutEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ScrollText, X } from 'lucide-react';
 import { PlayingCard } from '../../components/PlayingCard';
 import { CARD_BOX } from '../../components/cardSizes';
 import { Button } from '../../components/Button';
@@ -17,6 +17,8 @@ import {
   act as rulesAct, sortHand, topOfPile, teamOf, minimumFor, meldedValue, valueOf, bookCount, booksToGo, canGoOut, couldGoOutNow,
   isWild, isBlackThree, isRedThree, isBook, isClean, ROUNDS, BOOK, CLEAN_BOOK, DIRTY_BOOK, RED_THREE, MIN_PILE, RANK_ORDER, TAKE,
 } from './handFootRules';
+import { logFor } from './handFootEngine';
+import { logRounds, logText } from './handFootLog';
 
 const BG = 'from-game-bg to-cyan-900';
 const SUIT = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' };
@@ -144,6 +146,67 @@ function describe(m, names) {
 }
 
 /**
+ * Every move of the game so far (see handFootLog.js): what others drew stays hidden until
+ * the round is over, then everything shows — the deal, every draw and what everyone was
+ * left holding — so you can check the computer players play fair. Can be saved as text.
+ */
+function MoveLog({ view, names, className = '', showLabel = false }) {
+  const [open, setOpen] = useState(false);
+  const end = useRef(null);
+  const log = logFor(view, 0);
+  const rounds = logRounds(log, names);
+  useLayoutEffect(() => { if (open) end.current?.scrollIntoView({ block: 'end' }); }, [open]);
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([logText(log, names)], { type: 'text/plain' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `hand-and-foot-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.txt` });
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <>
+      <button onClick={() => setOpen(true)} aria-label="Move log"
+        className={`flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 text-xs font-semibold min-h-[36px] min-w-[36px] shrink-0 ${className}`}>
+        <ScrollText size={14} /> <span className={showLabel ? '' : 'hidden md:inline'}>{showLabel ? 'Move log' : 'Log'}</span>
+      </button>
+      {open && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 text-left" onClick={() => setOpen(false)}>
+          <div className="bg-game-card border border-white/10 rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl"
+            onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-white/10">
+              <span className="text-white font-semibold">Move log</span>
+              <button onClick={() => setOpen(false)} className="text-white/50 hover:text-white p-2" aria-label="Close move log">
+                <X size={20} />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-5 py-3 space-y-4 select-text">
+              <p className="text-white/50 text-xs">Cards others draw stay hidden (🂠) until the round is over — then the whole round shows: the deal, every draw, and what everyone was left holding.</p>
+              {rounds.map(r => (
+                <section key={r.round}>
+                  <h3 className="text-game-gold font-bold mb-1">Round {r.round + 1}</h3>
+                  <ol className="space-y-0.5">
+                    {r.lines.map((l, i) => (
+                      <li key={i} className={`text-sm leading-snug ${l.seat === 0 ? 'text-white' : l.seat == null ? 'text-amber-300' : 'text-white/70'}`}>{l.text}</li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
+              <div ref={end} />
+            </div>
+            <div className="px-5 py-3 border-t border-white/10 flex gap-2">
+              <button onClick={save} className="flex-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold py-2.5 min-h-[44px]">Save as text</button>
+              <button onClick={() => setOpen(false)}
+                className="flex-1 rounded-xl bg-primary-600 hover:bg-primary-500 text-white font-semibold py-2.5 min-h-[44px]">
+                Back to the game
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
  * @param view        game view with the viewer as seat 0
  * @param names       display name for each seat (seat 0 = the viewer, usually "You")
  * @param onAction    called with an action for seat 0 (or a table action like nextHand)
@@ -234,6 +297,7 @@ export function HandFootTable({ view, names, onAction, onExit, error, subtitle, 
             <ArrowLeft size={20} />
           </button>
           <RulesButton game="handfoot" title="Hand and Foot" />
+          <MoveLog view={view} names={names} className="ml-1" />
         </div>
         <div className="text-white/80 text-sm font-semibold text-center min-w-0">
           <Wide>Hand and Foot · </Wide>Round {view.round + 1} of {ROUNDS}{subtitle && <Wide> · {subtitle}</Wide>}
@@ -424,6 +488,7 @@ export function HandFootTable({ view, names, onAction, onExit, error, subtitle, 
               <tr className="font-bold text-game-gold"><td className="text-left">Total</td>{view.scores.map((sc, side) => <td key={side}>{sc}</td>)}</tr>
             </tbody>
           </table>
+          <div className="flex justify-center mb-3"><MoveLog view={view} names={names} showLabel /></div>
           {view.phase === 'handOver'
             ? <Button variant="gold" className="w-full" onClick={() => onAction({ type: 'nextHand' })}>Next round (first meld {minimumFor({ round: view.round + 1 })})</Button>
             : gameOverActions}

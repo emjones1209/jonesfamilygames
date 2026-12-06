@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { newGame, act, waitingFor, robotAction, viewFor, rotate } from './handFootEngine';
+import { newGame, act, waitingFor, robotAction, viewFor, rotate, logFor } from './handFootEngine';
+import { logText, cardName } from './handFootLog';
 import { act as rulesAct, dealRound, makeDeck, isBook, isClean, scoreHand, canGoOut, booksToGo, MINIMUMS } from './handFootRules';
 
 function autoplay(s, levels = ['hard', 'medium', 'medium', 'easy'], until = () => false) {
@@ -576,5 +577,44 @@ describe('Hand and Foot game engine', () => {
       expect(r.scores).toEqual(seat % 2 ? [s.scores[1], s.scores[0]] : s.scores);
       expect(rotate(r, (4 - seat) % 4)).toEqual(s);
     }
+  });
+});
+
+describe('Hand and Foot move log', () => {
+  it('records the deal and every move, and keeps every card it names', () => {
+    const s = autoplay(newGame(), undefined, x => x.phase === 'handOver' || x.phase === 'gameOver');
+    expect(s.log[0]).toMatchObject({ round: 0, kind: 'deal' });
+    expect(s.log[0].hands.flat()).toHaveLength(44);
+    const kinds = new Set(s.log.map(e => e.kind));
+    for (const k of ['draw', 'meld', 'discard', 'end']) expect(kinds).toContain(k);
+    expect(s.log.at(-1)).toMatchObject({ kind: 'end', totals: s.history[0] });
+    // Every draw names two cards that were really drawn
+    expect(s.log.filter(e => e.kind === 'draw').every(e => e.cards.length === 2 && e.cards.every(Boolean))).toBe(true);
+  });
+
+  it('hides what others drew and the feet until the round is over', () => {
+    let s = newGame();
+    for (let i = 0; i < 40 && !(s.log.some(e => e.kind === 'draw' && e.seat === 1)); i++) s = act(s, robotAction(s, waitingFor(s), 'hard'));
+    const seen = logFor(s, 0);
+    expect(seen[0].hands[0].every(Boolean)).toBe(true);
+    expect(seen[0].hands[1].every(id => id === null)).toBe(true);
+    expect(seen[0].feet.flat().every(id => id === null)).toBe(true);
+    expect(seen.filter(e => e.kind === 'draw' && e.seat === 1).every(e => e.cards.every(id => id === null))).toBe(true);
+    expect(viewFor(s, 1).log[0].hands[1].every(Boolean)).toBe(true);
+    // Once the hand is over, everything shows
+    const over = autoplay(s, undefined, x => x.phase === 'handOver' || x.phase === 'gameOver');
+    expect(logFor(over, 0)).toEqual(over.log);
+  });
+
+  it('turns round with the table, and reads as words', () => {
+    const s = autoplay(newGame(), undefined, x => x.phase === 'handOver');
+    const turned = rotate(viewFor(s, 1), 1);
+    expect(turned.log[0].hands[0]).toEqual(s.log[0].hands[1]);
+    const text = logText(turned.log, ['You', 'Ann', 'Bo', 'Cy']);
+    expect(text).toMatch(/Round 1/);
+    expect(text).toMatch(/discards? /);
+    expect(text).not.toMatch(/undefined/);
+    expect(cardName('9-clubs-3')).toBe('9♣');
+    expect(cardName('JK-2-1')).toBe('Joker');
   });
 });
