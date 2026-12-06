@@ -18,17 +18,96 @@
  * A computer player plans its whole turn at once but plays it a step at a
  * time: the rest of the plan waits in `robotPlan`, which nobody is ever sent.
  */
-import { dealRound, act as rulesAct, scoreHand, teamOf, couldGoOutNow, nextSeat, partnerOf, topOfPile, isNatural, ROUNDS, TAKE } from './handFootRules.js';
+import { dealRound, act as rulesAct, scoreHand, teamOf, couldGoOutNow, nextSeat, partnerOf, topOfPile, isNatural, isWild, ROUNDS, TAKE } from './handFootRules.js';
 import { chooseDraw, choosePlay, chooseAnswer } from './handFootAI.js';
 
 const MOVES = ['draw', 'takePile', 'meld', 'undo', 'discard', 'askOut'];
 
-function deal({ players, scores, history }, round, dealer) {
-  return { ...dealRound({ players, round, dealer, scores }), history, moves: [], robotPlan: null, result: null, winners: null };
+function deal({ players, scores, history, log = [], gameId }, round, dealer) {
+  const s = dealRound({ players, round, dealer, scores });
+  const dealt = { round, kind: 'deal', dealer, hands: s.hands.map(ids), feet: s.feet.map(ids), up: s.discard[0].id };
+  return { ...s, gameId, history, log: [...log, dealt], moves: [], robotPlan: null, result: null, winners: null };
 }
 
+/** A name for this game, so its saved log is updated round by round rather than saved again. */
+const gameId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
 export function newGame({ players = 4, dealer = players - 1 } = {}) {
-  return deal({ players, scores: undefined, history: [] }, 0, dealer);
+  return { ...deal({ players, scores: undefined, history: [] }, 0, dealer), gameId: gameId() };
+}
+
+// ── The move log ─────────────────────────────────────────────────────────────
+/**
+ * Every move of the game, so the players can look back over it (and check the computer
+ * players play fair): the deal, each draw, pile taken, meld, discard and Undo, feet picked
+ * up, "may I go out?", and what everyone was left holding when the hand ended. Cards are
+ * named by id. What was secret at the time stays secret until the hand is over: see logFor.
+ */
+const ids = cards => cards.map(c => c.id);
+
+function logEntries(before, after, seat, a) {
+  const round = before.round;
+  const coach = coachNotes(before, seat, a);
+  const entry = (() => {
+    switch (a.type) {
+      case 'draw': return after.phase === 'over' && !after.drawn?.length ? { kind: 'stockOut' } : { kind: 'draw', cards: after.drawn ?? [] };
+      case 'takePile': return { kind: 'takePile', cards: ids(before.discard.slice(-TAKE)), with: [...a.ids] };
+      case 'meld': return { kind: 'meld', cards: [...a.ids], rank: a.ids.map(id => before.hands[seat].find(c => c.id === id)).find(c => c && isNatural(c))?.rank
+        ?? (Number.isInteger(a.target) ? before.melds[teamOf(before, seat)][a.target]?.rank : a.rank) };
+      case 'discard': return { kind: 'discard', cards: [a.id] };
+      case 'answerOut': return { kind: 'answerOut', yes: !!a.yes, asker: before.turn };
+      default: return { kind: a.type };              // undo, askOut
+    }
+  })();
+  const out = [{ round, seat, ...entry, ...(coach && { coach }) }];
+  if (!before.inFoot[seat] && after.inFoot[seat]) out.push({ round, seat, kind: 'foot', cards: ids(before.feet[seat]) });
+  return out;
+}
+
+/**
+ * What the coach notices about a choice, at the moment it's made (for the round's report:
+ * see handFootCoach.js). Only from what the player could see — their own cards, the pile
+ * and the melds — so it's fair advice, not hindsight. Null when there's nothing to say.
+ *   draw:    the pile could have been taken (and the Hard computer player would have): { pile: [ids of the pair], size }
+ *   discard: { wild } threw away a wild card; { meldable } it could have gone on one of the side's melds
+ */
+function coachNotes(s, seat, a) {
+  try {
+    if (a.type === 'draw' && s.phase === 'draw') {
+      const best = chooseDraw(s, 'hard');
+      return best.type === 'takePile' ? { pile: best.ids, size: Math.min(s.discard.length, TAKE) } : null;
+    }
+    if (a.type === 'discard' && s.phase === 'play') {
+      const card = s.hands[seat].find(c => c.id === a.id);
+      if (!card) return null;
+      if (isWild(card)) return { wild: true };
+      const team = teamOf(s, seat);
+      // (a card of a rank the side has a meld of, once it's made its first meld, when keeping it was allowed)
+      if (isNatural(card) && s.initialDone[team] && s.melds[team].some(m => m.rank === card.rank)) {
+        try { rulesAct(s, { type: 'meld', ids: [card.id] }); return { meldable: true }; } catch { return null; }
+      }
+    }
+  } catch { /* advice is never worth breaking a move for */ }
+  return null;
+}
+
+/**
+ * The log as `seat` may see it. While a hand is being played: of the deal, only their own
+ * hand (feet are face down, theirs too); the cards others drew and the feet they picked up
+ * are hidden (shown as null, so the count still shows). Once the hand is over, everything.
+ */
+export function logFor(s, seat) {
+  const playing = s.phase === 'draw' || s.phase === 'play';
+  const hide = cards => cards.map(() => null);
+  return (s.log ?? []).map(e => {
+    if (!playing || e.round !== s.round) return e;
+    if (e.kind === 'deal') return { ...e, hands: e.hands.map((h, i) => (i === seat ? h : hide(h))), feet: e.feet.map(hide) };
+    // (Coaching on others' choices would give their cards away: it waits for the round's end too)
+    const { coach, ...rest } = e;
+    const mine = e.seat === seat;
+    if ((e.kind === 'draw' || e.kind === 'foot') && !mine) return { ...rest, cards: hide(e.cards) };
+    return mine || !coach ? e : rest;
+  });
 }
 
 // ── Queries ──────────────────────────────────────────────────────────────────
@@ -67,7 +146,7 @@ export function act(s, a) {
     if (s.outAsk !== 'asking') throw new Error('Nobody has asked to go out.');
     if (s.players !== 4 || a.seat !== partnerOf(s, s.turn)) throw new Error('Only their partner can answer that.');
     const next = rulesAct(s, { type: 'answerOut', yes: !!a.yes });
-    return { ...next, moves: [describe(s, next, a.seat, a), ...s.moves].slice(0, 2) };
+    return { ...next, moves: [describe(s, next, a.seat, a), ...s.moves].slice(0, 2), log: [...(s.log ?? []), ...logEntries(s, next, a.seat, a)] };
   }
   if (MOVES.includes(a.type)) {
     if (s.phase !== 'draw' && s.phase !== 'play') throw new Error('The hand is over.');
@@ -77,6 +156,7 @@ export function act(s, a) {
     const moved = {
       ...next,
       moves: [describe(s, next, seat, a), ...s.moves].slice(0, 2),     // the latest move, and the one before
+      log: [...(s.log ?? []), ...logEntries(s, next, seat, a)],
       robotPlan: Array.isArray(plan) && plan.length && next.phase === 'play' ? { seat, steps: plan } : null,
     };
     return next.phase === 'over' ? finishHand(moved) : moved;
@@ -98,8 +178,12 @@ function finishHand(s) {
   const scores = s.scores.map((total, side) => total + res[side].total);
   const last = s.round + 1 >= ROUNDS;
   const best = Math.max(...scores);
+  // What everyone was left holding (it counts against them)
+  const ended = { round: s.round, kind: 'end', outBy: s.outBy, left: s.hands.map((h, seat) => ids([...h, ...s.feet[seat]])), totals: res.map(r => r.total),
+    books: res.map(r => ({ clean: r.clean, dirty: r.dirty })) };
   return {
     ...s, scores, robotPlan: null,
+    log: [...(s.log ?? []), ended],
     history: [...s.history, res.map(r => r.total)],
     result: { res, outBy: s.outBy },
     phase: last ? 'gameOver' : 'handOver',
@@ -148,6 +232,7 @@ export function viewFor(s, seat) {
     ...s,
     robotPlan: undefined, turnStart: undefined,          // (left out when sent)
     drawn: s.turn === seat ? s.drawn ?? [] : [],         // (what someone else drew stays secret)
+    log: logFor(s, seat),
     hands: s.hands.map((h, i) => (i === seat ? h : hide(h))),
     feet: s.feet.map(hide),
     stock: hide(s.stock),
@@ -172,6 +257,13 @@ export function rotate(s, seat) {
     hands: arr(s.hands), feet: arr(s.feet), inFoot: arr(s.inFoot),
     melds: teams(s.melds), initialDone: teams(s.initialDone), scores: teams(s.scores),
     history: s.history.map(teams),
+    log: (s.log ?? []).map(e => ({
+      ...e,
+      ...(e.seat != null && { seat: r(e.seat) }),
+      ...(e.asker != null && { asker: r(e.asker) }),
+      ...(e.hands && { hands: arr(e.hands), feet: arr(e.feet) }),
+      ...(e.left && { left: arr(e.left), totals: teams(e.totals), books: e.books && teams(e.books), outBy: r(e.outBy) }),
+    })),
     discardLog: s.discardLog.map(d => ({ ...d, seat: r(d.seat) })),
     moves: s.moves.map(m => ({ ...m, seat: r(m.seat), ...(m.asker != null && { asker: r(m.asker) }) })),
     result: s.result && { res: teams(s.result.res), outBy: r(s.result.outBy) },

@@ -9,7 +9,7 @@
     "migrate": "node db/migrate.js",
     "seed": "node db/seedDadJokes.js && node db/seedTrivia.js",
     "setup": "node db/setup.js",
-    "test": "node --test multiplayer/*.test.js"
+    "test": "node --test multiplayer/*.test.js routes/*.test.js"
   },
   "keywords": [],
   "author": "",

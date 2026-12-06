@@ -11,6 +11,7 @@ const scoreRoutes = require('./routes/scores');
 const triviaRoutes = require('./routes/trivia');
 const dadJokeRoutes = require('./routes/dadJokes');
 const pushRoutes = require('./routes/push');
+const gameLogRoutes = require('./routes/gameLogs');
 const { socketAuth } = require('./middleware/auth');
 const { createTables } = require('./multiplayer/tables');
 const { setup } = require('./db/setup');
@@ -31,6 +32,8 @@ app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
   credentials: true,
 }));
+// (Game logs are bigger than other requests: that router reads its own, with a higher limit)
+app.use('/api/game-logs', gameLogRoutes);
 app.use(express.json());
 
 // Health check

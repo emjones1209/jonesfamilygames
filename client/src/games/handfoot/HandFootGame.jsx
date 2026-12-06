@@ -60,6 +60,7 @@ export default function HandFootGame() {
 
   return (
     <HandFootTable view={game} names={robots.names}
+      about={[`Computer players: ${robots.names[2]} (your partner) plays at hard; ${robots.names[1]} and ${robots.names[3]} play at ${difficulty}.`]}
       overlay={<ReactionBursts reactions={reactions} you={0} players={4} nameOf={seat => robots.names[seat]} />} onAction={apply} onExit={() => navigate('/')} error={error} subtitle={difficulty}
       gameOverActions={
         <div className="flex gap-3">

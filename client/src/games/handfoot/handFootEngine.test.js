@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { newGame, act, waitingFor, robotAction, viewFor, rotate } from './handFootEngine';
+import { newGame, act, waitingFor, robotAction, viewFor, rotate, logFor } from './handFootEngine';
+import { logText, cardName } from './handFootLog';
+import { coachRound } from './handFootCoach';
 import { act as rulesAct, dealRound, makeDeck, isBook, isClean, scoreHand, canGoOut, booksToGo, MINIMUMS } from './handFootRules';
 
 function autoplay(s, levels = ['hard', 'medium', 'medium', 'easy'], until = () => false) {
@@ -576,5 +578,89 @@ describe('Hand and Foot game engine', () => {
       expect(r.scores).toEqual(seat % 2 ? [s.scores[1], s.scores[0]] : s.scores);
       expect(rotate(r, (4 - seat) % 4)).toEqual(s);
     }
+  });
+});
+
+describe('Hand and Foot move log', () => {
+  it('records the deal and every move, and keeps every card it names', () => {
+    const s = autoplay(newGame(), undefined, x => x.phase === 'handOver' || x.phase === 'gameOver');
+    expect(s.log[0]).toMatchObject({ round: 0, kind: 'deal' });
+    expect(s.log[0].hands.flat()).toHaveLength(44);
+    const kinds = new Set(s.log.map(e => e.kind));
+    for (const k of ['draw', 'meld', 'discard', 'end']) expect(kinds).toContain(k);
+    expect(s.log.at(-1)).toMatchObject({ kind: 'end', totals: s.history[0] });
+    // Every draw names two cards that were really drawn
+    expect(s.log.filter(e => e.kind === 'draw').every(e => e.cards.length === 2 && e.cards.every(Boolean))).toBe(true);
+  });
+
+  it('hides what others drew and the feet until the round is over', () => {
+    let s = newGame();
+    for (let i = 0; i < 40 && !(s.log.some(e => e.kind === 'draw' && e.seat === 1)); i++) s = act(s, robotAction(s, waitingFor(s), 'hard'));
+    const seen = logFor(s, 0);
+    expect(seen[0].hands[0].every(Boolean)).toBe(true);
+    expect(seen[0].hands[1].every(id => id === null)).toBe(true);
+    expect(seen[0].feet.flat().every(id => id === null)).toBe(true);
+    expect(seen.filter(e => e.kind === 'draw' && e.seat === 1).every(e => e.cards.every(id => id === null))).toBe(true);
+    expect(viewFor(s, 1).log[0].hands[1].every(Boolean)).toBe(true);
+    // Once the hand is over, everything shows
+    const over = autoplay(s, undefined, x => x.phase === 'handOver' || x.phase === 'gameOver');
+    expect(logFor(over, 0)).toEqual(over.log);
+  });
+
+  it('turns round with the table, and reads as words', () => {
+    const s = autoplay(newGame(), undefined, x => x.phase === 'handOver');
+    const turned = rotate(viewFor(s, 1), 1);
+    expect(turned.log[0].hands[0]).toEqual(s.log[0].hands[1]);
+    const text = logText(turned.log, ['You', 'Ann', 'Bo', 'Cy']);
+    expect(text).toMatch(/Round 1/);
+    expect(text).toMatch(/discards? /);
+    expect(text).not.toMatch(/undefined/);
+    expect(cardName('9-clubs-3')).toBe('9♣');
+    expect(cardName('JK-2-1')).toBe('Joker');
+  });
+});
+
+describe('Hand and Foot coach', () => {
+  const names = ['You', 'Ann', 'Bo', 'Cy'];
+
+  it('notes a pile you could have taken, from what you could see', () => {
+    // You hold a pair of 9s and the pile (5+ cards) has a 9 on top: drawing instead is a missed chance
+    let s = newGame();
+    const nines = [card('9', 'hearts', 1), card('9', 'spades', 1)];
+    const pile = [card('5', 'clubs', 4), card('6', 'clubs', 4), card('7', 'clubs', 4), card('8', 'clubs', 4), card('9', 'clubs', 4)];
+    s = { ...s, turn: 0, phase: 'draw', hands: s.hands.map((h, i) => (i === 0 ? [...nines, card('K', 'hearts', 1), card('Q', 'hearts', 1), card('Q', 'spades', 1), card('Q', 'clubs', 1)] : h)), discard: pile };
+    s = act(s, { type: 'draw', seat: 0 });
+    const drew = s.log.at(-1);
+    expect(drew.coach).toMatchObject({ size: 5 });
+    expect(drew.coach.pile).toEqual(expect.arrayContaining(['9-hearts-1']));
+    // Others can't see the advice (it would give your pair away) until the round is over
+    expect(logFor(s, 1).at(-1).coach).toBeUndefined();
+    expect(logFor(s, 0).at(-1).coach).toBeTruthy();
+  });
+
+  it('writes a report on every finished round, and the saved text includes it', () => {
+    const s = autoplay(newGame(), ['easy', 'hard', 'hard', 'hard'], x => x.phase === 'handOver' || x.phase === 'gameOver');
+    const notes = coachRound(s.log, 0, names, 4);
+    expect(notes.length).toBeGreaterThan(0);
+    for (const n of notes) {
+      expect(['tip', 'fact', 'good']).toContain(n.kind);
+      expect(n.text).not.toMatch(/undefined|NaN|null/);
+    }
+    expect(coachRound(s.log, 1, names, 4)).toEqual([]);       // (round 2 hasn't been played)
+    const text = logText(s.log, names, { players: 4, about: ['Robots: everyone'] });
+    expect(text).toMatch(/Score this round: You & Bo -?\d+, Ann & Cy -?\d+/);
+    expect(text).toMatch(/Coach \(for You\):/);
+    expect(text).toMatch(/Robots: everyone/);
+  });
+
+  it('keeps the game\'s id from round to round', () => {
+    const s = autoplay(newGame(), undefined, x => x.phase === 'handOver');
+    expect(s.gameId).toBeTruthy();
+    expect(act(s, { type: 'nextHand' }).gameId).toBe(s.gameId);
+  });
+
+  it('copes with three players', () => {
+    const s = autoplay(newGame({ players: 3 }), ['hard', 'hard', 'hard'], x => x.phase === 'handOver' || x.phase === 'gameOver');
+    expect(coachRound(s.log, 0, names, 3).every(n => !/undefined|NaN/.test(n.text))).toBe(true);
   });
 });

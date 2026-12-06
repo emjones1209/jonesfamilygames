@@ -7,7 +7,8 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 
-const DB_PATH = path.join(__dirname, '..', 'local.db');
+// (Tests point SQLITE_PATH at a throwaway file)
+const DB_PATH = process.env.SQLITE_PATH || path.join(__dirname, '..', 'local.db');
 
 let _db;
 function getDb() {
@@ -170,6 +171,23 @@ function setupSchema(db) {
       p256dh     TEXT NOT NULL,
       auth       TEXT NOT NULL,
       created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS game_logs (
+      id         TEXT PRIMARY KEY,
+      user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
+      game       TEXT NOT NULL,
+      game_key   TEXT NOT NULL,
+      title      TEXT,
+      body       TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
+      UNIQUE (user_id, game_key)
+    );
+
+    CREATE TABLE IF NOT EXISTS game_log_links (
+      user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      key     TEXT UNIQUE NOT NULL
     );
 
     CREATE TABLE IF NOT EXISTS app_settings (
