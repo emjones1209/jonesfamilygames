@@ -664,3 +664,22 @@ describe('Hand and Foot coach', () => {
     expect(coachRound(s.log, 0, names, 3).every(n => !/undefined|NaN/.test(n.text))).toBe(true);
   });
 });
+
+describe('Hand and Foot stock log', () => {
+  it('records the whole stock in drawing order, secret until the round is over', () => {
+    let s = newGame();
+    const stock = s.log[0].stock;
+    expect(stock).toHaveLength(s.stock.length);
+    // Every card drawn comes off the stock in the recorded order
+    const drawn = [];
+    const over = autoplay(s, undefined, x => x.phase === 'handOver' || x.phase === 'gameOver');
+    for (const e of over.log) if (e.kind === 'draw' && e.round === 0) drawn.push(...e.cards);
+    expect(drawn).toEqual(stock.slice(0, drawn.length));
+    // Nobody sees it mid-round; everyone sees it after
+    s = act(s, robotAction(s, waitingFor(s), 'hard'));
+    expect(logFor(s, 0)[0].stock).toBeUndefined();
+    expect(viewFor(s, 2).log[0].stock).toBeUndefined();
+    expect(logFor(over, 0)[0].stock).toEqual(stock);
+    expect(logText(over.log, ['You', 'Ann', 'Bo', 'Cy'])).toMatch(/Stock as dealt, next card drawn first \(\d+ cards\)/);
+  });
+});

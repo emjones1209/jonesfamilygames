@@ -25,7 +25,9 @@ const MOVES = ['draw', 'takePile', 'meld', 'undo', 'discard', 'askOut'];
 
 function deal({ players, scores, history, log = [], gameId }, round, dealer) {
   const s = dealRound({ players, round, dealer, scores });
-  const dealt = { round, kind: 'deal', dealer, hands: s.hands.map(ids), feet: s.feet.map(ids), up: s.discard[0].id };
+  // The whole stock in order (the next card drawn first): with it a round can be replayed card
+  // for card, played differently — secret, like the feet, until the round is over (see logFor)
+  const dealt = { round, kind: 'deal', dealer, hands: s.hands.map(ids), feet: s.feet.map(ids), up: s.discard[0].id, stock: ids([...s.stock].reverse()) };
   return { ...s, gameId, history, log: [...log, dealt], moves: [], robotPlan: null, result: null, winners: null };
 }
 
@@ -101,7 +103,11 @@ export function logFor(s, seat) {
   const hide = cards => cards.map(() => null);
   return (s.log ?? []).map(e => {
     if (!playing || e.round !== s.round) return e;
-    if (e.kind === 'deal') return { ...e, hands: e.hands.map((h, i) => (i === seat ? h : hide(h))), feet: e.feet.map(hide) };
+    if (e.kind === 'deal') {
+      const deal = { ...e };
+      delete deal.stock;                               // (the stock's order is left out altogether)
+      return { ...deal, hands: e.hands.map((h, i) => (i === seat ? h : hide(h))), feet: e.feet.map(hide) };
+    }
     // (Coaching on others' choices would give their cards away: it waits for the round's end too)
     const { coach, ...rest } = e;
     const mine = e.seat === seat;

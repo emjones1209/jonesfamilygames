@@ -74,6 +74,9 @@ export function logText(log, names, { title = 'Hand and Foot', players = 4, abou
     const end = ends.get(r.round);
     if (!end) continue;
     lines.push(`  Score this round: ${end.totals.map((t, side) => `${sideName(side)} ${t}`).join(', ')}`);
+    // The whole stock as it was dealt (so the round can be replayed card for card, played differently)
+    const deal = (log ?? []).find(e => e.kind === 'deal' && e.round === r.round);
+    if (deal?.stock) lines.push(`  Stock as dealt, next card drawn first (${deal.stock.length} cards): ${deal.stock.map(cardName).join(' ')}`);
     const notes = coachRound(log, r.round, names, players);
     if (notes.length) lines.push(`  Coach (for ${names[0]}):`, ...notes.map(n => `    ${n.kind === 'tip' ? '•' : n.kind === 'good' ? '✓' : '–'} ${n.text}`));
   }
