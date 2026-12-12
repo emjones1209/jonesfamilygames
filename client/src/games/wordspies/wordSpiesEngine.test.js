@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   newGame, act, viewFor, rotate, waitingOn, startProblem, clueProblem, leftFor, teamLeft, toFind, foundCount, guessable, emojiIn, SIZE,
 } from './wordSpiesEngine.js';
-import { WORDS } from './wordSpiesWords.js';
+import { WORDS, EMOJI_WORDS, EMOJI_EASY } from './wordSpiesWords.js';
 
 // A repeatable "random" sequence, so each test deals the same board every time
 function seeded(seed = 1) {
@@ -97,6 +97,24 @@ describe('emoji clues', () => {
     expect(emojiIn('👨‍👩‍👧👍🏽🇫🇷3️⃣')).toHaveLength(4);
     expect(clueProblem(s, '👨‍👩‍👧👍🏽🇫🇷3️⃣❤️🐱🐶🐭')).toBeNull();
     expect(emojiIn('a🌊 b🐋!')).toEqual(['🌊', '🐋']);
+  });
+  it('leaves words with an obvious emoji off the board', () => {
+    expect([...EMOJI_EASY].filter(w => !WORDS.includes(w))).toEqual([]);   // no typos
+    expect(EMOJI_WORDS.length).toBeGreaterThan(150);                        // still plenty of boards
+    for (const w of ['apple', 'cat', 'key', 'rocket', 'face', 'light']) expect(EMOJI_EASY.has(w)).toBe(true);
+    for (const w of ['bark', 'spring', 'match', 'organ']) expect(EMOJI_EASY.has(w)).toBe(false);
+    const rng = seeded(11);
+    for (let n = 0; n < 40; n++) {
+      const g = newGame({ players: 2, clues: 'emoji', rng });
+      expect(g.words.filter(w => EMOJI_EASY.has(w))).toEqual([]);
+      const seat = g.side.findIndex(x => x === g.turn);
+      const next = act(act(g, { type: 'giveUp', seat }), { type: 'newGame' });
+      expect(next.words.filter(w => EMOJI_EASY.has(w))).toEqual([]);
+    }
+    // Word games still deal from all the words
+    const all = new Set();
+    for (let n = 0; n < 40; n++) newGame({ players: 2, rng }).words.forEach(w => all.add(w));
+    expect([...all].some(w => EMOJI_EASY.has(w))).toBe(true);
   });
   it('is chosen when the game starts, and kept for the next game', () => {
     const g = newGame({ players: 2, clues: 'emoji', rng: seeded(3) });

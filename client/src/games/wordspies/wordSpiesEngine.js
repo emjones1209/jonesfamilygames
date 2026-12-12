@@ -30,6 +30,7 @@
  *  'word'     one word and a number, as above
  *  'emoji'    a row of 1 to 8 emoji and a number — no letters or numbers at all:
  *             "🌊🐋 2". (Any emoji is allowed, even one that looks like a word on the board.)
+ *             The board leaves out words with an obvious emoji of their own (EMOJI_EASY).
  *
  * State, as kept by the server:
  *   words[25]
@@ -54,7 +55,7 @@
  *   { type: 'giveUp', seat }
  *   { type: 'newGame' }                   after a game: new words, and the clue givers move on
  */
-import { WORDS } from './wordSpiesWords.js';
+import { WORDS, EMOJI_WORDS } from './wordSpiesWords.js';
 
 export const SIZE = 25;
 export const MODES = ['together', 'teams'];
@@ -106,7 +107,8 @@ export function newGame({
   rng = Math.random,
 } = {}) {
   side ??= sidesFor(players, seatOrder);
-  const words = shuffle(WORDS, rng).slice(0, SIZE);
+  // Emoji games leave out words with an obvious emoji of their own (APPLE 🍎), to make the clues harder
+  const words = shuffle(clues === 'emoji' ? EMOJI_WORDS : WORDS, rng).slice(0, SIZE);
   const s = {
     mode, players, side, round, words, clues: clues === 'emoji' ? 'emoji' : 'word',
     shown: Array(SIZE).fill(null),
