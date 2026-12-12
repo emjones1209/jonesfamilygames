@@ -26,16 +26,20 @@
  *   mp:leave  { close }                           leave the table. The host leaving the lobby keeps it open
  *                                                 (and their seat) for guests still to come, unless `close`
  *   (to everyone at a closed table: mp:closed)
- *   mp:watch  { on }                              notify me (on my phone) when someone arrives while I'm away
+ *   mp:watch  { on }                              notify me (on my phone) when someone arrives, or it's my
+ *                                                 turn, while I'm away
+ *   mp:visible { visible }                        the app has gone into the background (or come back): someone
+ *                                                 whose app is in the background counts as away
  *   mp:mine                    → ack { tables }   the open tables I have a seat at, latest first (for "Rejoin your table")
  * To each player:
  *   mp:table  { code, game, status, hostId, level, options, you, seats, view }
  *   mp:reaction { seat, emoji }                   (robots send them too, now and then: see chatter.js)
  *
  * Notifications: someone who sends an invitation and puts their iPad down can
- * ask to be told when a guest turns up. `notify(userIds, message)` (see
- * notify/push.js) is called for them when someone arrives at the table and
- * they aren't there.
+ * ask to be told when a guest turns up, and when it's their turn. `notify(userIds,
+ * message)` (see notify/push.js) is called for them when someone arrives at the
+ * table and they aren't there, or when the game has been waiting on them a little
+ * while (turnNotifyMs) with their app closed or in the background.
  */
 // seats: the table's size; minSeats: fewest players a game can start with (else every seat)
 // moves: a player's own moves; tableMoves: moves anyone at the table can make (e.g. deal again)
@@ -157,6 +161,7 @@ function createTables(io, {
   idleMs = 3 * 60 * 60 * 1000,
   notify = () => {},
   notifyAgainMs = 15 * 60 * 1000,   // iPads reconnect all the time: only tell of the same guest again after this
+  turnNotifyMs = 30000,   // your turn, and you're away: tell you after this (once a turn)
 } = {}) {
   const tables = new Map();       // code → table
 
@@ -173,11 +178,19 @@ function createTables(io, {
   const present = (table, userId, except = null) => [...(io.sockets.adapter.rooms.get(table.code) ?? [])]
     .some(id => id !== except && io.sockets.sockets.get(id)?.user.id === userId);
 
+  /**
+   * Is this user looking at the table: there, with the app on screen? An iPad that's been
+   * put down keeps its connection open a while (iOS freezes the app without closing it),
+   * so the app says when it goes into the background (mp:visible) and that counts as away.
+   */
+  const looking = (table, userId) => [...(io.sockets.adapter.rooms.get(table.code) ?? [])]
+    .some(id => { const s = io.sockets.sockets.get(id); return s?.user.id === userId && !s.data.hidden; });
+
   /** Someone has just arrived: tell the people who asked to know and aren't here. */
   function announce(table, user) {
     const now = Date.now();
     if (now - (table.notified.get(user.id) ?? -Infinity) < notifyAgainMs) return;
-    const away = [...table.watchers].filter(id => id !== user.id && !present(table, id));
+    const away = [...table.watchers].filter(id => id !== user.id && !looking(table, id));
     if (!away.length) return;
     table.notified.set(user.id, now);
     const game = GAMES[table.game].name;
@@ -185,13 +198,54 @@ function createTables(io, {
       title: `${user.displayName} is ready to play ${game}!`,
       body: `They're at table ${table.code}. Tap to join them.`,
       url: `/together/${table.code}`,
-      tag: `table-${table.code}`,
+      tag: `table-${table.code}-${now}`,     // its own: an iPad shows a replacement for an earlier one silently
     })).catch(e => console.error('Notify failed:', e.message));
+  }
+
+  /** The people (user ids) the game is waiting on: not robots, nor someone a robot is playing for. */
+  function waitingPeople(table) {
+    if (table.status !== 'playing' || !table.state) return new Set();
+    return new Set(waitingOn(GAMES[table.game].engine, table.state)
+      .map(seat => table.seats[seat])
+      .filter(s => s?.type === 'human' && !s.away && !s.left)
+      .map(s => s.userId));
+  }
+
+  /**
+   * After any change: anyone the game is waiting on who asked for notifications and isn't
+   * looking is told it's their turn, if they still haven't come back after turnNotifyMs.
+   * Once a turn: it's forgotten once the game stops waiting on them.
+   */
+  function checkTurns(table) {
+    const waiting = waitingPeople(table);
+    for (const [userId, timer] of table.turnTimers) {
+      if (!waiting.has(userId)) { clearTimeout(timer); table.turnTimers.delete(userId); }
+    }
+    for (const userId of table.turnNotified) if (!waiting.has(userId)) table.turnNotified.delete(userId);
+    for (const userId of waiting) {
+      if (!table.watchers.has(userId) || table.turnNotified.has(userId) || table.turnTimers.has(userId) || looking(table, userId)) continue;
+      const timer = setTimeout(() => {
+        table.turnTimers.delete(userId);
+        if (tables.get(table.code) !== table || !table.watchers.has(userId) || looking(table, userId)) return;
+        if (!waitingPeople(table).has(userId)) return;
+        table.turnNotified.add(userId);
+        const now = Date.now();
+        Promise.resolve(notify([userId], {
+          title: `Your turn in ${GAMES[table.game].name}!`,
+          body: `Table ${table.code} is waiting for you. Tap to play.`,
+          url: `/together/${table.code}`,
+          tag: `turn-${table.code}-${now}`,
+        })).catch(e => console.error('Notify failed:', e.message));
+      }, turnNotifyMs);
+      timer.unref?.();
+      table.turnTimers.set(userId, timer);
+    }
   }
 
   /** Send every player at the table their own picture of it. */
   function broadcast(table) {
     table.lastActive = Date.now();
+    checkTurns(table);
     const { engine } = GAMES[table.game];
     for (const socket of io.sockets.adapter.rooms.get(table.code) ?? []) {
       const s = io.sockets.sockets.get(socket);
@@ -296,7 +350,7 @@ function createTables(io, {
       const table = {
         code, game, hostId: user.id, status: 'lobby', level: 'hard', options: defaultOptions(game), state: null, timer: null,
         seats: Array(GAMES[game].seats).fill(null), lastActive: Date.now(), lastReaction: new Map(), lastSaid: new Map(),
-        watchers: new Set(), notified: new Map(),
+        watchers: new Set(), notified: new Map(), turnTimers: new Map(), turnNotified: new Set(),
       };
       table.seats[0] = { type: 'human', userId: user.id, name: user.displayName, connected: true };
       tables.set(code, table);
@@ -337,6 +391,12 @@ function createTables(io, {
         .sort((a, b) => b.lastActive - a.lastActive)
         .map(table => ({ code: table.code, game: table.game, name: GAMES[table.game].name, status: table.status }));
       ack({ tables: mine });
+    });
+
+    on('mp:visible', ({ visible = true } = {}) => {
+      socket.data.hidden = !visible;
+      const table = current();
+      if (table) checkTurns(table);
     });
 
     on('mp:watch', ({ on } = {}) => {
@@ -500,8 +560,10 @@ function createTables(io, {
     });
 
     on('disconnect', () => {
+      socket.data.hidden = true;
       const table = current();
       if (!table) return;
+      checkTurns(table);
       const seat = seatOf(table, user.id);
       if (seat < 0) return;
       // Still connected on another device or tab? Then nothing changes

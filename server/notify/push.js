@@ -59,6 +59,12 @@ async function subscribe(userId, { endpoint, keys } = {}) {
     [userId, endpoint, String(keys.p256dh), String(keys.auth)]);
 }
 
+/** How many devices this user has switched notifications on for. */
+async function deviceCount(userId) {
+  const { rows } = await pool.query(`SELECT COUNT(*) AS n FROM push_subscriptions WHERE user_id = $1`, [userId]);
+  return Number(rows[0]?.n ?? 0);
+}
+
 async function unsubscribe(userId, endpoint) {
   await pool.query(`DELETE FROM push_subscriptions WHERE user_id = $1 AND endpoint = $2`, [userId, endpoint]);
 }
@@ -93,4 +99,4 @@ async function notifyUsers(userIds, message) {
   }
 }
 
-module.exports = { publicKey, subscribe, unsubscribe, notifyUsers };
+module.exports = { publicKey, subscribe, unsubscribe, notifyUsers, deviceCount };

@@ -1,6 +1,7 @@
 /**
- * "Tell me when someone arrives": notifications on this phone or iPad, even
- * when the app is closed (Web Push; the server side is server/notify/push.js).
+ * Notifications on this phone or iPad, even when the app is closed: someone has
+ * arrived at your table, or it's your turn there (Web Push; the server side is
+ * server/notify/push.js).
  *
  * iPhones and iPads only allow them for apps added to the Home Screen
  * (iOS 16.4 or later), so in Safari itself we explain how to do that.
@@ -80,8 +81,22 @@ export function disableNotify() {
   setWantsNotify(false);
 }
 
-/** On arriving at a table: if you've switched notifications on, check this device is still signed up. */
+/**
+ * If you've switched notifications on, make sure the server has this device's current
+ * address — on opening the app and on arriving at a table. iOS replaces it now and then
+ * (after an update, say); sending to the old one would quietly reach nobody.
+ */
 export async function stillNotifying() {
   if (!wantsNotify() || pushStatus() !== 'granted') return false;
   try { return await register(); } catch { return false; }
+}
+
+/**
+ * "Send me a test notification": signs this device up again, then asks the server to
+ * send one in a few seconds. Resolves to { devices, delaySeconds }.
+ */
+export async function sendTestNotification() {
+  await register();
+  const { data } = await api.post('/push/test');
+  return data;
 }

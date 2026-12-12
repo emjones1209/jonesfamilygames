@@ -162,9 +162,17 @@ export default function TablePage() {
       if (res?.offline) return;                                   // no answer: join again when we reconnect
       if (res?.error) { setMissing(res.error); forget(); return; }
       remember(code);
-      // Switched on "tell me when someone arrives" before? Then do so at this table too
+      sayVisible();
+      // Switched notifications on before? Then have them at this table too
       if (await stillNotifying()) socket.emit('mp:watch', { on: true });
     };
+    // Tell the table when the app goes into the background (and when it's back): iOS freezes
+    // an app that's been put down without closing its connection, and someone who isn't
+    // looking should count as away, so their notifications get sent
+    const sayVisible = () => socket.emit('mp:visible', { visible: document.visibilityState === 'visible' });
+    const onHide = () => socket.emit('mp:visible', { visible: false });
+    document.addEventListener('visibilitychange', sayVisible);
+    window.addEventListener('pagehide', onHide);
     const onTable = t => {
       if (t.code !== code) return;
       setTable(t);
@@ -198,6 +206,8 @@ export default function TablePage() {
       socket.off('mp:closed', onClosed);
       socket.off('connect', onConnect);
       socket.off('disconnect', onDisconnect);
+      document.removeEventListener('visibilitychange', sayVisible);
+      window.removeEventListener('pagehide', onHide);
     };
   }, [code]);
 

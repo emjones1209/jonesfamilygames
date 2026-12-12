@@ -32,7 +32,7 @@ before(async () => {
   server = http.createServer();
   io = new Server(server);
   io.use(socketAuth);
-  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, chatterRng: () => 0, notify: (userIds, message) => notices.push({ userIds, message }) });
+  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, turnNotifyMs: 40, chatterRng: () => 0, notify: (userIds, message) => notices.push({ userIds, message }) });
   await new Promise(resolve => server.listen(0, resolve));
   url = `http://localhost:${server.address().port}`;
 });
@@ -443,6 +443,67 @@ test('someone who asked to be told is notified when a guest arrives while they a
   // She can switch it off again
   back.socket.emit('mp:watch', { on: false });
   await until(() => back.table.seats[0].watching === false);
+});
+
+test('an app put into the background counts as away, so the host is told a guest has arrived', async () => {
+  const host = player(41, 'Mom');
+  await until(() => host.socket.connected);
+  const { code } = await host.emit('mp:create', { game: 'spades' });
+  await until(() => host.table);
+  host.socket.emit('mp:watch', { on: true });
+  await until(() => host.table.seats[0].watching === true);
+  const sent = () => notices.filter(n => n.message.url === `/together/${code}`);
+
+  // Mom puts her iPad down: still connected (iOS freezes the app), but the app said it was going
+  host.socket.emit('mp:visible', { visible: false });
+  await new Promise(r => setTimeout(r, 20));
+  const guest = player(42, 'Grandpa');
+  await until(() => guest.socket.connected);
+  await guest.emit('mp:join', { code });
+  await until(() => sent().length === 1);
+  assert.deepEqual(sent()[0].userIds, [41]);
+  // Each notification has its own tag (an iPad shows one replacing another silently)
+  assert.match(sent()[0].message.tag, new RegExp(`^table-${code}-\\d+$`));
+  host.socket.disconnect();
+  guest.socket.disconnect();
+});
+
+test('someone who asked for notifications is told it\'s their turn when they\'re away — once a turn', async () => {
+  const mom = player(51, 'Mom');
+  await until(() => mom.socket.connected);
+  const { code } = await mom.emit('mp:create', { game: 'rook' });
+  for (const seat of [1, 2, 3]) mom.socket.emit('mp:robot', { seat, on: true });
+  await until(() => mom.table?.seats.every(Boolean));
+  mom.socket.emit('mp:watch', { on: true });
+  await until(() => mom.table.seats[0].watching === true);
+  mom.socket.emit('mp:start');
+  await until(() => mom.table.status === 'playing');
+  const turns = () => notices.filter(n => n.message.url === `/together/${code}` && n.message.title === 'Your turn in Rook!');
+
+  // The dealer is seat 3, so Mom bids first. While she's looking at the game, no notification
+  assert.equal(engine.waitingFor(mom.table.view), 0);
+  await new Promise(r => setTimeout(r, 120));
+  assert.equal(turns().length, 0);
+
+  // She puts the iPad down: told once, however long she's away
+  mom.socket.emit('mp:visible', { visible: false });
+  await until(() => turns().length === 1);
+  assert.deepEqual(turns()[0].userIds, [51]);
+  assert.match(turns()[0].message.tag, new RegExp(`^turn-${code}-\\d+$`));
+  await new Promise(r => setTimeout(r, 120));
+  assert.equal(turns().length, 1);
+
+  // She comes back and bids; the next time it's her turn and she's away, she's told again
+  mom.socket.emit('mp:visible', { visible: true });
+  const v = mom.table.view;
+  mom.socket.emit('mp:action', { action: { type: 'bid', bid: engine.mustBid(v) ? 70 : 'pass' } });
+  await until(() => engine.waitingFor(mom.table.view) !== 0 || mom.table.view.phase !== 'bidding');
+  mom.socket.emit('mp:visible', { visible: false });
+  await until(() => turns().length === 2, 10000);
+
+  // Someone who didn't ask isn't told
+  assert.ok(notices.every(n => !n.userIds.includes(52)));
+  mom.socket.disconnect();
 });
 
 test('the host going back to play something else keeps the table open; closing it ends it for everyone', async () => {

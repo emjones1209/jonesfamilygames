@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api, { forgetLogin, sendSavedScores } from '../utils/api';
 import { savedUser, saveUser, tokenUser } from '../utils/offline';
+import { stillNotifying } from '../utils/push';
 
 const AuthContext = createContext(null);
 
@@ -18,7 +19,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!localStorage.getItem('accessToken')) return;
     api.get('/users/me')
-      .then(({ data }) => { setUser(data); saveUser(data); sendSavedScores(); })
+      .then(({ data }) => { setUser(data); saveUser(data); sendSavedScores(); stillNotifying(); })
       .catch(err => {
         if ([401, 403, 404].includes(err?.response?.status)) { forgetLogin(); setUser(null); }
       })
