@@ -112,7 +112,10 @@ const GAMES = {
   wordspies: {
     name: 'Word Spies', seats: 8, minSeats: 2, engine: load('wordspies/wordSpiesEngine'), noRobots: true, seatOrder: true,
     moves: ['clue', 'guess', 'endTurn', 'takeClues', 'giveUp'], tableMoves: ['newGame'],
-    options: { mode: { values: ['together', 'teams'], default: 'together' }, turns: { values: [11, 9, 7], default: 9 } },
+    options: {
+      mode: { values: ['together', 'teams'], default: 'together' }, turns: { values: [11, 9, 7], default: 9 },
+      clues: { values: ['word', 'emoji'], default: 'word' },
+    },
     // Taking over the clues (and so seeing the key) only when your clue giver has gone
     allow: (table, move) => {
       if (move.type !== 'takeClues') return null;

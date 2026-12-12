@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  newGame, act, viewFor, rotate, waitingOn, startProblem, clueProblem, leftFor, teamLeft, toFind, foundCount, guessable, SIZE,
+  newGame, act, viewFor, rotate, waitingOn, startProblem, clueProblem, leftFor, teamLeft, toFind, foundCount, guessable, emojiIn, SIZE,
 } from './wordSpiesEngine.js';
 import { WORDS } from './wordSpiesWords.js';
 
@@ -77,6 +77,37 @@ describe('clues', () => {
     expect(clueProblem(s, 'cats')).toBeNull();          // CAT has been guessed: fair game
     expect(clueProblem(s, 'ocean')).toBeNull();
     expect(clueProblem(s, "jack-o'-lantern")).toBeNull();
+  });
+});
+
+describe('emoji clues', () => {
+  const s = { clues: 'emoji', words: ['fire', 'box', 'cat', 'apple'], shown: Array(4).fill(null) };
+  it('must be 1 to 8 emoji, and nothing else', () => {
+    expect(clueProblem(s, '')).toMatch(/Pick some emoji/);
+    expect(clueProblem(s, '  ')).toMatch(/Pick some emoji/);
+    expect(clueProblem(s, 'ocean')).toMatch(/only emoji/);
+    expect(clueProblem(s, '🌊a')).toMatch(/only emoji/);
+    expect(clueProblem(s, '🌊2')).toMatch(/only emoji/);
+    expect(clueProblem(s, '🐱🐱🐱🐱🐱🐱🐱🐱🐱')).toMatch(/8 emoji at most/);
+    expect(clueProblem(s, '🌊🐋')).toBeNull();
+    expect(clueProblem(s, '🌊 🐋')).toBeNull();               // spaces are left out
+    expect(clueProblem(s, '🔥📦')).toBeNull();                 // pictures of words on the board are fine
+  });
+  it('counts a family, a skin tone, a flag and a keycap as one emoji each', () => {
+    expect(emojiIn('👨‍👩‍👧👍🏽🇫🇷3️⃣')).toHaveLength(4);
+    expect(clueProblem(s, '👨‍👩‍👧👍🏽🇫🇷3️⃣❤️🐱🐶🐭')).toBeNull();
+    expect(emojiIn('a🌊 b🐋!')).toEqual(['🌊', '🐋']);
+  });
+  it('is chosen when the game starts, and kept for the next game', () => {
+    const g = newGame({ players: 2, clues: 'emoji', rng: seeded(3) });
+    expect(g.clues).toBe('emoji');
+    expect(newGame({ players: 2, rng: seeded(3) }).clues).toBe('word');
+    const seat = g.side.findIndex(x => x === g.turn);
+    expect(() => act(g, { type: 'clue', seat, word: 'ocean', count: 2 })).toThrow(/only emoji/);
+    const c = act(g, { type: 'clue', seat, word: '🌊 🐋', count: 2 });
+    expect(c.clue).toMatchObject({ word: '🌊🐋', count: 2 });
+    const over = act(c, { type: 'giveUp', seat });
+    expect(act(over, { type: 'newGame' }).clues).toBe('emoji');
   });
 });
 

@@ -35,12 +35,13 @@ export default function WordSpiesGame() {
           <div className="text-6xl mb-2">🕵️</div>
           <h1 className="game-title text-3xl mb-2">Word Spies</h1>
           <p className="text-white/70">
-            Give one-word clues to help the others find the secret words — and steer them away from the traps 💣.
+            Give clues — one word, or a row of emoji — to help the others find the secret words — and steer them away from the traps 💣.
           </p>
         </div>
         <div className="card-panel flex flex-col gap-3 text-sm text-white/80">
           <p><b className="text-game-gold">🤝 Together</b> — everyone against the game, 2 to 8 players. Each side sees its own secret key and you take turns giving clues.</p>
           <p><b className="text-game-gold">☀️ vs 🌙 Teams</b> — two teams race to find their words first, 4 to 8 players. One clue giver on each team sees the key.</p>
+          <p><b className="text-game-gold">😀 Emoji clues</b> — choose it when you set up the table, and clues are a row of emoji instead of a word: 🌊🐋 · 2.</p>
           <p className="text-white/50">Everyone plays on their own iPad, in the same room or on a call. It&apos;s for people only — no robots.</p>
         </div>
         <Button variant="gold" className="text-lg" disabled={busy} onClick={open}>{busy ? 'Opening…' : 'Open a table'}</Button>
