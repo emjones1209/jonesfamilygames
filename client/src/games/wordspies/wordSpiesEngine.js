@@ -28,7 +28,7 @@
  * Two kinds of clue (the table's `clues`):
  *
  *  'word'     one word and a number, as above
- *  'emoji'    a row of 1 to 8 emoji and a number — no letters or numbers at all:
+ *  'emoji'    a row of 1 to 5 emoji and a number — no letters or numbers at all:
  *             "🌊🐋 2". (Any emoji is allowed, even one that looks like a word on the board.)
  *             The board leaves out words with an obvious emoji of their own (EMOJI_EASY).
  *
@@ -60,7 +60,7 @@ import { WORDS, EMOJI_WORDS } from './wordSpiesWords.js';
 export const SIZE = 25;
 export const MODES = ['together', 'teams'];
 export const CLUE_KINDS = ['word', 'emoji'];
-export const MAX_EMOJI = 8;
+export const MAX_EMOJI = 5;
 export const TURN_CHOICES = [11, 9, 7];
 export const TEAMS = ['Sun', 'Moon'];
 export const TEAM_EMOJI = ['☀️', '🌙'];
@@ -177,7 +177,8 @@ function tooClose(a, b) {
 // Emoji clues: split into what a person sees as one emoji each (👨‍👩‍👧, 👍🏽 and 🇫🇷 are one apiece)
 const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
 const graphemes = text => (segmenter ? [...segmenter.segment(text)].map(g => g.segment) : Array.from(text));
-const isEmoji = g => !/[\p{L}\p{Nd}]/u.test(g.replace(/[#*0-9]\uFE0F?\u20E3/gu, ''))
+// (No letters or digits \u2014 except keycaps like 3\uFE0F\u20E3, and emoji Unicode files as letters, like \u2139\uFE0F)
+const isEmoji = g => !/[\p{L}\p{Nd}]/u.test(g.replace(/[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}/gu, ''))
   && (/\p{Extended_Pictographic}/u.test(g) || /^\p{Regional_Indicator}{2}$/u.test(g) || /\u20E3/u.test(g));
 /** The emoji in some text, one per item, leaving out spaces (and anything that isn't an emoji). */
 export const emojiIn = text => graphemes(String(text ?? '')).filter(isEmoji);

@@ -11,7 +11,7 @@ import { ArrowLeft, Flag } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { RulesButton } from '../../components/RulesButton';
 import { clueProblem, emojiIn, guessable, teamLeft, foundCount, TEAMS, TEAM_EMOJI, TOTAL_TOGETHER, MAX_EMOJI } from './wordSpiesEngine';
-import { EMOJI_GROUPS } from './wordSpiesEmoji';
+import { EmojiPicker } from './EmojiPicker';
 
 const BG = 'from-game-bg to-slate-900';
 const SIDES = ['A', 'B'];
@@ -55,7 +55,6 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
   const [picked, setPicked] = useState(null);       // the card you're about to guess
   const [word, setWord] = useState('');
   const [count, setCount] = useState(1);
-  const [emojiGroup, setEmojiGroup] = useState(0);  // emoji games: which emoji are showing to pick from
   const [planning, setPlanning] = useState(false);   // emoji games: the picker is open while it's someone else's clue
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
   const v = view;
@@ -75,31 +74,9 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
   const canPlan = emoji && !over && !myClue && (!teams || amCluer);
   const seats = v.side.map((side, seat) => ({ seat, side }));
 
-  // Emoji games: the clue box and the emoji to pick from (or use the emoji on your own keyboard).
+  // Emoji games: the clue box, a search and every emoji to pick from (or use your own keyboard's).
   // Used to give a clue, and to plan one while it's someone else's turn.
-  const emojiPicker = (
-    <>
-      <div className="flex gap-2 items-center">
-        <input value={word} onChange={e => setEmoji(emojiIn(e.target.value))} placeholder={`Emoji only — up to ${MAX_EMOJI}`}
-          aria-label="Emoji clue" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-          className="flex-1 min-w-0 text-center text-3xl rounded-xl bg-white/10 text-white py-2 placeholder:text-white/25 placeholder:text-base" />
-        <button type="button" onClick={() => setEmoji(typedEmoji.slice(0, -1))} disabled={!typedEmoji.length}
-          aria-label="Take off the last emoji" className="rounded-xl bg-white/10 text-white text-xl min-w-[48px] min-h-[48px] disabled:opacity-30">⌫</button>
-      </div>
-      <div className="flex gap-1 justify-center flex-wrap">
-        {EMOJI_GROUPS.map((g, i) => (
-          <button key={g.name} type="button" onClick={() => setEmojiGroup(i)} aria-label={g.name} title={g.name}
-            className={`rounded-lg min-w-[38px] min-h-[38px] text-xl ${emojiGroup === i ? 'bg-game-gold/80' : 'bg-white/10'}`}>{g.icon}</button>
-        ))}
-      </div>
-      <div className="grid grid-cols-8 gap-1 max-h-48 overflow-y-auto rounded-xl bg-black/20 p-1">
-        {EMOJI_GROUPS[emojiGroup].emoji.map(e => (
-          <button key={e} type="button" disabled={typedEmoji.length >= MAX_EMOJI} onClick={() => setEmoji([...typedEmoji, e])}
-            className="text-2xl min-h-[40px] rounded-lg hover:bg-white/10 active:scale-90 disabled:opacity-40">{e}</button>
-        ))}
-      </div>
-    </>
-  );
+  const emojiPicker = <EmojiPicker value={typedEmoji} onChange={setEmoji} />;
 
   const send = action => { setPicked(null); onAction(action); };
   const giveClue = e => {

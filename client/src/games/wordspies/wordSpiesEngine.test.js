@@ -82,20 +82,20 @@ describe('clues', () => {
 
 describe('emoji clues', () => {
   const s = { clues: 'emoji', words: ['fire', 'box', 'cat', 'apple'], shown: Array(4).fill(null) };
-  it('must be 1 to 8 emoji, and nothing else', () => {
+  it('must be 1 to 5 emoji, and nothing else', () => {
     expect(clueProblem(s, '')).toMatch(/Pick some emoji/);
     expect(clueProblem(s, '  ')).toMatch(/Pick some emoji/);
     expect(clueProblem(s, 'ocean')).toMatch(/only emoji/);
     expect(clueProblem(s, '🌊a')).toMatch(/only emoji/);
     expect(clueProblem(s, '🌊2')).toMatch(/only emoji/);
-    expect(clueProblem(s, '🐱🐱🐱🐱🐱🐱🐱🐱🐱')).toMatch(/8 emoji at most/);
+    expect(clueProblem(s, '🐱🐱🐱🐱🐱🐱')).toMatch(/5 emoji at most/);
     expect(clueProblem(s, '🌊🐋')).toBeNull();
     expect(clueProblem(s, '🌊 🐋')).toBeNull();               // spaces are left out
     expect(clueProblem(s, '🔥📦')).toBeNull();                 // pictures of words on the board are fine
   });
   it('counts a family, a skin tone, a flag and a keycap as one emoji each', () => {
     expect(emojiIn('👨‍👩‍👧👍🏽🇫🇷3️⃣')).toHaveLength(4);
-    expect(clueProblem(s, '👨‍👩‍👧👍🏽🇫🇷3️⃣❤️🐱🐶🐭')).toBeNull();
+    expect(clueProblem(s, '👨‍👩‍👧👍🏽🇫🇷3️⃣❤️')).toBeNull();
     expect(emojiIn('a🌊 b🐋!')).toEqual(['🌊', '🐋']);
   });
   it('leaves words with an obvious emoji off the board', () => {
