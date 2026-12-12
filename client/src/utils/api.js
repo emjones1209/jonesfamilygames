@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { isNetworkError, renewalRefused, queueScore, flushScores, tokenUserId, saveUser } from './offline';
 
 const api = axios.create({
   baseURL: '/api',
@@ -31,11 +32,27 @@ export function refreshTokens() {
   return refreshing;
 }
 
+/** Forget the login on this device (the server said no, or the player signed out). */
+export function forgetLogin() {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  saveUser(null);
+}
+
+/** Send the scores saved while offline (see utils/offline), for whoever is signed in. */
+export const sendSavedScores = () =>
+  flushScores(tokenUserId(localStorage.getItem('accessToken')), body => api.post('/scores', body, { fromQueue: true }));
+
 // Auto-refresh on 401
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
+    // A score that couldn't be sent (no connection) is kept and sent later. The
+    // caller still sees the failure, as before; its game carries on regardless.
+    if (isNetworkError(error) && original?.method === 'post' && original.url === '/scores' && !original.fromQueue) {
+      try { queueScore(typeof original.data === 'string' ? JSON.parse(original.data) : original.data, tokenUserId(localStorage.getItem('accessToken'))); } catch { /* not JSON */ }
+    }
     // A 401 from login/register means bad credentials, not an expired session:
     // let the form show the error instead of redirecting (which reloads /login)
     const isAuthCall = original?.url?.startsWith('/auth/');
@@ -45,10 +62,12 @@ api.interceptors.response.use(
         const accessToken = await refreshTokens();
         original.headers.Authorization = `Bearer ${accessToken}`;
         return api(original);
-      } catch {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        window.location.href = '/login';
+      } catch (refreshError) {
+        // Only a refused renewal signs you out; no connection keeps you playing
+        if (renewalRefused(refreshError)) {
+          forgetLogin();
+          window.location.href = '/login';
+        }
       }
     }
     return Promise.reject(error);

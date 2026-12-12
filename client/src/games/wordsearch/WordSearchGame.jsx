@@ -5,6 +5,7 @@ import { DadJokeModal } from '../../components/DadJokeModal';
 import { RulesButton } from '../../components/RulesButton';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
+import { isNetworkError } from '../../utils/offline';
 import { avatarEmoji } from '../../utils/avatars';
 import {
   DIFFICULTIES, dateKey, nextDateKey, themeForDate, dailyPuzzle, makePuzzle, snapLine, wordAt, scoreFor,
@@ -45,6 +46,7 @@ export default function WordSearchGame() {
   const [showJoke, setShowJoke] = useState(false);
   const [myDaily, setMyDaily] = useState(() => loadDaily(user, today));   // { easy: seconds, ... }
   const [family, setFamily] = useState(null);        // today's times from the server
+  const [familyOffline, setFamilyOffline] = useState(false);   // couldn't reach it
 
   const boardRef = useRef(null);
   const dragStart = useRef(null);
@@ -53,7 +55,9 @@ export default function WordSearchGame() {
   useEffect(() => () => clearTimeout(missTimer.current), []);
 
   const loadFamily = useCallback(() => {
-    api.get(`/scores/daily/wordsearch?date=${today}`).then(({ data }) => setFamily(data)).catch(() => setFamily([]));
+    api.get(`/scores/daily/wordsearch?date=${today}`)
+      .then(({ data }) => { setFamily(data); setFamilyOffline(false); })
+      .catch(err => { setFamily([]); setFamilyOffline(isNetworkError(err)); });
   }, [today]);
   useEffect(() => { loadFamily(); }, [loadFamily]);
 
@@ -158,7 +162,7 @@ export default function WordSearchGame() {
     return (
       <Setup
         navigate={navigate} today={today} theme={theme} tomorrow={tomorrow}
-        difficulty={difficulty} setDifficulty={setDifficulty} myDaily={myDaily} family={family}
+        difficulty={difficulty} setDifficulty={setDifficulty} myDaily={myDaily} family={family} familyOffline={familyOffline}
         onDaily={() => start(true)} onAnother={() => start(false)}
       />
     );
@@ -305,7 +309,7 @@ function FamilyTimes({ rows }) {
   );
 }
 
-function Setup({ navigate, today, theme, tomorrow, difficulty, setDifficulty, myDaily, family, onDaily, onAnother }) {
+function Setup({ navigate, today, theme, tomorrow, difficulty, setDifficulty, myDaily, family, familyOffline, onDaily, onAnother }) {
   const [y, m, d] = today.split('-').map(Number);
   const dayName = new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const doneIn = myDaily[difficulty];
@@ -372,6 +376,8 @@ function Setup({ navigate, today, theme, tomorrow, difficulty, setDifficulty, my
           <div className="text-white font-semibold mb-3">🏆 Today&apos;s family times</div>
           {family === null ? (
             <p className="text-white/40 text-sm">Loading…</p>
+          ) : familyOffline ? (
+            <p className="text-white/40 text-sm">You&apos;re offline. Family times will show when you&apos;re back online (yours will be sent then too).</p>
           ) : byLevel.length === 0 ? (
             <p className="text-white/40 text-sm">No one has finished today&apos;s puzzle yet. Be the first!</p>
           ) : (

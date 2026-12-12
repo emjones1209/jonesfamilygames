@@ -3,6 +3,29 @@ import { motion, AnimatePresence } from 'framer-motion';
 import api from '../utils/api';
 import { Button } from './Button';
 
+// Offline, a joke comes from the ones this device has already been told (kept here),
+// or failing that from a few built in
+const JOKES_KEY = 'dadJokes';
+const BUILT_IN = [
+  { joke: "Why don't scientists trust atoms?", punchline: 'Because they make up everything!' },
+  { joke: 'Why did the scarecrow win an award?', punchline: 'Because he was outstanding in his field!' },
+  { joke: 'What do you call a fake noodle?', punchline: 'An impasta!' },
+  { joke: "Why can't a bicycle stand up by itself?", punchline: "It's two tired!" },
+  { joke: 'What do you call a bear with no teeth?', punchline: 'A gummy bear!' },
+];
+function savedJokes() {
+  try { return JSON.parse(localStorage.getItem(JOKES_KEY) || '[]'); } catch { return []; }
+}
+function rememberJoke({ joke, punchline }) {
+  if (!joke) return;
+  const kept = [...savedJokes().filter(j => j.joke !== joke), { joke, punchline }].slice(-100);
+  try { localStorage.setItem(JOKES_KEY, JSON.stringify(kept)); } catch { /* full or private mode */ }
+}
+function offlineJoke() {
+  const pool = [...BUILT_IN, ...savedJokes()];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 export function DadJokeModal({ isOpen, onClose }) {
   const [joke, setJoke] = useState(null);
   const [revealed, setRevealed] = useState(false);
@@ -13,8 +36,8 @@ export function DadJokeModal({ isOpen, onClose }) {
       setRevealed(false);
       setReaction(null);
       api.get('/dad-jokes/random')
-        .then(({ data }) => setJoke(data))
-        .catch(() => setJoke({ joke: "Why don't scientists trust atoms?", punchline: "Because they make up everything!" }));
+        .then(({ data }) => { setJoke(data); rememberJoke(data); })
+        .catch(() => setJoke(offlineJoke()));
     }
   }, [isOpen]);
 

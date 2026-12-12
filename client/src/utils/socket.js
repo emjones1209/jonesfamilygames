@@ -6,7 +6,8 @@
  * and with a fresh login token if the old one has expired.
  */
 import { io } from 'socket.io-client';
-import { refreshTokens } from './api';
+import { refreshTokens, forgetLogin } from './api';
+import { renewalRefused } from './offline';
 
 let socket = null;
 
@@ -24,8 +25,12 @@ export function getSocket() {
     try {
       await refreshTokens();
       socket.connect();
-    } catch {
-      window.location.href = '/login';
+    } catch (refreshError) {
+      // Only a refused renewal signs you out; with no connection, single-player games carry on
+      if (renewalRefused(refreshError)) {
+        forgetLogin();
+        window.location.href = '/login';
+      }
     }
   });
   document.addEventListener('visibilitychange', () => {

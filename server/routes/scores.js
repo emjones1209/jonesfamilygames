@@ -4,14 +4,31 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
+// A score played offline is sent later along with when it was played (playedAt), so it
+// is filed under the right day. Only a believable time is kept: not in the future (a few
+// minutes of clock drift allowed) and no more than 60 days ago; otherwise it's "now".
+// PostgreSQL gets an ISO time; local SQLite gets its own 'YYYY-MM-DD HH:MM:SS' (UTC) form,
+// so it sorts alongside the rows its datetime('now') default writes.
+const MAX_AGE_MS = 60 * 24 * 60 * 60 * 1000;
+function playedTime(playedAt, { now = Date.now(), sqlite = !process.env.DATABASE_URL } = {}) {
+  const t = typeof playedAt === 'string' || typeof playedAt === 'number' ? new Date(playedAt).getTime() : NaN;
+  if (!Number.isFinite(t) || t > now + 5 * 60 * 1000 || t < now - MAX_AGE_MS) return null;
+  const iso = new Date(Math.min(t, now)).toISOString();
+  return sqlite ? iso.slice(0, 19).replace('T', ' ') : iso;
+}
+
 // POST /api/scores — save a score
 router.post('/', requireAuth, async (req, res) => {
-  const { game, score, durationS, difficulty, metadata } = req.body;
+  const { game, score, durationS, difficulty, metadata, playedAt } = req.body;
   if (!game || score == null) return res.status(400).json({ error: 'game and score required' });
   try {
+    const cols = ['user_id', 'game', 'score', 'duration_s', 'difficulty', 'metadata'];
+    const vals = [req.user.id, game, score, durationS || null, difficulty || null, JSON.stringify(metadata || {})];
+    const at = playedTime(playedAt);
+    if (at) { cols.push('created_at'); vals.push(at); }
     await pool.query(
-      `INSERT INTO scores (user_id, game, score, duration_s, difficulty, metadata) VALUES ($1,$2,$3,$4,$5,$6)`,
-      [req.user.id, game, score, durationS || null, difficulty || null, JSON.stringify(metadata || {})]
+      `INSERT INTO scores (${cols.join(', ')}) VALUES (${cols.map((_, i) => `$${i + 1}`).join(',')})`,
+      vals
     );
     res.status(201).json({ message: 'Score saved' });
   } catch (err) {
@@ -82,3 +99,4 @@ router.get('/daily/:game', requireAuth, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.playedTime = playedTime;   // (for tests)

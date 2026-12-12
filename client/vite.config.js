@@ -26,19 +26,14 @@ export default defineConfig({
       workbox: {
         // Shows notifications from the server (someone's arrived at your table)
         importScripts: ['push-sw.js'],
+        // Everything the games need is saved on the device, so they all play offline
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        runtimeCaching: [
-          {
-            urlPattern: /^\/api\/trivia/,
-            handler: 'CacheFirst',
-            options: { cacheName: 'trivia-cache', expiration: { maxAgeSeconds: 60 * 60 * 24 * 7 } },
-          },
-          {
-            urlPattern: /^\/api\/dad-jokes/,
-            handler: 'CacheFirst',
-            options: { cacheName: 'jokes-cache', expiration: { maxAgeSeconds: 60 * 60 * 24 * 7 } },
-          },
-        ],
+        // Workbox quietly leaves out any file over its 2 MB default — and the main
+        // bundle (about 1.3 MB) grows with every game. Leaving it out would break
+        // offline play altogether, so allow room to grow.
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // (Trivia questions and dad jokes come from the server when there's a
+        // connection; offline, the games fall back to ones kept on the device.)
       },
     }),
   ],
