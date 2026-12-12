@@ -540,6 +540,11 @@ test('Word Spies: people only, teams from the seats, and the key stays secret', 
   const { code } = await mom.emit('mp:create', { game: 'wordspies' });
   for (const p of [dad, kid]) await p.emit('mp:join', { code });
   assert.equal(mom.table.options.mode, 'together');
+  assert.equal(mom.table.options.clues, 'word');
+  mom.socket.emit('mp:option', { key: 'clues', value: 'emoji' });
+  await until(() => mom.table.options.clues === 'emoji');
+  mom.socket.emit('mp:option', { key: 'clues', value: 'word' });
+  await until(() => mom.table.options.clues === 'word');
 
   // No robots, not even when asked
   mom.socket.emit('mp:robot', { seat: 3, on: true });
