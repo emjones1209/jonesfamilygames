@@ -27,3 +27,36 @@ wagon wall wand watch water wave web well whale wheel whip whistle wind window w
 yard yarn yo-yo
 zebra zipper zoo
 `.trim().split(/\s+/);
+
+// Words with an emoji that simply IS that thing (APPLE 🍎, CAT 🐱, KEY 🔑): too easy to
+// clue with emoji, so emoji games leave them out. The words left need cleverer clues.
+export const EMOJI_EASY = new Set(`
+alarm alien anchor angel ant apple arm arrow astronaut avocado
+baby bag ball balloon banana bank bat bath battery beach bean bear bed bee bell berry bicycle bird boat bone book boot bottle bow bowl box brain bread brick bridge broom bubble bucket bug bulb bus butter
+cactus cake calendar camel camera camp candle candy canoe cap car card carrot castle cat chain chair cheese chef cherry chicken chocolate church circle circus city clock cloud clown coat coin cold comet compass cook corn cow crab crown cup
+dance desert diamond dinosaur doctor dog dolphin door dragon dress drop drum duck
+eagle ear earth egg elephant eye
+face fan feather file fire fish flag flame flute fly fog foot fork fountain fox frog
+game gas ghost gift giraffe glove goat goose grape
+hammer hand hat heart helmet hero hole honey hook horse hospital hotel house
+ice island
+jacket jar jewel
+kangaroo key king kite knife knot
+ladder leaf lemon letter light lion lock log
+magnet mail map mask medal milk mirror money monkey moon mouse mouth
+nest night ninja note nurse
+ocean octopus oil olive onion orange owl
+paint palm pancake parachute parrot party pea peach peanut pen pencil penguin piano pie pig pilot pin pine pirate pizza plane planet plant plate popcorn potato prince princess pumpkin purse
+queen
+rabbit race radio rain rainbow ring robot rock rocket rose ruler
+sail salt saw scale school scissors seal shark sheep shell ship shoe shower skate ski slide snake snow soap sock soup spider spoon spy squirrel star storm sun swan sword
+tea teacher teeth telescope tent thread thumb ticket tie tiger tomato tooth torch tractor train tree truck trumpet turkey turtle
+umbrella unicorn
+van violin volcano
+wand watch water wave web whale wheel wind window wing witch wolf wood worm
+yarn yo-yo
+zebra
+`.trim().split(/\s+/));
+
+/** The words for an emoji game: the ones without an obvious emoji of their own. */
+export const EMOJI_WORDS = WORDS.filter(w => !EMOJI_EASY.has(w));

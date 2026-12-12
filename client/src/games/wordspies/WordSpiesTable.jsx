@@ -11,7 +11,7 @@ import { ArrowLeft, Flag } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { RulesButton } from '../../components/RulesButton';
 import { clueProblem, emojiIn, guessable, teamLeft, foundCount, TEAMS, TEAM_EMOJI, TOTAL_TOGETHER, MAX_EMOJI } from './wordSpiesEngine';
-import { EMOJI_GROUPS } from './wordSpiesEmoji';
+import { EmojiPicker } from './EmojiPicker';
 
 const BG = 'from-game-bg to-slate-900';
 const SIDES = ['A', 'B'];
@@ -55,7 +55,7 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
   const [picked, setPicked] = useState(null);       // the card you're about to guess
   const [word, setWord] = useState('');
   const [count, setCount] = useState(1);
-  const [emojiGroup, setEmojiGroup] = useState(0);  // emoji games: which emoji are showing to pick from
+  const [planning, setPlanning] = useState(false);   // emoji games: the picker is open while it's someone else's clue
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
   const v = view;
   const teams = v.mode === 'teams';
@@ -70,7 +70,13 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
   // Emoji games: keep only the emoji from what's typed (or pasted), up to the most allowed
   const setEmoji = list => setWord(list.slice(0, MAX_EMOJI).join(''));
   const problem = typed ? clueProblem(v, typed) : null;
+  // Who can plan an emoji clue ahead: anyone who'll give one later (in Teams, the clue givers), when it isn't their turn to now
+  const canPlan = emoji && !over && !myClue && (!teams || amCluer);
   const seats = v.side.map((side, seat) => ({ seat, side }));
+
+  // Emoji games: the clue box, a search and every emoji to pick from (or use your own keyboard's).
+  // Used to give a clue, and to plan one while it's someone else's turn.
+  const emojiPicker = <EmojiPicker value={typedEmoji} onChange={setEmoji} />;
 
   const send = action => { setPicked(null); onAction(action); };
   const giveClue = e => {
@@ -211,30 +217,7 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
       {/* Giving a clue */}
       {myClue && (
         <form onSubmit={giveClue} className="w-full max-w-md card-panel !p-4 flex flex-col gap-3">
-          {emoji ? (
-            <>
-              <div className="flex gap-2 items-center">
-                <input value={word} onChange={e => setEmoji(emojiIn(e.target.value))} placeholder={`Emoji only — up to ${MAX_EMOJI}`}
-                  aria-label="Emoji clue" autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                  className="flex-1 min-w-0 text-center text-3xl rounded-xl bg-white/10 text-white py-2 placeholder:text-white/25 placeholder:text-base" />
-                <button type="button" onClick={() => setEmoji(typedEmoji.slice(0, -1))} disabled={!typedEmoji.length}
-                  aria-label="Take off the last emoji" className="rounded-xl bg-white/10 text-white text-xl min-w-[48px] min-h-[48px] disabled:opacity-30">⌫</button>
-              </div>
-              {/* Pick from these (or use the emoji on your own keyboard) */}
-              <div className="flex gap-1 justify-center flex-wrap">
-                {EMOJI_GROUPS.map((g, i) => (
-                  <button key={g.name} type="button" onClick={() => setEmojiGroup(i)} aria-label={g.name} title={g.name}
-                    className={`rounded-lg min-w-[38px] min-h-[38px] text-xl ${emojiGroup === i ? 'bg-game-gold/80' : 'bg-white/10'}`}>{g.icon}</button>
-                ))}
-              </div>
-              <div className="grid grid-cols-8 gap-1 max-h-48 overflow-y-auto rounded-xl bg-black/20 p-1">
-                {EMOJI_GROUPS[emojiGroup].emoji.map(e => (
-                  <button key={e} type="button" disabled={typedEmoji.length >= MAX_EMOJI} onClick={() => setEmoji([...typedEmoji, e])}
-                    className="text-2xl min-h-[40px] rounded-lg hover:bg-white/10 active:scale-90 disabled:opacity-40">{e}</button>
-                ))}
-              </div>
-            </>
-          ) : (
+          {emoji ? emojiPicker : (
             <input value={word} onChange={e => setWord(e.target.value.replace(/\s/g, ''))} placeholder="One-word clue"
               autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={24}
               className="text-center text-2xl font-bold uppercase rounded-xl bg-white/10 text-white py-2 placeholder:text-white/25 placeholder:normal-case" />
@@ -265,6 +248,25 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
             {v.guesses ? 'Stop guessing' : 'Stop (after one guess)'}
           </Button>
         </div>
+      )}
+
+      {/* Emoji games: look through the emoji and put a clue together while someone else has the turn.
+          Only you see it, and it's waiting in the box when your turn to give a clue comes. */}
+      {canPlan && (
+        planning ? (
+          <div className="w-full max-w-md card-panel !p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-white/80 text-sm font-semibold">😀 Plan your next clue</span>
+              <button type="button" onClick={() => setPlanning(false)} className="text-white/50 hover:text-white text-sm min-h-[40px] px-2">Hide</button>
+            </div>
+            <p className="text-white/50 text-xs -mt-2">Only you can see this. It&apos;ll be ready in the box when it&apos;s your turn to give a clue.</p>
+            {emojiPicker}
+          </div>
+        ) : (
+          <Button variant="ghost" className="!min-h-[40px] text-sm" onClick={() => setPlanning(true)}>
+            😀 Plan your next clue{typedEmoji.length ? `: ${typedEmoji.join('')}` : ''}
+          </Button>
+        )
       )}
 
       {myCluerGone && (
