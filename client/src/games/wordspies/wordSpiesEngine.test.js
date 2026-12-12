@@ -338,6 +338,18 @@ describe('history', () => {
     expect(historyTurns([])).toEqual([]);
     expect(historyTurns(undefined)).toEqual([]);
     const take = { kind: 'takeClues', seat: 1, side: 0 }, clue = { kind: 'clue', word: 'sun', count: 2, seat: 1, side: 0 };
-    expect(historyTurns([take, clue])).toEqual([{ clue: null, events: [take] }, { clue, events: [] }]);
+    expect(historyTurns([take, clue])).toEqual([{ n: 1, clue: null, events: [take], found: 0 }, { n: 2, clue, events: [], found: 0 }]);
+  });
+
+  it('counts how many of each clue\'s guesses were right', () => {
+    const guess = (result, side = 0) => ({ kind: 'guess', seat: 1, side, card: 0, word: 'w', result });
+    // Teams: the clue giver's team's colour is right; the other team's, a bystander or the trap isn't
+    const sun = { kind: 'clue', word: 'sun', count: 3, seat: 0, side: 0 };
+    const moon = { kind: 'clue', word: 'moon', count: 2, seat: 1, side: 1 };
+    const turns = historyTurns([sun, guess('a'), guess('a'), guess('b'), moon, guess('b', 1), guess('n', 1)]);
+    expect(turns.map(t => [t.clue.word, t.found])).toEqual([['sun', 2], ['moon', 1]]);
+    // Together: green words are right
+    const together = historyTurns([{ kind: 'clue', word: 'sea', count: 2, seat: 0, side: 0 }, guess('g', 1), guess('n', 1)]);
+    expect(together[0].found).toBe(1);
   });
 });

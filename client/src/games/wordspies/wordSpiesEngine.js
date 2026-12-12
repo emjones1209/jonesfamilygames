@@ -352,14 +352,19 @@ export function rotate(v, seat) {
 
 /**
  * The game so far, turn by turn, for the history panel: each clue with the guesses
- * made on it (and any "stopped guessing" or "took over the clues" along the way).
+ * made on it (and any "stopped guessing" or "took over the clues" along the way),
+ * its place in the game (n, from 1), and how many of its guesses were right
+ * (found: the clue giver's team's words, or green words when playing together).
  * Anything before the first clue gets a turn of its own, with no clue.
  */
 export function historyTurns(log) {
   const turns = [];
   for (const e of log ?? []) {
-    if (e.kind === 'clue' || !turns.length) turns.push({ clue: e.kind === 'clue' ? e : null, events: [] });
-    if (e.kind !== 'clue') turns.at(-1).events.push(e);
+    if (e.kind === 'clue' || !turns.length) turns.push({ n: turns.length + 1, clue: e.kind === 'clue' ? e : null, events: [], found: 0 });
+    if (e.kind === 'clue') continue;
+    const t = turns.at(-1);
+    t.events.push(e);
+    if (e.kind === 'guess' && t.clue && (e.result === 'g' || e.result === teamLetter(t.clue.side))) t.found++;
   }
   return turns;
 }
