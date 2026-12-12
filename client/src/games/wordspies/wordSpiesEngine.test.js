@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  newGame, act, viewFor, rotate, waitingOn, startProblem, clueProblem, leftFor, teamLeft, toFind, foundCount, guessable, emojiIn, SIZE,
+  newGame, act, viewFor, rotate, waitingOn, startProblem, clueProblem, leftFor, teamLeft, toFind, foundCount, guessable, emojiIn, historyTurns, SIZE,
 } from './wordSpiesEngine.js';
 import { WORDS, EMOJI_WORDS, EMOJI_EASY } from './wordSpiesWords.js';
 
@@ -298,5 +298,46 @@ describe('words left (teams)', () => {
     expect(teamLeft(v, s.first)).toBe(9);
     expect(teamLeft(v, 1 - s.first)).toBe(8);
     expect(teamLeft(v, 0)).toBe(leftFor(s, 0));
+  });
+});
+
+describe('history', () => {
+  it('keeps every move of a long game, grouped turn by turn under each clue', () => {
+    let s = newGame({ players: 4, mode: 'teams', rng: seeded(7) });
+    const guesserOf = t => s.side.findIndex((x, i) => x === t && i !== s.cluers[t]);
+    let moves = 0;
+    const play = a => { s = act(s, a); moves++; };
+    // Every bystander first (a turn each), then each team finds a word a turn, stopping after it
+    const bystanders = cardsOf(s.key, 'n');
+    for (const card of bystanders) {
+      play({ type: 'takeClues', seat: guesserOf(s.turn) });      // (teammates swapping who gives the clues)
+      play({ type: 'clue', seat: s.cluers[s.turn], word: 'xylophone', count: 1 });
+      play({ type: 'guess', seat: guesserOf(s.turn), card });
+    }
+    while (s.phase !== 'gameOver') {
+      const t = s.turn;
+      play({ type: 'clue', seat: s.cluers[t], word: 'xylophone', count: 1 });
+      play({ type: 'guess', seat: guesserOf(t), card: cardsOf(s.key, t === 0 ? 'a' : 'b').find(i => !s.shown[i]) });
+      if (s.phase === 'guess') play({ type: 'endTurn', seat: guesserOf(t) });
+    }
+    expect(moves).toBeGreaterThan(60);
+    expect(s.log).toHaveLength(moves);                        // nothing dropped off the front
+
+    const turns = historyTurns(s.log);
+    expect(turns).toHaveLength(s.log.filter(e => e.kind === 'clue').length + 1);   // + the takeover before the first clue
+    expect(turns[0]).toMatchObject({ clue: null, events: [{ kind: 'takeClues' }] });
+    expect(turns[1].clue).toMatchObject({ kind: 'clue', word: 'xylophone', count: 1 });
+    expect(turns[1].events).toEqual([
+      expect.objectContaining({ kind: 'guess', card: bystanders[0], result: 'n' }),
+      expect.objectContaining({ kind: 'takeClues' }),          // the next team's swap, before their clue
+    ]);
+    expect(turns.at(-1).events.at(-1)).toMatchObject({ kind: 'guess' });
+  });
+
+  it('gives anything before the first clue a turn of its own', () => {
+    expect(historyTurns([])).toEqual([]);
+    expect(historyTurns(undefined)).toEqual([]);
+    const take = { kind: 'takeClues', seat: 1, side: 0 }, clue = { kind: 'clue', word: 'sun', count: 2, seat: 1, side: 0 };
+    expect(historyTurns([take, clue])).toEqual([{ clue: null, events: [take] }, { clue, events: [] }]);
   });
 });

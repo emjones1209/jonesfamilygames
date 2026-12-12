@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { ArrowLeft, Flag } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { RulesButton } from '../../components/RulesButton';
-import { clueProblem, emojiIn, guessable, teamLeft, foundCount, TEAMS, TEAM_EMOJI, TOTAL_TOGETHER, MAX_EMOJI } from './wordSpiesEngine';
+import { clueProblem, emojiIn, guessable, teamLeft, foundCount, historyTurns, TEAMS, TEAM_EMOJI, TOTAL_TOGETHER, MAX_EMOJI } from './wordSpiesEngine';
 import { EmojiPicker } from './EmojiPicker';
 
 const BG = 'from-game-bg to-slate-900';
@@ -47,6 +47,46 @@ function describe(e, names, mode) {
 }
 
 /**
+ * The whole game so far, turn by turn: each clue (who gave it, for which team or side)
+ * with the words guessed on it, coloured as they turned out. Newest turn first.
+ */
+function History({ log, names, mode }) {
+  const turns = historyTurns(log).reverse();
+  return (
+    <div className="w-full max-w-md card-panel !p-3 flex flex-col gap-2 max-h-[50vh] overflow-y-auto text-left">
+      {turns.map((t, i) => {
+        const n = turns.length - i;
+        return (
+          <div key={n} className="flex flex-col gap-1">
+            {t.clue && (
+              <div className="text-xs text-white/60">
+                <span className="text-white/40">{n}.</span> {teamName(mode, t.clue.side)} · {names[t.clue.seat] ?? 'Someone'}:{' '}
+                <span className="text-white font-bold text-sm">{clueText(t.clue.word)}</span>{' '}
+                <span className="text-white/80">· {t.clue.count ?? '∞'}</span>
+              </div>
+            )}
+            {t.events.length > 0 && (
+              <div className="flex flex-wrap gap-1 pl-4">
+                {t.events.map((e, j) => (e.kind === 'guess' ? (
+                  <span key={j} title={`${names[e.seat] ?? 'Someone'} guessed it`}
+                    className={`rounded-md px-1.5 py-0.5 text-xs font-semibold ${LOOKS[e.result]?.solid ?? HIDDEN}`}>
+                    {LOOKS[e.result]?.badge} {e.word.toUpperCase()}
+                    <span className="font-normal opacity-70"> · {names[e.seat] ?? '?'}</span>
+                  </span>
+                ) : (
+                  <span key={j} className="text-xs text-white/50 italic self-center">{describe(e, names, mode)}</span>
+                )))}
+              </div>
+            )}
+            {t.clue && !t.events.length && <div className="text-xs text-white/40 pl-4">No guesses yet…</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * @param view     game view, the viewer as seat 0
  * @param names    each seat's name, 'You' first
  * @param absent   each seat (turned the same way): has that person gone? (lets a guesser take over the clues)
@@ -57,6 +97,7 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
   const [count, setCount] = useState(1);
   const [planning, setPlanning] = useState(false);   // emoji games: the picker is open while it's someone else's clue
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
+  const [showHistory, setShowHistory] = useState(null);   // the whole game's history: null = not chosen yet
   const v = view;
   const teams = v.mode === 'teams';
   const emoji = v.clues === 'emoji';
@@ -144,6 +185,8 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
   const guessesLeft = v.clue && teams && v.clue.count ? v.clue.count + 1 - v.guesses : null;
   const myCluerGone = teams && !over && !amCluer && absent[v.cluers[mySide]];
   const recent = v.log.slice(-4).reverse();
+  const historyOpen = showHistory ?? over;          // (until you choose, it opens when the game ends)
+  const clueCount = v.log.filter(e => e.kind === 'clue').length;
 
   return (
     <div className={`min-h-screen bg-gradient-to-br ${BG} p-3 flex flex-col items-center gap-2 select-none`}>
@@ -276,8 +319,8 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
         </div>
       )}
 
-      {/* What's happened lately */}
-      {recent.length > 0 && (
+      {/* What's happened lately (unless the whole game's history is open, below) */}
+      {recent.length > 0 && !historyOpen && (
         <div className="w-full max-w-md text-xs text-white/60 flex flex-col gap-0.5 text-center">
           {recent.map((e, i) => <div key={v.log.length - i} className={i === 0 ? 'text-white/85' : ''}>{describe(e, names, v.mode)}</div>)}
         </div>
@@ -299,6 +342,15 @@ export function WordSpiesTable({ view, names, onAction, onExit, error, reactions
           {gameOverActions}
         </div>
       )}
+
+      {/* The whole game, turn by turn (open by itself once it's over) */}
+      {v.log.length > 0 && (
+        <button type="button" onClick={() => setShowHistory(!historyOpen)}
+          className="text-white/60 hover:text-white text-xs underline underline-offset-2 min-h-[36px] px-2">
+          {historyOpen ? 'Hide the game history' : `📜 Show the whole game (${clueCount} ${clueCount === 1 ? 'clue' : 'clues'})`}
+        </button>
+      )}
+      {historyOpen && <History log={v.log} names={names} mode={v.mode} />}
 
       {!over && (
         <Button variant={confirmGiveUp ? 'danger' : 'ghost'} className="!min-h-[40px] text-sm mt-1" onClick={() => {

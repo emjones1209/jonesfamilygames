@@ -204,7 +204,7 @@ export function clueProblem(s, word) {
 }
 
 // ── Actions ──────────────────────────────────────────────────────────────────
-const MAX_LOG = 60;
+const MAX_LOG = 400;           // plenty for a whole game, however long (the history panel shows it all)
 const logged = (s, entry) => [...s.log, entry].slice(-MAX_LOG);
 
 function finish(s, { winner = null, won = false, reason }) {
@@ -348,4 +348,18 @@ export function rotate(v, seat) {
     clue: v.clue && { ...v.clue, seat: r(v.clue.seat) },
     log: v.log.map(e => ({ ...e, seat: r(e.seat) })),
   };
+}
+
+/**
+ * The game so far, turn by turn, for the history panel: each clue with the guesses
+ * made on it (and any "stopped guessing" or "took over the clues" along the way).
+ * Anything before the first clue gets a turn of its own, with no clue.
+ */
+export function historyTurns(log) {
+  const turns = [];
+  for (const e of log ?? []) {
+    if (e.kind === 'clue' || !turns.length) turns.push({ clue: e.kind === 'clue' ? e : null, events: [] });
+    if (e.kind !== 'clue') turns.at(-1).events.push(e);
+  }
+  return turns;
 }
