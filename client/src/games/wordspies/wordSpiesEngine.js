@@ -25,6 +25,13 @@
  *             game. Find all 15 words between you before the turns run out.
  *             (Once a side's words are all found, it only guesses from then on.)
  *
+ * Two kinds of clue (the table's `clues`):
+ *
+ *  'word'     one word and a number, as above
+ *  'emoji'    a row of 1 to 5 emoji and a number — no letters or numbers at all:
+ *             "🌊🐋 2". (Any emoji is allowed, even one that looks like a word on the board.)
+ *             The board leaves out words with an obvious emoji of their own (EMOJI_EASY).
+ *
  * State, as kept by the server:
  *   words[25]
  *   key[25]        teams: 'a' (Sun) | 'b' (Moon) | 'n' (bystander) | 'x' (trap)
@@ -37,9 +44,10 @@
  *   cluers[2]      teams: the clue giver's seat for each team
  *   turn           the team (or side) giving this clue
  *   phase          'clue' | 'guess' | 'gameOver'
+ *   clues          'word' | 'emoji'
  *
  * Actions (`act` throws an Error that explains a move that isn't allowed):
- *   { type: 'clue', seat, word, count }   count: 0–9, or null for "∞" (teams)
+ *   { type: 'clue', seat, word, count }   word: the emoji, in emoji games; count: 0–9, or null for "∞" (teams)
  *   { type: 'guess', seat, card }         card = index 0–24
  *   { type: 'endTurn', seat }             stop guessing (after at least one guess)
  *   { type: 'takeClues', seat }           teams: become your team's clue giver
@@ -47,10 +55,12 @@
  *   { type: 'giveUp', seat }
  *   { type: 'newGame' }                   after a game: new words, and the clue givers move on
  */
-import { WORDS } from './wordSpiesWords.js';
+import { WORDS, EMOJI_WORDS } from './wordSpiesWords.js';
 
 export const SIZE = 25;
 export const MODES = ['together', 'teams'];
+export const CLUE_KINDS = ['word', 'emoji'];
+export const MAX_EMOJI = 5;
 export const TURN_CHOICES = [11, 9, 7];
 export const TEAMS = ['Sun', 'Moon'];
 export const TEAM_EMOJI = ['☀️', '🌙'];
@@ -93,13 +103,14 @@ export function startProblem(seats, { mode = 'together' } = {}) {
 }
 
 export function newGame({
-  players = 2, mode = 'together', turns = 9, seatOrder, side, round = 0, wins = [0, 0], record = { won: 0, lost: 0 },
+  players = 2, mode = 'together', turns = 9, clues = 'word', seatOrder, side, round = 0, wins = [0, 0], record = { won: 0, lost: 0 },
   rng = Math.random,
 } = {}) {
   side ??= sidesFor(players, seatOrder);
-  const words = shuffle(WORDS, rng).slice(0, SIZE);
+  // Emoji games leave out words with an obvious emoji of their own (APPLE 🍎), to make the clues harder
+  const words = shuffle(clues === 'emoji' ? EMOJI_WORDS : WORDS, rng).slice(0, SIZE);
   const s = {
-    mode, players, side, round, words,
+    mode, players, side, round, words, clues: clues === 'emoji' ? 'emoji' : 'word',
     shown: Array(SIZE).fill(null),
     phase: 'clue', clue: null, guesses: 0, log: [], winner: null, reason: null,
   };
@@ -163,8 +174,28 @@ function tooClose(a, b) {
   return short.length >= 4 && (long.startsWith(short) || long.endsWith(short));
 }
 
+// Emoji clues: split into what a person sees as one emoji each (👨‍👩‍👧, 👍🏽 and 🇫🇷 are one apiece)
+const segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+const graphemes = text => (segmenter ? [...segmenter.segment(text)].map(g => g.segment) : Array.from(text));
+// (No letters or digits \u2014 except keycaps like 3\uFE0F\u20E3, and emoji Unicode files as letters, like \u2139\uFE0F)
+const isEmoji = g => !/[\p{L}\p{Nd}]/u.test(g.replace(/[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}/gu, ''))
+  && (/\p{Extended_Pictographic}/u.test(g) || /^\p{Regional_Indicator}{2}$/u.test(g) || /\u20E3/u.test(g));
+/** The emoji in some text, one per item, leaving out spaces (and anything that isn't an emoji). */
+export const emojiIn = text => graphemes(String(text ?? '')).filter(isEmoji);
+
+function emojiProblem(text) {
+  const parts = graphemes(String(text ?? '').replace(/\s/gu, ''));
+  if (!parts.length) return 'Pick some emoji for your clue.';
+  if (!parts.every(isEmoji)) return 'An emoji clue is only emoji — no letters or numbers.';
+  return parts.length > MAX_EMOJI ? `Use ${MAX_EMOJI} emoji at most.` : null;
+}
+
+/** The clue as it's kept: emoji without spaces, a word in lower case. */
+const tidy = (s, word) => (s.clues === 'emoji' ? String(word ?? '').replace(/\s/gu, '') : norm(word));
+
 /** Why this clue isn't allowed, or null. Only the words still in play count. */
 export function clueProblem(s, word) {
+  if (s.clues === 'emoji') return emojiProblem(word);
   const w = norm(word);
   if (!w) return 'Type a one-word clue.';
   if (w.length > 24 || !/^\p{L}[\p{L}'-]*$/u.test(w)) return 'A clue is just one word — no spaces or numbers.';
@@ -213,7 +244,7 @@ export function act(s, a) {
       const count = a.count == null ? null : Number(a.count);
       if (count != null && !(Number.isInteger(count) && count >= 0 && count <= 9)) throw new Error('The number goes from 0 to 9.');
       if (s.mode === 'together' && !count) throw new Error('Choose how many words your clue is for (1 to 9).');
-      const clue = { word: norm(a.word), count, seat: a.seat, side: s.turn };
+      const clue = { word: tidy(s, a.word), count, seat: a.seat, side: s.turn };
       return { ...s, phase: 'guess', clue, guesses: 0, log: logged(s, { kind: 'clue', ...clue }) };
     }
 
@@ -280,7 +311,7 @@ export function act(s, a) {
     case 'newGame':
       if (s.phase !== 'gameOver') return s;
       return newGame({
-        players: s.players, mode: s.mode, turns: s.turns, side: s.side, round: s.round + 1, wins: s.wins, record: s.record,
+        players: s.players, mode: s.mode, turns: s.turns, clues: s.clues, side: s.side, round: s.round + 1, wins: s.wins, record: s.record,
       });
 
     default:

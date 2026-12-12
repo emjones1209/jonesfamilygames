@@ -111,6 +111,7 @@ const GAMES = {
     options: [
       { key: 'mode', label: 'How to play', values: ['together', 'teams'], names: { together: '🤝 Together', teams: '☀️🌙 Teams' } },
       { key: 'turns', label: 'Turns', values: TURN_CHOICES, unit: 'turn', when: o => o?.mode !== 'teams' },
+      { key: 'clues', label: 'Clues', values: ['word', 'emoji'], names: { word: '🔤 One word', emoji: '😀 Emoji' } },
     ],
   },
 };
