@@ -87,8 +87,19 @@ cd client && npm test
 
 ### Railway Deployment
 
-The repo's `railway.toml` tells Railway how to build and start the app. On
-startup the server creates any missing tables and seeds trivia and dad jokes
+Railway's build and start settings live in the web service's settings (Railway
+stopped reading `railway.toml` config files on 2027-01-01). Set them to:
+
+| Setting | Value |
+|---|---|
+| Builder | Railpack |
+| Build command | `cd client && npm ci && npm run build && cd ../server && npm ci --omit=dev` |
+| Start command | `cd server && node index.js` |
+| Healthcheck path | `/api/health`, timeout 60 s |
+| Restart policy | On failure, 3 retries |
+
+The server creates missing tables and seeds trivia and dad jokes itself, so no
+pre-deploy step is needed. On startup the server creates any missing tables and seeds trivia and dad jokes
 (safe to repeat). You only need to create the services, set variables and add
 a domain.
 
@@ -142,12 +153,11 @@ games_suite/
 │       │   └── cards/    # Shared trick-taking engine, AI and table UI
 │       ├── pages/        # App pages (Landing, Login, Profile, Admin)
 │       └── utils/        # API client, card engine, AI opponent
-├── server/          # Node.js + Express + Socket.io
-│   ├── db/          # PostgreSQL pool, migrations, seeds
-│   ├── middleware/  # JWT auth middleware
-│   ├── routes/      # API routes
-│   └── multiplayer/ # Play-together tables (Socket.io)
-└── railway.toml     # Railway deployment config
+└── server/          # Node.js + Express + Socket.io
+    ├── db/          # PostgreSQL pool, migrations, seeds
+    ├── middleware/  # JWT auth middleware
+    ├── routes/      # API routes
+    └── multiplayer/ # Play-together tables (Socket.io)
 ```
 
 ## Play Together (multiplayer)
