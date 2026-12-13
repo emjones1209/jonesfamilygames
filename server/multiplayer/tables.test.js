@@ -644,8 +644,12 @@ test('Word Spies: people only, teams from the seats, and the key stays secret', 
   cluer.socket.emit('mp:action', { action: { type: 'clue', word: 'xylophone', count: 2 } });
   await until(() => guesser.table.view.phase === 'guess');
   assert.equal(guesser.table.view.clue.word, 'xylophone');
-  guesser.socket.emit('mp:action', { action: { type: 'guess', card: 0 } });
-  await until(() => guesser.table.view.shown[0] !== null);
+  // (One of their own words, from the clue giver's key: a random card could be the trap,
+  // which would end the game before the rest of this test)
+  const card = cluer.table.view.mine.indexOf(t === 0 ? 'a' : 'b');
+  guesser.socket.emit('mp:action', { action: { type: 'guess', card } });
+  await until(() => guesser.table.view.shown[card] !== null);
+  assert.equal(guesser.table.view.phase, 'guess');           // right, so still guessing
 
   // …but once Mom has gone, Kid can
   mom.socket.disconnect();

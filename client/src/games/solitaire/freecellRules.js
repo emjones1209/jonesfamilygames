@@ -276,7 +276,7 @@ export function describeMove(s, from, idx, to) {
  */
 export function hint(s, seen = new Set(), { budget = 10000 } = {}) {
   const found = solve(s, { budget, avoid: seen });
-  if (found?.moves.length) {
+  if (found?.moves?.length) {             // (a lost position has no moves list)
     const [from, idx, to] = found.moves[0];
     return { from, idx, to, why: `${describeMove(s, from, idx, to)} There's a way to win from here, and this is its first step.` };
   }

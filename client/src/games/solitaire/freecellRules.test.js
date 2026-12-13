@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { newFreecell, canMove, move, moveLimit, destinations, autoHomeStep, canAutoComplete, finishStep, isWon, homeCount, runStart, hint, positionKey } from './freecellRules';
 
 const card = (rank, suit) => ({ id: `${rank}-${suit}`, rank, suit, faceUp: true });
@@ -100,10 +100,30 @@ describe('FreeCell', () => {
     expect(tried).toBe(200);
   });
 
+  it('says so, rather than crashing, when there is no way to win and no move left', () => {
+    // Every column ends in a black card no other card can go on, the cells are full of
+    // red kings and queens with nowhere to go, and each ace is buried
+    const s = empty();
+    const tops = [['A', 'hearts', '2', 'spades'], ['A', 'diamonds', '2', 'clubs'], ['A', 'spades', '4', 'spades'], ['A', 'clubs', '4', 'clubs'],
+      ['3', 'hearts', '6', 'spades'], ['3', 'diamonds', '6', 'clubs'], ['5', 'hearts', '8', 'spades'], ['5', 'diamonds', '8', 'clubs']];
+    s.cols = tops.map(([r1, s1, r2, s2]) => [card(r1, s1), card(r2, s2)]);
+    s.cells = [card('K', 'hearts'), card('K', 'diamonds'), card('Q', 'hearts'), card('Q', 'diamonds')];
+    const h = hint(s);
+    expect(h.lost).toBe(true);
+    expect(h.from).toBeUndefined();
+    expect(h.why).toMatch(/no way to win/);
+  });
+
   it('hints lead through games without going back to a position, and nearly always win', () => {
+    // The same eight deals every run (shuffled from a fixed "random" sequence), so the
+    // result never depends on luck
+    let x = 12345;
+    const random = vi.spyOn(Math, 'random').mockImplementation(() => { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; });
+    const deals = Array.from({ length: 8 }, () => newFreecell());
+    random.mockRestore();
     let wins = 0;
     for (let g = 0; g < 8; g++) {
-      let s = newFreecell();
+      let s = deals[g];
       const seen = new Set([positionKey(s)]);
       for (let n = 0; n < 400 && !isWon(s); n++) {
         const h = hint(s, seen);
