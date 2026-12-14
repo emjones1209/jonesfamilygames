@@ -11,19 +11,22 @@
  *   that's part of a finished line)
  * Five chips in a row — across, down or diagonally — make a line. The corners
  * count for everyone. Two players need two lines to win (the two lines may
- * share one chip); with three players, each for themselves, one line wins.
+ * share one chip); with three players, each for themselves, one line wins;
+ * four play as two teams of partners, and a team needs two lines.
  *
- * A board is `chips`: 10 rows of 10, each null or the seat whose chip it is.
+ * A board is `chips`: 10 rows of 10, each null or the side whose chip it is
+ * (a side is a player, or with four players a team). Below, `seat` in the
+ * rules of the board means the side.
  */
 import { SUIT_SYMBOLS } from '../../utils/cardEngine.js';
 
 export const SIZE = 10;
 export const LINE = 5;
-export const PLAYER_CHOICES = [2, 3];
-/** Cards in each hand: 7 for two players, 6 for three. */
+export const PLAYER_CHOICES = [2, 3, 4];
+/** Cards in each hand: 7 for two players, 6 for three or four. */
 export const handSize = players => (players === 2 ? 7 : 6);
-/** Lines needed to win: two for two players, one for three. */
-export const linesToWin = players => (players === 2 ? 2 : 1);
+/** Lines needed to win: two for two players (or two teams of two), one for three. */
+export const linesToWin = players => (players === 3 ? 1 : 2);
 
 const SUIT = { S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' };
 // Our own layout: the two squares of each card are never in the same row or
@@ -127,12 +130,12 @@ export function windowsThrough(r, c) {
 const overlap = (a, b) => a.filter(([r, c]) => b.some(([x, y]) => x === r && y === c)).length;
 
 /**
- * The new lines `seat` makes with a chip just put on (r, c): [{ seat, squares }].
+ * The new lines `seat` makes with a chip just put on (r, c): [{ side, squares }].
  * A new line may share at most one square with each of the seat's lines
  * already made (so a row of nine makes two lines, but a row of six only one).
  */
 export function newLines(chips, lines, seat, r, c) {
-  const mine = lines.filter(l => l.seat === seat).map(l => l.squares);
+  const mine = lines.filter(l => l.side === seat).map(l => l.squares);
   const found = [];
   for (const [dr, dc] of DIRECTIONS) {
     // Windows through (r, c) in this direction that are all ours, the ones
@@ -141,7 +144,7 @@ export function newLines(chips, lines, seat, r, c) {
       .filter(w => w.dir[0] === dr && w.dir[1] === dc && w.squares.every(([a, b]) => owns(chips, seat, a, b)))
       .reverse();
     for (const w of windows) {
-      if ([...mine, ...found.map(f => f.squares)].every(sq => overlap(sq, w.squares) <= 1)) found.push({ seat, squares: w.squares });
+      if ([...mine, ...found.map(f => f.squares)].every(sq => overlap(sq, w.squares) <= 1)) found.push({ side: seat, squares: w.squares });
     }
   }
   return found;
@@ -154,7 +157,7 @@ const BUILD = [1, 5, 25, 140, 0];          // by how many of the five are ours a
 const BLOCK = [0, 3, 14, 90, 2500];        // by how many of the five are theirs
 
 /** Can this run of five still become a new line for `seat`? */
-const usable = (lines, seat, squares) => lines.every(l => l.seat !== seat || overlap(l.squares, squares) <= 1);
+const usable = (lines, seat, squares) => lines.every(l => l.side !== seat || overlap(l.squares, squares) <= 1);
 
 /** Whose chips are in these squares, and how many free corners: { owners: Map seat → count, corners }. */
 function census(chips, squares) {

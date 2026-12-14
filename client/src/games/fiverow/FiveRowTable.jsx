@@ -17,7 +17,7 @@ import { ResultPanel } from '../cards/GameSetup';
 import { useMediaQuery } from '../../utils/useMediaQuery';
 import { SUIT_SYMBOLS } from '../../utils/cardEngine';
 import { BOARD, SIZE, spotsFor, isDead, jackKind, cardKey, cardName, judgeAll, explainPlay } from './fiveRowRules';
-import { waitingFor, playable, swappable, canPass, linesOf, locked, chipCounts } from './fiveRowEngine';
+import { waitingFor, playable, swappable, canPass, linesOf, locked, chipCounts, sideOf, seatsOf } from './fiveRowEngine';
 
 const BG = 'from-game-bg to-teal-950';
 const CHIP = {
@@ -46,7 +46,7 @@ function describe(m, names) {
 
 /**
  * @param view     game view with the viewer as seat 0
- * @param names    [you, then the others in turn order]
+ * @param names    [you, then the others in turn order] (with four players, seat 2 is your partner)
  */
 export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, reactions = {}, overlay, gameOverActions }) {
   const [selectedId, setSelectedId] = useState(null);
@@ -62,8 +62,12 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
   const selected = myTurn ? hand.find(c => c.id === selectedId) : null;
   const targets = useMemo(() => (selected ? spotsFor(view.chips, view.lines, selected, 0) : []), [view, selected]);
   const myColor = CHIP[view.colors[0]];
+  const teams = view.sides < view.players;
   const others = Array.from({ length: view.players - 1 }, (_, i) => i + 1);
-  const score = names.map((n, i) => `${n} ${view.wins[i]}`).join(' · ');
+  const sides = Array.from({ length: view.sides }, (_, i) => i);
+  /** "You & Phoebe", "Xavier & Ajax" — or just the player's name */
+  const sideName = side => seatsOf(view, side).map(seat => names[seat]).join(' & ');
+  const score = sides.map(side => `${sideName(side)} ${view.wins[side]}`).join(' · ');
 
   const send = action => { setSelectedId(null); setHint(null); onAction({ ...action, seat: 0 }); };
 
@@ -127,7 +131,7 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
           const inLine = fixed.has(key(r, c));
           return (
             <button key={key(r, c)} type="button" onClick={() => tapSquare(r, c)}
-              aria-label={sq ? `${sq.rank} of ${sq.suit}${chip != null ? (chip === 0 ? ', your chip' : ', their chip') : ''}` : 'free corner'}
+              aria-label={sq ? `${sq.rank} of ${sq.suit}${chip != null ? (chip === 0 ? (teams ? ', your team\'s chip' : ', your chip') : ', their chip') : ''}` : 'free corner'}
               className="relative flex flex-col items-center justify-center rounded-[8%] overflow-hidden leading-none"
               style={{ background: sq ? '#fdfaf3' : 'linear-gradient(135deg, #fde68a, #f59e0b)', cursor: myTurn ? 'pointer' : 'default' }}>
               {sq ? (
@@ -163,7 +167,8 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
   const opponent = (
     <div className="flex flex-wrap justify-center gap-x-2">
       {others.map(seat => (
-        <PlayerLine key={seat} name={names[seat]} chip={CHIP[view.colors[seat]]} lines={linesOf(view, seat)} toWin={view.toWin}
+        <PlayerLine key={seat} name={teams && sideOf(view, seat) === 0 ? `${names[seat]} (partner)` : names[seat]}
+          chip={CHIP[view.colors[sideOf(view, seat)]]} lines={linesOf(view, sideOf(view, seat))} toWin={view.toWin}
           active={waitingFor(view) === seat} reaction={reactions[seat]} cards={view.hands[seat].length} />
       ))}
     </div>
@@ -249,11 +254,11 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
         <ResultPanel>
           <div className="text-5xl mb-2">{view.winner === 0 ? '🏆' : view.winner == null ? '🤝' : '😢'}</div>
           <h2 className="text-2xl font-bold text-game-gold mb-1">
-            {view.winner == null ? 'It\'s a draw' : view.winner === 0 ? `${names[0]} win!` : `${names[view.winner]} wins!`}
+            {view.winner == null ? 'It\'s a draw' : `${sideName(view.winner)} ${view.winner === 0 || teams ? 'win' : 'wins'}!`}
           </h2>
           <p className="text-white/60 text-sm mb-3">
             {view.reason === 'stuck'
-              ? `Nobody could play a card, so the most chips on the board ${view.winner == null ? 'decides it — and that\'s a tie' : 'wins'}: ${chipCounts(view).map((n, i) => `${names[i]} ${n}`).join(' · ')}.`
+              ? `Nobody could play a card, so the most chips on the board ${view.winner == null ? 'decides it — and that\'s a tie' : 'wins'}: ${chipCounts(view).map((n, i) => `${sideName(i)} ${n}`).join(' · ')}.`
               : view.toWin > 1 ? `${view.toWin} lines of five.` : 'A line of five.'}
           </p>
           <p className="text-white/80 text-sm mb-4">{score}{view.draws ? ` · ${view.draws} drawn` : ''}</p>

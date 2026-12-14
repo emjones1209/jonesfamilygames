@@ -65,7 +65,7 @@ export function moments(game, before, after) {
       winners = seats.filter(seat => final[seat] === top);
     } else {
       if (after.winner == null) return [];                  // a draw: nothing to say
-      winners = [after.winner];
+      winners = after.winners ?? [after.winner];            // (Five in a Row's partners win together)
     }
     return seats.map(seat => ({ seat, kind: winners.includes(seat) ? 'win' : 'lose', best: winners }));
   }

@@ -62,7 +62,10 @@ export default function FiveRowGame() {
           ))}
         </div>
         <p className="text-white/40 text-xs text-center">
-          You vs {robots.cast.map((_, i) => robots.who(i + 1)).join(' and ')} · {linesToWin(players) > 1 ? `${linesToWin(players)} lines win` : 'one line wins'}
+          {players === 4
+            ? `You & ${robots.who(2)} (partners) vs ${robots.who(1)} & ${robots.who(3)}`
+            : `You vs ${robots.cast.map((_, i) => robots.who(i + 1)).join(' and ')}`}
+          {' · '}{linesToWin(players) > 1 ? `${linesToWin(players)} lines win` : 'one line wins'}
         </p>
       </GameSetup>
     );

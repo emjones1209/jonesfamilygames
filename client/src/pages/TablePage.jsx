@@ -95,7 +95,8 @@ const GAMES = {
   },
   fiverow: {
     name: 'Five in a Row', Table: FiveRowTable, rotate: rotateFiveRow, minSeats: 2,
-    seatNote: '2 or 3 players, each for themselves (leave a seat empty for two). Two players need two lines to win; three need one.',
+    seatNote: 'Four players: seats 1 & 3 are partners against 2 & 4, and a team needs two lines. Or two or three, each for themselves (leave seats empty): two players need two lines, three need one.',
+    teams: true,        // (with two or three players nobody is partnered: the seat note says so)
   },
   handfoot: {
     name: 'Hand and Foot', Table: HandFootTable, rotate: rotateHandFoot, minSeats: 3,

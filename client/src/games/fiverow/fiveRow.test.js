@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   BOARD, SQUARES, SIZE, isCorner, jackKind, buildDecks, emptyChips, spotsFor, isDead, newLines, choosePlay, judgeAll,
 } from './fiveRowRules';
-import { newGame, act, waitingFor, robotAction, viewFor, rotate, playable, swappable, canPass, linesOf } from './fiveRowEngine';
+import { newGame, act, waitingFor, robotAction, viewFor, rotate, playable, swappable, canPass, linesOf, sideOf } from './fiveRowEngine';
 
 const card = (rank, suit, n = 1) => ({ rank, suit, id: `${rank}-${suit}-${n}` });
 // A board from a picture: rows top to bottom; '.' empty, 'a' seat 0's chip, 'b' seat 1's
@@ -56,7 +56,7 @@ describe('where cards go', () => {
 
   it('a ♠/♥ Jack takes off an opponent\'s chip, but not one in a finished line', () => {
     const chips = chipsFrom(withRow(4, 'bbbbb.a.b.'));
-    const lines = [{ seat: 1, squares: [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4]] }];
+    const lines = [{ side: 1, squares: [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4]] }];
     expect(spotsFor(chips, lines, card('J', 'spades'), 0)).toEqual([[4, 8]]);
   });
 });
@@ -76,13 +76,13 @@ describe('lines', () => {
 
   it('the corners count for everyone', () => {
     const chips = chipsFrom(withRow(0, '.aaaa.....'));
-    expect(newLines(chips, [], 0, 0, 4)).toEqual([{ seat: 0, squares: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]] }]);
+    expect(newLines(chips, [], 0, 0, 4)).toEqual([{ side: 0, squares: [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]] }]);
   });
 
   it('a second line may share one chip with the first, but no more', () => {
-    const first = { seat: 0, squares: [[5, 0], [5, 1], [5, 2], [5, 3], [5, 4]] };
+    const first = { side: 0, squares: [[5, 0], [5, 1], [5, 2], [5, 3], [5, 4]] };
     let chips = chipsFrom(withRow(5, 'aaaaaaaaa.'));
-    expect(newLines(chips, [first], 0, 5, 8)).toEqual([{ seat: 0, squares: [[5, 4], [5, 5], [5, 6], [5, 7], [5, 8]] }]);
+    expect(newLines(chips, [first], 0, 5, 8)).toEqual([{ side: 0, squares: [[5, 4], [5, 5], [5, 6], [5, 7], [5, 8]] }]);
     chips = chipsFrom(withRow(5, 'aaaaaa....'));
     expect(newLines(chips, [first], 0, 5, 5)).toHaveLength(0);
   });
@@ -142,7 +142,7 @@ describe('playing a game', () => {
     const hand0 = [card('J', 'diamonds'), ...['A', '2', '3', '4', '5', '6'].map(r => card(r, 'hearts'))];
     let s = newGame({ deck: deckWith(hand0, ['A', '2', '3', '4', '5', '6', '7'].map(r => card(r, 'clubs'))) });
     s.chips = chipsFrom(withRow(5, 'aaaa.aaaa.'));
-    s.lines = [{ seat: 0, squares: [[5, 5], [5, 6], [5, 7], [5, 8], [5, 9]] }];
+    s.lines = [{ side: 0, squares: [[5, 5], [5, 6], [5, 7], [5, 8], [5, 9]] }];
     s.chips[5][9] = 0;
     s = act(s, { type: 'play', seat: 0, cardId: 'J-diamonds-1', row: 5, col: 4 });
     expect(linesOf(s, 0)).toBe(2);
@@ -251,6 +251,82 @@ describe('three players', () => {
       }
     });
   }
+});
+
+describe('four players: two teams of partners', () => {
+  const deckFor = hands => {
+    const used = new Set(hands.flat().map(c => c.id));
+    return [...hands.flat(), ...buildDecks().filter(c => !used.has(c.id))];
+  };
+
+  it('deal 6 each; partners sit opposite and share a colour', () => {
+    const s = newGame({ players: 4 });
+    expect(s.hands.map(h => h.length)).toEqual([6, 6, 6, 6]);
+    expect(s.sides).toBe(2);
+    expect(s.toWin).toBe(2);
+    expect(s.colors).toEqual(['blue', 'green']);
+    expect([0, 1, 2, 3].map(seat => sideOf(s, seat))).toEqual([0, 1, 0, 1]);
+    expect(s.wins).toEqual([0, 0]);
+  });
+
+  it('partners build the same lines, and two of them win for the team', () => {
+    const hand = r => ['2', '3', '4', '5', '6'].map(x => card(x, r));
+    const hands = [[card('J', 'diamonds'), ...hand('spades')], hand('hearts').concat(card('7', 'hearts')),
+      [card('J', 'clubs'), ...hand('clubs')], hand('diamonds').concat(card('7', 'diamonds'))];
+    let s = newGame({ players: 4, deck: deckFor(hands) });
+    s.chips = chipsFrom(withRow(6, '.aaaa.....', withRow(3, 'aaaa......')));
+    s = act(s, { type: 'play', seat: 0, cardId: 'J-diamonds-1', row: 3, col: 4 });
+    expect(linesOf(s, 0)).toBe(1);
+    expect(s.chips[3][4]).toBe(0);
+    // seat 1 (the other team) plays anything; then seat 2, the partner, finishes the team's second line
+    s = act(s, robotAction(s, 1, 'easy'));
+    s = act(s, { type: 'play', seat: 2, cardId: 'J-clubs-1', row: 6, col: s.chips[6][5] == null ? 5 : 0 });
+    expect(s.phase).toBe('gameOver');
+    expect(s.winner).toBe(0);
+    expect(s.winners).toEqual([0, 2]);
+    expect(s.wins).toEqual([1, 0]);
+  });
+
+  it('a ♠/♥ Jack can\'t take off a partner\'s chip', () => {
+    const hands = [[card('J', 'spades'), ...['2', '3', '4', '5', '6'].map(x => card(x, 'clubs'))],
+      ...[1, 2, 3].map(() => [])];
+    let s = newGame({ players: 4, deck: deckFor(hands.map((h, i) => (h.length ? h : buildDecks().slice(i * 6 + 30, i * 6 + 36)))) });
+    s.chips[2][2] = 0;                                 // the team's own chip (the partner's)
+    s.chips[2][3] = 1;
+    expect(spotsFor(s.chips, s.lines, card('J', 'spades'), sideOf(s, 0))).toEqual([[2, 3]]);
+    expect(() => act(s, { type: 'play', seat: 0, cardId: 'J-spades-1', row: 2, col: 2 })).toThrow(/your team/);
+  });
+
+  it('hide the partner\'s hand too, and turn the table round for each seat', () => {
+    const s = newGame({ players: 4 });
+    s.chips[1][1] = 0;
+    s.chips[1][2] = 1;
+    s.lines = [{ side: 1, squares: [[8, 1], [8, 2], [8, 3], [8, 4], [8, 5]] }];
+    const v = viewFor(s, 1);
+    expect([0, 2, 3].every(seat => v.hands[seat].every(c => c === null))).toBe(true);
+    const r = rotate(v, 1);
+    expect(r.hands[0]).toEqual(s.hands[1]);
+    expect(r.chips[1][1]).toBe(1);                     // seat 1's team is now side 0
+    expect(r.chips[1][2]).toBe(0);
+    expect(r.lines[0].side).toBe(0);
+    expect(r.colors).toEqual(['green', 'blue']);
+    expect(r.turn).toBe(3);                            // seat 0 plays last of the four, seen from seat 1
+    const r2 = rotate(viewFor(s, 2), 2);               // the partner sees the same sides
+    expect(r2.chips[1][1]).toBe(0);
+    expect(r2.colors).toEqual(['blue', 'green']);
+  });
+
+  it('robots play whole partnership games', () => {
+    for (let g = 0; g < 5; g++) {
+      let s = newGame({ players: 4, first: g % 4 });
+      for (let n = 0; n < 900 && s.phase === 'playing'; n++) {
+        const seat = waitingFor(s);
+        s = act(s, robotAction(viewFor(s, seat), seat, g % 2 ? 'hard' : 'medium'));
+        expect(s.hands.flat().length + s.deck.length + s.discard.length).toBe(104);
+      }
+      expect(s.phase).toBe('gameOver');
+    }
+  });
 });
 
 describe('the computer players', () => {

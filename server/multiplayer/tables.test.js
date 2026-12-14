@@ -341,7 +341,7 @@ function peeked(game, v, you) {
 }
 
 let nextId = 40;          // (ids from 40 up; the tests below use 100+ so they never clash)
-const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage'].includes(game) ? [1] : game === 'fiverow' ? [1, 2] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]]];
+const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]], ['fiverow', [1, 2]]];
 for (const [game, robots] of tablesToPlay) {
   test(`a person and ${robots.length} robot${robots.length > 1 ? 's' : ''} play ${game}`, async () => {
     const me = player(nextId++, 'Aunt Jo');
