@@ -17,11 +17,11 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - ♣️ Canasta (classic partnership)
 - 🦶 Hand and Foot (partnership, five decks)
 - 🚂 Mexican Train dominoes
-- 🎲 Five Dice (Yahtzee-style)
+- 🎲 Yacht Rock (Yahtzee-style)
 - 🌉 Bridge (Full)
 - ⛳ 6-Card Golf
 - ⚫ Checkers
-- 🔵 Five in a Row (play a card, claim its square: 2 or 3 players, or 4 as partners)
+- 🔵 Consequence (play a card, claim its square: 2 or 3 players, or 4 as partners)
 - ♟️ Chess (with lessons and a coach for beginners)
 - 🧙 Magic: The Gathering (ten preconstructed decks, five of one color and five of two, against the computer)
 - 🧩 Jigsaw Puzzle (use your own photos!)
@@ -169,7 +169,7 @@ who isn't signed in is brought back to the table after signing in);
 empty seats can be filled with robots (Phoebe, Xavier and Heraldo). Every game
 with computer players can be played together: Rook, Spades, Pinochle, Canasta, Bridge and
 Hearts (4 players), Hand and Foot (3 each for themselves, or 4 as partners), and 6-Card Golf (1, 3 or 9 holes), Mexican Train (4, 7 or
-13 rounds) and Five Dice (2–4 players), and head to head Gin Rummy, Cribbage,
+13 rounds) and Yacht Rock (2–4 players), and head to head Gin Rummy, Cribbage,
 Checkers and Chess. Spades tables can play to 200, 300 or
 500, and in partnership games the host can move people between seats to choose
 partners.

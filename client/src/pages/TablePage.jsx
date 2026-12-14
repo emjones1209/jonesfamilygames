@@ -94,7 +94,7 @@ const GAMES = {
     seatNote: 'Two players. Seat 1 plays White and moves first; colours swap each game.',
   },
   fiverow: {
-    name: 'Five in a Row', Table: FiveRowTable, rotate: rotateFiveRow, minSeats: 2,
+    name: 'Consequence', Table: FiveRowTable, rotate: rotateFiveRow, minSeats: 2,
     seatNote: 'Four players: seats 1 & 3 are partners against 2 & 4, and a team needs two lines. Or two or three, each for themselves (leave seats empty): two players need two lines, three need one.',
     teams: true,        // (with two or three players nobody is partnered: the seat note says so)
   },
@@ -104,7 +104,7 @@ const GAMES = {
     teams: true,        // (with three players nobody is partnered: the seat note says so)
   },
   dice: {
-    name: 'Five Dice', Table: DiceTable, rotate: rotateDice, minSeats: 2,
+    name: 'Yacht Rock', Table: DiceTable, rotate: rotateDice, minSeats: 2,
     seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
   },
   // People only: clues need a person's imagination (and robots would know the key)

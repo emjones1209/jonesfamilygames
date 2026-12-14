@@ -1,5 +1,5 @@
 /**
- * Five Dice computer players. `robotStep(card, turn, level, bold)` returns the next
+ * Yacht Rock computer players. `robotStep(card, turn, level, bold)` returns the next
  * move: { type: 'roll', held } (which dice to keep) or { type: 'score', box }.
  *
  * easy   – keeps its most common number and scores wherever it gets the most points

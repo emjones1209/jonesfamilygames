@@ -1,5 +1,5 @@
 /**
- * Five Dice — the classic five-dice scorecard game (Yahtzee-style), as pure functions.
+ * Yacht Rock — the classic five-dice scorecard game (Yahtzee-style), as pure functions.
  *
  * Each turn: roll five dice up to three times, holding any you like between
  * rolls, then score them in one empty box. After 13 turns every box is full.

@@ -1,5 +1,5 @@
 /**
- * FiveRowTable — the Five in a Row screen, drawn from a game view (see
+ * FiveRowTable — the Consequence screen, drawn from a game view (see
  * fiveRowEngine.js) in which the player looking at it is seat 0. Used by the
  * single-player game and by play-together tables.
  *
@@ -234,9 +234,9 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
           <button onClick={onExit} className="p-2 text-white/50 hover:text-white min-h-[44px] min-w-[44px]" aria-label="Back to games">
             <ArrowLeft size={20} />
           </button>
-          <RulesButton game="fiverow" title="Five in a Row" />
+          <RulesButton game="fiverow" title="Consequence" />
         </div>
-        <div className="text-white/80 text-sm font-semibold">Five in a Row{subtitle ? ` · ${subtitle}` : ''}</div>
+        <div className="text-white/80 text-sm font-semibold">Consequence{subtitle ? ` · ${subtitle}` : ''}</div>
         <div className="text-white/70 text-xs text-right">
           <div className="font-semibold text-white/90">{score}</div>
           {view.draws > 0 && <div>{view.draws} drawn</div>}

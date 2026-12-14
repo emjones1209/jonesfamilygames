@@ -18,7 +18,7 @@ const byTeam = (s, seat) => s.scores?.[seat % 2];
 /**
  * How each game keeps score, seat by seat (partners share their side's score).
  * low: lower is better · min: the least change that's worth reacting to (e.g. not every peg in Cribbage)
- * Chess, Checkers and Five in a Row have no score: only the end of the game counts.
+ * Chess, Checkers and Consequence have no score: only the end of the game counts.
  */
 const SCORES = {
   rook: { score: byTeam },
@@ -65,7 +65,7 @@ export function moments(game, before, after) {
       winners = seats.filter(seat => final[seat] === top);
     } else {
       if (after.winner == null) return [];                  // a draw: nothing to say
-      winners = after.winners ?? [after.winner];            // (Five in a Row's partners win together)
+      winners = after.winners ?? [after.winner];            // (Consequence's partners win together)
     }
     return seats.map(seat => ({ seat, kind: winners.includes(seat) ? 'win' : 'lose', best: winners }));
   }
@@ -107,7 +107,7 @@ export function reactionsFor(found, { robots, isPerson, lastSaid, now = Date.now
     let kind = m.kind;
     // A person on the other side did best: admire it (or sometimes grumble, if it cost us)
     if (kind === 'bad' && m.best.some(isPerson) && (m.delta === 0 || rng() < 0.5)) kind = 'them';
-    else if (kind === 'bad' && m.delta === 0) continue;      // (another robot's good turn, e.g. at Five Dice)
+    else if (kind === 'bad' && m.delta === 0) continue;      // (another robot's good turn, e.g. at Yacht Rock)
     const choices = robot.reactions?.[kind];
     if (!choices?.length) continue;
     out.push({ seat: m.seat, emoji: pick(choices, rng) });
