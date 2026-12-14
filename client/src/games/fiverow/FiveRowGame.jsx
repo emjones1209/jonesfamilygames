@@ -50,7 +50,7 @@ export default function FiveRowGame() {
 
   if (!game) {
     return (
-      <GameSetup emoji="🔵" title="Five in a Row" subtitle="Play a card, claim its square, make lines of five!"
+      <GameSetup emoji="🔵" title="Consequence" subtitle="Play a card, claim its square, make lines of five!"
         bgClass="from-game-bg to-teal-950" tutorial={TUTORIALS.fiverow} onStart={startGame}>
         <p className="text-white/60 text-sm mt-3 mb-2 text-center">Players (including you)</p>
         <div className="flex gap-3 justify-center mb-2">

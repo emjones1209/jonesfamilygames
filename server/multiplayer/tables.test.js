@@ -306,7 +306,7 @@ test('the host picks Spades partners and a shorter game', async () => {
   friend.socket.emit('mp:leave');
 });
 
-// ── The other games: one person and robots play through a hand (Five Dice: a whole game) ──
+// ── The other games: one person and robots play through a hand (Yacht Rock: a whole game) ──
 const engines = {
   hearts: require('../../client/src/games/hearts/heartsEngine.js'),
   spades: require('../../client/src/games/spades/spadesEngine.js'),

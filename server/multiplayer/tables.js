@@ -101,7 +101,7 @@ const GAMES = {
     moves: ['move', 'resign'], tableMoves: ['newGame'],
   },
   fiverow: {
-    name: 'Five in a Row', seats: 4, minSeats: 2, engine: load('fiverow/fiveRowEngine'),
+    name: 'Consequence', seats: 4, minSeats: 2, engine: load('fiverow/fiveRowEngine'),
     moves: ['play', 'swapDead', 'pass'], tableMoves: ['newGame'],
   },
   canasta: {
@@ -113,7 +113,7 @@ const GAMES = {
     moves: ['draw', 'takePile', 'meld', 'undo', 'discard', 'askOut', 'answerOut'], tableMoves: ['nextHand', 'newGame'],
   },
   dice: {
-    name: 'Five Dice', seats: 4, minSeats: 2, engine: load('dice/diceEngine'), pace: 1.8,
+    name: 'Yacht Rock', seats: 4, minSeats: 2, engine: load('dice/diceEngine'), pace: 1.8,
     moves: ['roll', 'hold', 'score'], tableMoves: ['newGame'],
   },
   // A word game for people only: no robots, not even to stand in for someone who's gone

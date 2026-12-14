@@ -1,5 +1,5 @@
 /**
- * A game of Five Dice for 2-4 players as a pure state machine, shared by the
+ * A game of Yacht Rock for 2-4 players as a pure state machine, shared by the
  * single-player game (run in the browser) and play-together tables (run on the
  * server, which rolls the dice). The rules are in diceRules.js and the
  * computer players in diceAI.js.

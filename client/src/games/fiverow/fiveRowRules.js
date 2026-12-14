@@ -1,5 +1,5 @@
 /**
- * Five in a Row: the board, the cards, and the lines — and the computer
+ * Consequence: the board, the cards, and the lines — and the computer
  * players' judgement. The game itself (turns, drawing, winning) is in
  * fiveRowEngine.js.
  *

@@ -1,5 +1,5 @@
 /**
- * A game of Five in a Row for two, three or four players, as a pure state
+ * A game of Consequence for two, three or four players, as a pure state
  * machine shared by the single-player game (run in the browser) and
  * play-together tables (run on the server). The board and the rules of lines
  * are in fiveRowRules.js.

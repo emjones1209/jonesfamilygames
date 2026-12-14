@@ -1,5 +1,5 @@
 /**
- * DiceTable — the Five Dice screen, drawn from a game view (see diceEngine.js)
+ * DiceTable — the Yacht Rock screen, drawn from a game view (see diceEngine.js)
  * in which the player looking at it comes first. Used by the single-player
  * game and by play-together tables alike: one scorecard column per player.
  */
@@ -132,9 +132,9 @@ export function DiceTable({ view, names, onAction, onExit, error, subtitle, reac
           <button onClick={onExit} className="p-2 text-white/50 hover:text-white min-h-[44px] min-w-[44px]" aria-label="Back">
             <ArrowLeft size={20} />
           </button>
-          <RulesButton game="dice" title="Five Dice" />
+          <RulesButton game="dice" title="Yacht Rock" />
         </div>
-        <div className="text-white/70 text-sm">Five Dice{subtitle ? ` · ${subtitle}` : ''}</div>
+        <div className="text-white/70 text-sm">Yacht Rock{subtitle ? ` · ${subtitle}` : ''}</div>
         <div className="text-right text-xs text-white/60">{seats.map(i => `${names[i]} ${total(cards[i])}`).join(' · ')}</div>
       </header>
 

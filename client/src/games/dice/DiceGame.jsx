@@ -49,7 +49,7 @@ export default function DiceGame() {
 
   if (!game) {
     return (
-      <GameSetup emoji="🎲" title="Five Dice" subtitle={`Roll, hold and fill your scorecard — beat ${robots.names[1]}!`}
+      <GameSetup emoji="🎲" title="Yacht Rock" subtitle={`Roll, hold and fill your scorecard — beat ${robots.names[1]}!`}
         note={`You vs ${robots.who(1)} · three rolls a turn, 13 turns each`} bgClass="from-game-bg to-rose-900" tutorial={TUTORIALS.dice} onStart={startGame} />
     );
   }
