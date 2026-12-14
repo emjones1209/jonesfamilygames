@@ -1,41 +1,50 @@
 /**
- * A game of Five in a Row for two players, as a pure state machine shared by
- * the single-player game (run in the browser) and play-together tables (run on
- * the server). The board and the rules of lines are in fiveRowRules.js.
+ * A game of Five in a Row for two or three players, as a pure state machine
+ * shared by the single-player game (run in the browser) and play-together
+ * tables (run on the server). The board and the rules of lines are in
+ * fiveRowRules.js.
  *
- * Each player has 7 cards. On your turn play one card and put a chip on one of
- * its squares (a ♦/♣ Jack anywhere empty; a ♠/♥ Jack takes an opponent's chip
- * off), then draw. A card whose two squares are both taken is "dead": once a
- * turn, before you play, you may swap it for a new one. Two lines win.
+ * Each player has 7 cards (6 with three players). On your turn play one card
+ * and put a chip on one of its squares (a ♦/♣ Jack anywhere empty; a ♠/♥ Jack
+ * takes an opponent's chip off), then draw. A card whose two squares are both
+ * taken is "dead": once a turn, before you play, you may swap it for a new one.
+ * Two players need two lines to win; three players, each for themselves, one.
  *
  * `act(state, action)` returns the next state or throws an Error whose message
  * explains why the move isn't allowed:
  *   { type: 'play', seat, cardId, row, col }
  *   { type: 'swapDead', seat, cardId }
  *   { type: 'pass', seat }            only when you have no play at all
- *   { type: 'newGame' }               play again (the other player starts)
+ *   { type: 'newGame' }               play again (the next player round starts)
  */
 import { shuffle } from '../../utils/cardEngine.js';
 import {
-  HAND_SIZE, LINES_TO_WIN, buildDecks, emptyChips, other, spotsFor, isDead, jackKind, newLines, choosePlay, lockedSquares,
+  handSize, linesToWin, buildDecks, emptyChips, spotsFor, isDead, jackKind, newLines, choosePlay, lockedSquares,
 } from './fiveRowRules.js';
 
-export const COLORS = ['blue', 'green'];
+export const COLORS = ['blue', 'green', 'purple'];
 
-export function newGame({ first = 0, wins = [0, 0], draws = 0, colors = COLORS, deck = shuffle(buildDecks()) } = {}) {
+const nextSeat = (s, seat) => (seat + 1) % s.players;
+
+export function newGame({
+  players = 2, first = 0, wins = Array(players).fill(0), draws = 0, colors = COLORS.slice(0, players), deck = shuffle(buildDecks()),
+} = {}) {
+  const n = handSize(players);
   return {
+    players,
+    toWin: linesToWin(players),                // lines needed to win
     chips: emptyChips(),
     lines: [],                                 // finished lines: [{ seat, squares }]
-    hands: [deck.slice(0, HAND_SIZE), deck.slice(HAND_SIZE, 2 * HAND_SIZE)],
-    deck: deck.slice(2 * HAND_SIZE),
+    hands: Array.from({ length: players }, (_, seat) => deck.slice(seat * n, (seat + 1) * n)),
+    deck: deck.slice(players * n),
     discard: [],
-    first,                                     // who started this game (the other starts the next)
+    first,                                     // who started this game (the next seat round starts the next)
     turn: first,
     swapped: false,                            // a dead card has been swapped this turn
-    passes: 0,                                 // turns passed in a row (two: nobody can play, a draw)
+    passes: 0,                                 // turns passed in a row (all the way round: the board is stuck)
     phase: 'playing',                          // playing | gameOver
     winner: null,
-    reason: null,                              // 'lines' | 'stuck'
+    reason: null,                              // 'lines' | 'stuck' (the most chips on the board wins)
     lastMove: null,                            // { seat, kind: 'place' | 'remove' | 'swap' | 'pass', card, row, col, made }
     moveNo: 0,
     colors,                                    // each seat's chip colour
@@ -65,6 +74,20 @@ function draw(s) {
   if (!deck.length) { deck = shuffle(discard); discard = []; }
   if (!deck.length) return { card: null, deck, discard };
   return { card: deck[0], deck: deck.slice(1), discard };
+}
+
+/** Chips each seat has on the board. */
+export const chipCounts = s => Array.from({ length: s.players }, (_, seat) => s.chips.flat().filter(x => x === seat).length);
+
+/**
+ * The board can fill up with nobody making a line (most often with three
+ * players), and once nobody can play, whoever has the most chips on it wins
+ * (null if that's a tie).
+ */
+function mostChips(s) {
+  const counts = chipCounts(s);
+  const top = Math.max(...counts);
+  return counts.filter(n => n === top).length === 1 ? counts.indexOf(top) : null;
 }
 
 function finish(s, winner, reason) {
@@ -99,10 +122,10 @@ export function act(s, a) {
       const next = {
         ...s, chips, lines, deck, discard,
         hands: s.hands.map((h, i) => (i === a.seat ? (drawn ? [...hand, drawn] : hand) : h)),
-        turn: other(a.seat), swapped: false, passes: 0, moveNo: s.moveNo + 1,
+        turn: nextSeat(s, a.seat), swapped: false, passes: 0, moveNo: s.moveNo + 1,
         lastMove: { seat: a.seat, kind: kind === 'remove' ? 'remove' : 'place', card, row: a.row, col: a.col, made: made.length },
       };
-      if (lines.filter(l => l.seat === a.seat).length >= LINES_TO_WIN) return finish({ ...next, turn: a.seat }, a.seat, 'lines');
+      if (lines.filter(l => l.seat === a.seat).length >= s.toWin) return finish({ ...next, turn: a.seat }, a.seat, 'lines');
       return next;
     }
 
@@ -123,13 +146,13 @@ export function act(s, a) {
     case 'pass': {
       if (!canPass(s, a.seat)) throw new Error('You have a card you can play.');
       const passes = s.passes + 1;
-      const next = { ...s, turn: other(a.seat), swapped: false, passes, lastMove: { seat: a.seat, kind: 'pass' } };
-      return passes >= 2 ? finish(next, null, 'stuck') : next;
+      const next = { ...s, turn: nextSeat(s, a.seat), swapped: false, passes, lastMove: { seat: a.seat, kind: 'pass' } };
+      return passes >= s.players ? finish(next, mostChips(next), 'stuck') : next;
     }
 
     case 'newGame':
       if (s.phase !== 'gameOver') return s;
-      return newGame({ first: other(s.first), wins: s.wins, draws: s.draws, colors: s.colors });
+      return newGame({ players: s.players, first: nextSeat(s, s.first), wins: s.wins, draws: s.draws, colors: s.colors });
 
     default:
       throw new Error(`Unknown action ${a.type}`);
@@ -149,7 +172,7 @@ export function robotAction(s, seat, level, style) {
 // ── What each player may see ─────────────────────────────────────────────────
 const hide = cards => cards.map(() => null);
 
-/** Your own hand; the other hand and the deck stay face down. */
+/** Your own hand; the other hands and the deck stay face down. */
 export function viewFor(s, seat) {
   return {
     ...s,
@@ -158,11 +181,12 @@ export function viewFor(s, seat) {
   };
 }
 
-/** Turn a state (or view) round so that `seat` becomes seat 0. The board stays as it is. */
+/** Turn a state (or view) round so that `seat` becomes seat 0 (the others in order after). The board stays as it is. */
 export function rotate(s, seat) {
   if (!seat) return s;
-  const r = x => (x == null ? x : other(x));
-  const arr = a => a && [a[1], a[0]];
+  const n = s.players;
+  const r = x => (x == null ? x : (x - seat + n) % n);
+  const arr = a => a && a.map((_, i) => a[(i + seat) % n]);
   return {
     ...s,
     chips: s.chips.map(row => row.map(r)),

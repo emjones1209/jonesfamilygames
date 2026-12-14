@@ -1,6 +1,7 @@
 /**
  * GameSetup — start screen shared by the card games: title, difficulty
- * buttons and a "How to play" tutorial.
+ * buttons and a "How to play" tutorial. `children` (optional) go above the
+ * difficulty buttons, e.g. a choice of how many play.
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -10,7 +11,7 @@ import { TutorialModal } from '../../components/TutorialModal';
 
 const LEVELS = [['easy', '😊 Easy'], ['medium', '🤔 Medium'], ['hard', '🔥 Hard']];
 
-export function GameSetup({ emoji, title, subtitle, note, bgClass, tutorial, onStart }) {
+export function GameSetup({ emoji, title, subtitle, note, bgClass, tutorial, onStart, children }) {
   const navigate = useNavigate();
   const [showTutorial, setShowTutorial] = useState(false);
   return (
@@ -23,6 +24,7 @@ export function GameSetup({ emoji, title, subtitle, note, bgClass, tutorial, onS
         <h1 className="game-title text-3xl mb-2">{title}</h1>
         <p className="text-white/50 mb-1 text-center">{subtitle}</p>
         {note && <p className="text-white/30 text-xs mb-2 text-center">{note}</p>}
+        {children}
         <div className="w-full space-y-3 mt-6 mb-4">
           {LEVELS.map(([d, label]) => (
             <Button key={d} variant="primary" className="w-full text-lg" onClick={() => onStart(d)}>{label}</Button>

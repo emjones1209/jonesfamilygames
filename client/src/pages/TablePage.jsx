@@ -94,8 +94,8 @@ const GAMES = {
     seatNote: 'Two players. Seat 1 plays White and moves first; colours swap each game.',
   },
   fiverow: {
-    name: 'Five in a Row', Table: FiveRowTable, rotate: rotateFiveRow,
-    seatNote: 'Two players, head to head. Seat 1 starts the first game; then you take turns starting.',
+    name: 'Five in a Row', Table: FiveRowTable, rotate: rotateFiveRow, minSeats: 2,
+    seatNote: '2 or 3 players, each for themselves (leave a seat empty for two). Two players need two lines to win; three need one.',
   },
   handfoot: {
     name: 'Hand and Foot', Table: HandFootTable, rotate: rotateHandFoot, minSeats: 3,

@@ -39,7 +39,7 @@ const SCORES = {
   fiverow: {},
   mtg: { score: (s, seat) => s.seats?.[seat]?.life, min: 4 },
 };
-const TWO_PLAYER = new Set(['gin', 'cribbage', 'checkers', 'chess', 'fiverow', 'mtg']);
+const TWO_PLAYER = new Set(['gin', 'cribbage', 'checkers', 'chess', 'mtg']);
 const seatCount = (game, s) => s.players ?? (TWO_PLAYER.has(game) ? 2 : 4);
 
 /**

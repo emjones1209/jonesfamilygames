@@ -16,13 +16,14 @@ import { RulesButton } from '../../components/RulesButton';
 import { ResultPanel } from '../cards/GameSetup';
 import { useMediaQuery } from '../../utils/useMediaQuery';
 import { SUIT_SYMBOLS } from '../../utils/cardEngine';
-import { BOARD, SIZE, LINES_TO_WIN, spotsFor, isDead, jackKind, cardKey, cardName, judgeAll, explainPlay } from './fiveRowRules';
-import { waitingFor, playable, swappable, canPass, linesOf, locked } from './fiveRowEngine';
+import { BOARD, SIZE, spotsFor, isDead, jackKind, cardKey, cardName, judgeAll, explainPlay } from './fiveRowRules';
+import { waitingFor, playable, swappable, canPass, linesOf, locked, chipCounts } from './fiveRowEngine';
 
 const BG = 'from-game-bg to-teal-950';
 const CHIP = {
   blue: { fill: 'radial-gradient(circle at 35% 30%, #93c5fd, #2563eb 55%, #1e3a8a)', solid: '#2563eb', name: 'Blue' },
   green: { fill: 'radial-gradient(circle at 35% 30%, #86efac, #16a34a 55%, #14532d)', solid: '#16a34a', name: 'Green' },
+  purple: { fill: 'radial-gradient(circle at 35% 30%, #d8b4fe, #9333ea 55%, #581c87)', solid: '#9333ea', name: 'Purple' },
 };
 const RED = new Set(['hearts', 'diamonds']);
 const key = (r, c) => `${r},${c}`;
@@ -45,7 +46,7 @@ function describe(m, names) {
 
 /**
  * @param view     game view with the viewer as seat 0
- * @param names    [you, opponent]
+ * @param names    [you, then the others in turn order]
  */
 export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, reactions = {}, overlay, gameOverActions }) {
   const [selectedId, setSelectedId] = useState(null);
@@ -60,7 +61,9 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
   const fixed = useMemo(() => locked(view), [view]);
   const selected = myTurn ? hand.find(c => c.id === selectedId) : null;
   const targets = useMemo(() => (selected ? spotsFor(view.chips, view.lines, selected, 0) : []), [view, selected]);
-  const myColor = CHIP[view.colors[0]], theirColor = CHIP[view.colors[1]];
+  const myColor = CHIP[view.colors[0]];
+  const others = Array.from({ length: view.players - 1 }, (_, i) => i + 1);
+  const score = names.map((n, i) => `${n} ${view.wins[i]}`).join(' · ');
 
   const send = action => { setSelectedId(null); setHint(null); onAction({ ...action, seat: 0 }); };
 
@@ -110,7 +113,7 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
           : dead.has(selected.id) ? 'Both squares for that card are taken — swap it for a new one.'
             : 'Tap a lit-up square to put your chip there.')
       : canPass(view, 0) ? 'None of your cards can be played.' : 'Your turn — pick a card (or tap its square).')
-    : `${names[1]} is thinking…`;
+    : `${names[waitingFor(view)] ?? names[1]} is thinking…`;
 
   const boardSize = wide ? 'min(calc(100dvh - 90px), calc(100vw - 380px), 720px)' : 'min(calc(100vw - 16px), calc(100dvh - 330px), 640px)';
 
@@ -158,15 +161,19 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
   );
 
   const opponent = (
-    <PlayerLine name={names[1]} chip={theirColor} lines={linesOf(view, 1)} active={waitingFor(view) === 1}
-      reaction={reactions[1]} cards={view.hands[1].length} />
+    <div className="flex flex-wrap justify-center gap-x-2">
+      {others.map(seat => (
+        <PlayerLine key={seat} name={names[seat]} chip={CHIP[view.colors[seat]]} lines={linesOf(view, seat)} toWin={view.toWin}
+          active={waitingFor(view) === seat} reaction={reactions[seat]} cards={view.hands[seat].length} />
+      ))}
+    </div>
   );
 
   const side = (
     <div className={`flex flex-col items-center gap-2 ${wide ? 'w-[340px]' : 'w-full'}`}>
       {wide && opponent}
       {wide && <div className="h-4" />}
-      <PlayerLine name={names[0]} chip={myColor} lines={linesOf(view, 0)} active={myTurn} reaction={reactions[0]} />
+      <PlayerLine name={names[0]} chip={myColor} lines={linesOf(view, 0)} toWin={view.toWin} active={myTurn} reaction={reactions[0]} />
       <div className="text-center min-h-[2.5rem] max-w-md">
         <p className={`font-semibold ${error ? 'text-red-300' : 'text-white/85'}`}>{error || status}</p>
         <p className="text-white/50 text-sm">{describe(view.lastMove, names)}</p>
@@ -226,7 +233,7 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
         </div>
         <div className="text-white/80 text-sm font-semibold">Five in a Row{subtitle ? ` · ${subtitle}` : ''}</div>
         <div className="text-white/70 text-xs text-right">
-          <div className="font-semibold text-white/90">{names[0]} {view.wins[0]} · {names[1]} {view.wins[1]}</div>
+          <div className="font-semibold text-white/90">{score}</div>
           {view.draws > 0 && <div>{view.draws} drawn</div>}
         </div>
       </header>
@@ -242,12 +249,14 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
         <ResultPanel>
           <div className="text-5xl mb-2">{view.winner === 0 ? '🏆' : view.winner == null ? '🤝' : '😢'}</div>
           <h2 className="text-2xl font-bold text-game-gold mb-1">
-            {view.winner == null ? 'It\'s a draw' : view.winner === 0 ? `${names[0]} win!` : `${names[1]} wins!`}
+            {view.winner == null ? 'It\'s a draw' : view.winner === 0 ? `${names[0]} win!` : `${names[view.winner]} wins!`}
           </h2>
           <p className="text-white/60 text-sm mb-3">
-            {view.reason === 'stuck' ? 'Nobody could play a card.' : `${LINES_TO_WIN} lines of five.`}
+            {view.reason === 'stuck'
+              ? `Nobody could play a card, so the most chips on the board ${view.winner == null ? 'decides it — and that\'s a tie' : 'wins'}: ${chipCounts(view).map((n, i) => `${names[i]} ${n}`).join(' · ')}.`
+              : view.toWin > 1 ? `${view.toWin} lines of five.` : 'A line of five.'}
           </p>
-          <p className="text-white/80 text-sm mb-4">{names[0]} {view.wins[0]} · {names[1]} {view.wins[1]}{view.draws ? ` · ${view.draws} drawn` : ''}</p>
+          <p className="text-white/80 text-sm mb-4">{score}{view.draws ? ` · ${view.draws} drawn` : ''}</p>
           {gameOverActions}
         </ResultPanel>
       )}
@@ -255,11 +264,11 @@ export function FiveRowTable({ view, names, onAction, onExit, error, subtitle, r
   );
 }
 
-function PlayerLine({ name, chip, lines, active, reaction, cards }) {
+function PlayerLine({ name, chip, lines, toWin, active, reaction, cards }) {
   return (
     <div className={`flex items-center gap-2 text-sm px-3 py-1 rounded-full ${active ? 'bg-game-gold text-game-bg font-bold' : 'text-white/70'}`}>
       <span className="inline-block w-3.5 h-3.5 rounded-full" style={{ background: chip.fill }} />
-      {name} · {chip.name} · {lines} of {LINES_TO_WIN} lines{cards != null ? ` · ${cards} cards` : ''}
+      {name} · {chip.name} · {toWin > 1 ? `${lines} of ${toWin} lines` : lines ? 'a line!' : 'no line yet'}{cards != null ? ` · ${cards} cards` : ''}
       {reaction && <span>{reaction}</span>}
     </div>
   );

@@ -10,8 +10,8 @@
  *   ♠ and ♥ Jacks take one of your opponent's chips off the board (not one
  *   that's part of a finished line)
  * Five chips in a row — across, down or diagonally — make a line. The corners
- * count for everyone. Two players need two lines to win; the two lines may
- * share one chip.
+ * count for everyone. Two players need two lines to win (the two lines may
+ * share one chip); with three players, each for themselves, one line wins.
  *
  * A board is `chips`: 10 rows of 10, each null or the seat whose chip it is.
  */
@@ -19,8 +19,11 @@ import { SUIT_SYMBOLS } from '../../utils/cardEngine.js';
 
 export const SIZE = 10;
 export const LINE = 5;
-export const HAND_SIZE = 7;
-export const LINES_TO_WIN = 2;
+export const PLAYER_CHOICES = [2, 3];
+/** Cards in each hand: 7 for two players, 6 for three. */
+export const handSize = players => (players === 2 ? 7 : 6);
+/** Lines needed to win: two for two players, one for three. */
+export const linesToWin = players => (players === 2 ? 2 : 1);
 
 const SUIT = { S: 'spades', H: 'hearts', D: 'diamonds', C: 'clubs' };
 // Our own layout: the two squares of each card are never in the same row or
@@ -73,7 +76,6 @@ export function buildDecks() {
 }
 
 export const emptyChips = () => Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-export const other = seat => 1 - seat;
 const inside = (r, c) => r >= 0 && r < SIZE && c >= 0 && c < SIZE;
 const owns = (chips, seat, r, c) => isCorner(r, c) || chips[r][c] === seat;
 
@@ -154,22 +156,43 @@ const BLOCK = [0, 3, 14, 90, 2500];        // by how many of the five are theirs
 /** Can this run of five still become a new line for `seat`? */
 const usable = (lines, seat, squares) => lines.every(l => l.seat !== seat || overlap(l.squares, squares) <= 1);
 
-/** How good a chip on (r, c) would be for `seat`: { score, made, blocks, builds }. */
-export function judgePlace(chips, lines, seat, r, c, bold = 0) {
-  const them = other(seat);
+/** Whose chips are in these squares, and how many free corners: { owners: Map seat → count, corners }. */
+function census(chips, squares) {
+  const owners = new Map();
+  let corners = 0;
+  for (const [a, b] of squares) {
+    if (isCorner(a, b)) corners++;
+    else if (chips[a][b] != null) owners.set(chips[a][b], (owners.get(chips[a][b]) ?? 0) + 1);
+  }
+  return { owners, corners };
+}
+
+/**
+ * How good a chip on (r, c) would be for `seat`: { score, made, blocks, builds }.
+ * `reach` (optional): squares, by "r,c", that the rest of the seat's hand could
+ * fill later — a run with those in it is worth more, as we can finish it.
+ */
+export function judgePlace(chips, lines, seat, r, c, bold = 0, reach = null) {
   let build = 0, block = 0, bestOurs = 0, bestTheirs = 0;
   for (const w of windowsThrough(r, c)) {
-    const rest = w.squares.filter(([a, b]) => a !== r || b !== c);
-    const theirChips = rest.filter(([a, b]) => chips[a][b] === them).length;
-    const ourChips = rest.filter(([a, b]) => chips[a][b] === seat).length;
-    const corners = rest.filter(([a, b]) => isCorner(a, b)).length;
-    if (!theirChips && usable(lines, seat, w.squares)) {
-      build += BUILD[Math.min(ourChips + corners, 3)];
-      bestOurs = Math.max(bestOurs, ourChips + corners);
+    const { owners, corners } = census(chips, w.squares.filter(([a, b]) => a !== r || b !== c));
+    const ours = owners.get(seat) ?? 0;
+    // A run with only our chips in it (and corners): building
+    if (owners.size === (ours ? 1 : 0) && usable(lines, seat, w.squares)) {
+      build += BUILD[Math.min(ours + corners, 3)];
+      if (reach) {
+        const later = w.squares.filter(([a, b]) => (a !== r || b !== c) && reach.has(`${a},${b}`)).length;
+        build += later * REACH * BUILD[Math.min(ours + corners + 1, 3)];
+      }
+      bestOurs = Math.max(bestOurs, ours + corners);
     }
-    if (!ourChips && usable(lines, them, w.squares)) {
-      block += BLOCK[theirChips + corners];
-      bestTheirs = Math.max(bestTheirs, theirChips + corners);
+    // A run with only one opponent's chips in it: blocking them
+    if (owners.size === 1 && !ours) {
+      const [[them, theirs]] = owners;
+      if (usable(lines, them, w.squares)) {
+        block += BLOCK[theirs + corners];
+        bestTheirs = Math.max(bestTheirs, theirs + corners);
+      }
     }
   }
   const trial = chips.map(row => [...row]);
@@ -179,19 +202,21 @@ export function judgePlace(chips, lines, seat, r, c, bold = 0) {
   return { score, made, blocks: bestTheirs, builds: bestOurs };
 }
 
-/** How good taking the opponent's chip off (r, c) would be for `seat`. */
+/** How good taking an opponent's chip off (r, c) would be for `seat`. */
 export function judgeRemove(chips, lines, seat, r, c) {
-  const them = other(seat);
+  const them = chips[r][c];
   let gain = 0, worst = 0;
   for (const w of windowsThrough(r, c)) {
-    const rest = w.squares.filter(([a, b]) => a !== r || b !== c);
-    if (rest.some(([a, b]) => chips[a][b] === seat) || !usable(lines, them, w.squares)) continue;
-    const theirs = Math.min(rest.filter(([a, b]) => chips[a][b] === them || isCorner(a, b)).length + 1, 4);
+    const { owners, corners } = census(chips, w.squares.filter(([a, b]) => a !== r || b !== c));
+    if ([...owners.keys()].some(o => o !== them) || !usable(lines, them, w.squares)) continue;
+    const theirs = Math.min((owners.get(them) ?? 0) + corners + 1, 4);
     gain += BLOCK[theirs];
     worst = Math.max(worst, theirs);
   }
   return { score: gain, breaks: worst };
 }
+
+const REACH = 0.3;              // (how much a square we hold a card for counts, on the hard level)
 
 // What using up a Jack costs (a careful player saves them for when they matter)
 const JACK_COST = { easy: { wild: 0, remove: 0 }, medium: { wild: 60, remove: 60 }, hard: { wild: 140, remove: 120 } };
@@ -203,6 +228,16 @@ const JACK_COST = { easy: { wild: 0, remove: 0 }, medium: { wild: 60, remove: 60
 export function judgeAll(chips, lines, hand, seat, level = 'hard', bold = 0) {
   const cost = JACK_COST[level] ?? JACK_COST.hard;
   const out = [];
+  // The hard level looks at what else it holds: the empty squares its other cards could fill
+  const reachFor = played => {
+    if (level !== 'hard') return null;
+    const set = new Set();
+    for (const h of hand) {
+      if (!h || h.id === played.id || jackKind(h)) continue;
+      for (const [a, b] of SQUARES[cardKey(h)] ?? []) if (chips[a][b] == null) set.add(`${a},${b}`);
+    }
+    return set;
+  };
   const seen = new Set();
   for (const card of hand) {
     if (!card) continue;
@@ -210,12 +245,13 @@ export function judgeAll(chips, lines, hand, seat, level = 'hard', bold = 0) {
     const sameKind = kind ? `J-${kind}` : cardKey(card);
     if (seen.has(sameKind)) continue;            // (a second card just like one already judged)
     seen.add(sameKind);
+    const reach = kind === 'remove' ? null : reachFor(card);
     for (const [r, c] of spotsFor(chips, lines, card, seat)) {
       if (kind === 'remove') {
         const j = judgeRemove(chips, lines, seat, r, c);
         out.push({ card, row: r, col: c, kind, score: j.score - cost.remove * (1 - 0.3 * bold), breaks: j.breaks });
       } else {
-        const j = judgePlace(chips, lines, seat, r, c, bold);
+        const j = judgePlace(chips, lines, seat, r, c, bold, reach);
         out.push({ card, row: r, col: c, kind, ...j, score: j.score - (kind === 'wild' ? cost.wild * (1 + 0.3 * Math.min(bold, 0)) : 0) });
       }
     }
@@ -248,11 +284,11 @@ export function explainPlay(play) {
   const why = [];
   if (play.made) why.push(play.made > 1 ? 'It finishes two lines!' : 'It finishes a line of five!');
   if (play.kind === 'remove') {
-    why.push(play.breaks >= 4 ? 'It breaks up a row where your opponent has four.' : 'It breaks up your opponent\'s best row.');
+    why.push(play.breaks >= 4 ? 'It breaks up a row where an opponent has four.' : 'It breaks up an opponent\'s best row.');
     return why;
   }
-  if (play.blocks >= 4 && !play.made) why.push('It stops your opponent finishing a line.');
-  else if (play.blocks === 3) why.push('It blocks a row where your opponent has three.');
+  if (play.blocks >= 4 && !play.made) why.push('It stops an opponent finishing a line.');
+  else if (play.blocks === 3) why.push('It blocks a row where an opponent has three.');
   if (!play.made && play.builds >= 3) why.push(`It gives you ${play.builds + 1} in a row.`);
   else if (!play.made && play.builds === 2) why.push('It builds towards a line.');
   if (play.kind === 'wild') why.push('It uses a wild Jack — worth it here.');

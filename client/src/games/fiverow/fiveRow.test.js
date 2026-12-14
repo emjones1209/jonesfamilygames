@@ -169,6 +169,90 @@ describe('playing a game', () => {
   });
 });
 
+describe('three players', () => {
+  it('deal 6 cards each, take turns in order, and one line wins', () => {
+    let s = newGame({ players: 3 });
+    expect(s.hands.map(h => h.length)).toEqual([6, 6, 6]);
+    expect(s.deck).toHaveLength(104 - 18);
+    expect(s.colors).toEqual(['blue', 'green', 'purple']);
+    expect(s.toWin).toBe(1);
+    for (const seat of [0, 1, 2, 0]) {
+      expect(waitingFor(s)).toBe(seat);
+      s = act(s, robotAction(s, seat, 'hard'));
+    }
+  });
+
+  it('a single line wins with three players', () => {
+    const hand0 = [card('J', 'diamonds'), ...['A', '2', '3', '4', '5'].map(r => card(r, 'hearts'))];
+    const rest = buildDecks().filter(c => !hand0.some(h => h.id === c.id));
+    let s = newGame({ players: 3, deck: [...hand0, ...rest] });
+    s.chips = chipsFrom(withRow(2, '.aaaa.....'));
+    s = act(s, { type: 'play', seat: 0, cardId: 'J-diamonds-1', row: 2, col: 5 });
+    expect(s.phase).toBe('gameOver');
+    expect(s.winner).toBe(0);
+    expect(s.wins).toEqual([1, 0, 0]);
+    s = act(s, { type: 'newGame' });
+    expect(s.turn).toBe(1);
+    expect(s.players).toBe(3);
+  });
+
+  it('a ♠/♥ Jack can take off either opponent\'s chip', () => {
+    const chips = chipsFrom(withRow(3, 'a.b.......'));
+    chips[3][4] = 2;
+    expect(spotsFor(chips, [], card('J', 'hearts'), 0)).toEqual([[3, 2], [3, 4]]);
+  });
+
+  it('blocks whichever opponent is about to finish a line', () => {
+    const chips = chipsFrom(EMPTY);
+    for (let c = 2; c < 6; c++) chips[7][c] = 2;      // the third player has four in a row
+    chips[1][1] = 1; chips[1][2] = 1;
+    const play = choosePlay(chips, [], [card('J', 'clubs')], 0, 'hard');
+    expect([[7, 1], [7, 6]]).toContainEqual([play.row, play.col]);
+  });
+
+  it('hide both other hands, and turn the table round for each seat', () => {
+    const s = newGame({ players: 3 });
+    s.chips[0][1] = 2;
+    const v = viewFor(s, 2);
+    expect(v.hands[0].every(c => c === null) && v.hands[1].every(c => c === null)).toBe(true);
+    const r = rotate(v, 2);
+    expect(r.hands[0]).toEqual(s.hands[2]);
+    expect(r.chips[0][1]).toBe(0);
+    expect(r.colors).toEqual(['purple', 'blue', 'green']);
+    expect(r.turn).toBe(1);                          // seat 0 (to play) comes after you
+  });
+
+  it('when the board locks up, the most chips on it wins', () => {
+    const hand = ['A', '2', '3', '4', '5', '6'].map(r => card(r, 'hearts'));
+    let s = newGame({ players: 3 });
+    s.chips = s.chips.map((row, r) => row.map((_, c) => (isCorner(r, c) ? null : r < 4 ? 1 : (r + c) % 2)));   // seat 1 has the most
+    s.chips[9][5] = 2;
+    s.hands = [hand, hand, hand];
+    s = { ...s, swapped: true };
+    s = act(s, { type: 'pass', seat: 0 });
+    s = act({ ...s, swapped: true }, { type: 'pass', seat: 1 });
+    expect(s.phase).toBe('playing');
+    s = act({ ...s, swapped: true }, { type: 'pass', seat: 2 });
+    expect(s.phase).toBe('gameOver');
+    expect(s.reason).toBe('stuck');
+    expect(s.winner).toBe(1);
+  });
+
+  for (const level of ['easy', 'hard']) {
+    it(`robots play whole three-player games (${level})`, () => {
+      for (let g = 0; g < 5; g++) {
+        let s = newGame({ players: 3, first: g % 3 });
+        for (let n = 0; n < 900 && s.phase === 'playing'; n++) {
+          const seat = waitingFor(s);
+          s = act(s, robotAction(viewFor(s, seat), seat, level));
+          expect(s.hands.flat().length + s.deck.length + s.discard.length).toBe(104);
+        }
+        expect(s.phase).toBe('gameOver');
+      }
+    });
+  }
+});
+
 describe('the computer players', () => {
   it('finish a line when they can', () => {
     const chips = chipsFrom(withRow(6, '..aaaa....'));
