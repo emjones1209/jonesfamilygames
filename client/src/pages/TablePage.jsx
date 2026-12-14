@@ -41,6 +41,8 @@ import { rotate as rotateCheckers, unrotateAction as unrotateCheckers, waitingFo
 import { CheckersTable } from '../games/checkers/CheckersTable';
 import { rotate as rotateChess, waitingFor as waitingChess } from '../games/chess/chessEngine';
 import { ChessTable } from '../games/chess/ChessTable';
+import { rotate as rotateFiveRow, waitingFor as waitingFiveRow } from '../games/fiverow/fiveRowEngine';
+import { FiveRowTable } from '../games/fiverow/FiveRowTable';
 import { rotate as rotateWordSpies, waitingOn as waitingOnWordSpies, startProblem as wordSpiesProblem, TURN_CHOICES } from '../games/wordspies/wordSpiesEngine';
 import { WordSpiesTable } from '../games/wordspies/WordSpiesTable';
 import { LAST_TABLE_KEY } from './PlayTogetherPage';
@@ -91,6 +93,10 @@ const GAMES = {
     name: 'Chess', Table: ChessTable, rotate: rotateChess,
     seatNote: 'Two players. Seat 1 plays White and moves first; colours swap each game.',
   },
+  fiverow: {
+    name: 'Five in a Row', Table: FiveRowTable, rotate: rotateFiveRow,
+    seatNote: 'Two players, head to head. Seat 1 starts the first game; then you take turns starting.',
+  },
   handfoot: {
     name: 'Hand and Foot', Table: HandFootTable, rotate: rotateHandFoot, minSeats: 3,
     seatNote: 'Four players: seats 1 & 3 are partners, and so are seats 2 & 4. Or three, each for themselves (leave a seat empty).',
@@ -133,6 +139,7 @@ const WAITING = {
   cribbage: waitingOnCribbage,
   checkers: v => [waitingCheckers(v)],
   chess: v => [waitingChess(v)],
+  fiverow: v => [waitingFiveRow(v)],
   wordspies: waitingOnWordSpies,
 };
 const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];

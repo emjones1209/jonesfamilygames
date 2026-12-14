@@ -18,7 +18,7 @@ const byTeam = (s, seat) => s.scores?.[seat % 2];
 /**
  * How each game keeps score, seat by seat (partners share their side's score).
  * low: lower is better · min: the least change that's worth reacting to (e.g. not every peg in Cribbage)
- * Chess and Checkers have no score: only the end of the game counts.
+ * Chess, Checkers and Five in a Row have no score: only the end of the game counts.
  */
 const SCORES = {
   rook: { score: byTeam },
@@ -36,9 +36,10 @@ const SCORES = {
   dice: { score: (s, seat) => (s.cards?.[seat] ? diceTotal(s.cards[seat]) : undefined), min: 25 },
   checkers: {},
   chess: {},
+  fiverow: {},
   mtg: { score: (s, seat) => s.seats?.[seat]?.life, min: 4 },
 };
-const TWO_PLAYER = new Set(['gin', 'cribbage', 'checkers', 'chess', 'mtg']);
+const TWO_PLAYER = new Set(['gin', 'cribbage', 'checkers', 'chess', 'fiverow', 'mtg']);
 const seatCount = (game, s) => s.players ?? (TWO_PLAYER.has(game) ? 2 : 4);
 
 /**

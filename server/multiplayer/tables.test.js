@@ -318,6 +318,7 @@ const engines = {
   gin: require('../../client/src/games/gin/ginEngine.js'),
   checkers: require('../../client/src/games/checkers/checkersEngine.js'),
   chess: require('../../client/src/games/chess/chessEngine.js'),
+  fiverow: require('../../client/src/games/fiverow/fiveRowEngine.js'),
   cribbage: require('../../client/src/games/cribbage/cribbageEngine.js'),
   pinochle: require('../../client/src/games/pinochle/pinochleEngine.js'),
 };
@@ -328,6 +329,7 @@ function peeked(game, v, you) {
   // Gin shows both hands once someone knocks
   if (game === 'gin') return !['handOver', 'gameOver'].includes(v.phase) && (v.hands[1 - you].some(Boolean) || v.stock.some(Boolean));
   if (game === 'dice' || game === 'checkers' || game === 'chess') return false;   // nothing is hidden
+  if (game === 'fiverow') return v.hands[1 - you].some(Boolean) || v.deck.some(Boolean);
   // Cribbage: the other hand, the crib and the deck stay hidden until the show
   if (game === 'cribbage') return !['show', 'gameOver'].includes(v.phase) && (v.hands[1 - you].some(Boolean) || v.crib.some(Boolean) || v.deck.some(Boolean));
   if (v.robotPlan) return true;
@@ -339,7 +341,7 @@ function peeked(game, v, you) {
 }
 
 let nextId = 40;          // (ids from 40 up; the tests below use 100+ so they never clash)
-const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]]];
+const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'fiverow', 'cribbage'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]]];
 for (const [game, robots] of tablesToPlay) {
   test(`a person and ${robots.length} robot${robots.length > 1 ? 's' : ''} play ${game}`, async () => {
     const me = player(nextId++, 'Aunt Jo');
