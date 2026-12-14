@@ -50,13 +50,11 @@
   .top-safe { top: var(--safe-top); }
   /* Inside the safe-area insets, edge to edge (e.g. the your-turn frame) */
   .inset-safe { top: var(--safe-top); right: var(--safe-right); bottom: var(--safe-bottom); left: var(--safe-left); }
-  /* The gold your-turn frame breathes, so it catches the eye without being harsh. Its glow
-     stays close to the edge: the frame is drawn over the page, and a wide glow washed over
-     the buttons and labels along the top */
+  /* The gold your-turn frame breathes, so it catches the eye without being harsh */
   .turn-glow { animation: turn-glow 1.6s ease-in-out infinite; }
   @keyframes turn-glow {
-    0%, 100% { box-shadow: inset 0 0 6px 1px rgb(232 184 109 / 0.5); }
-    50% { box-shadow: inset 0 0 10px 2px rgb(232 184 109 / 0.95); }
+    0%, 100% { box-shadow: inset 0 0 18px 4px rgb(232 184 109 / 0.5); }
+    50% { box-shadow: inset 0 0 40px 12px rgb(232 184 109 / 0.9); }
   }
 }
 
