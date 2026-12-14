@@ -202,6 +202,14 @@ export const TUTORIALS = {
     { emoji: '💡', heading: 'Help', body: 'Suggest shows a good play in green and says why. Keep an eye on the others: four in a row with an empty square at the end means block it now!' },
     { emoji: '🔒', heading: 'A Full Board', body: 'Now and then (most often with three players) the board fills up with nobody making a line, and nobody can play. Then whoever has the most chips on the board wins. If that\'s a tie, the game is a draw.' },
   ],
+  tilerummy: [
+    { emoji: '🔢', heading: 'Goal', body: 'Be the first to put all your tiles down on the table.\nThere are tiles numbered 1 to 13 in four colours (red ●, blue ■, orange ▲ and black ◆), two of each, and two 😊 jokers. Everyone starts with 14.' },
+    { emoji: '🧩', heading: 'Sets', body: 'Tiles go down in sets of three or more:\nA RUN: one colour, numbers in a row — 4 5 6 in blue. 13 doesn\'t go round to 1.\nA GROUP: one number in different colours — a red, a blue and a black 8 (four at most).\nA joker stands in for any tile a set needs.' },
+    { emoji: '🚪', heading: 'Your First Play', body: 'Your first play must be new sets made only from your own tiles, worth 30 points or more (add up the numbers; a joker counts as the tile it stands for).\nUntil then you can\'t touch the sets already on the table. Can\'t make 30? Draw a tile.' },
+    { emoji: '🔀', heading: 'Your Turn', body: 'Put down one or more tiles — or draw one from the pool.\nAfter your first play you can add tiles to any set on the table, and even rearrange the sets: split a long run in two, take a tile from a group of four, swap a joker out for the real tile. Everything on the table just has to be good sets when you\'re done, and tiles from the table must stay on it.' },
+    { emoji: '👆', heading: 'How to Play', body: 'Tap tiles to pick them up (as many as you like, from your rack or the table). Then tap a set to put them there, or ➕ New set.\nSets that aren\'t finished are outlined in red. Tap Done when it all looks right, or Reset to start your turn again. Suggest shows a good play.' },
+    { emoji: '🏆', heading: 'Scoring', body: 'When someone plays their last tile, everyone else loses the points still in their hand (a joker 30) and the winner gets them all.\nIf the pool runs out and nobody can play, the lowest hand wins. Play one round, or 3 or 5 and add up the scores.' },
+  ],
   chess: [
     { emoji: '♟️', heading: 'Goal', body: 'Checkmate the enemy king: attack it so it has no way to escape. White moves first; players take turns moving one piece.\nNew to chess? Try Learn to Play — short lessons for each piece.' },
     { emoji: '🏰', heading: 'Rook, Bishop, Queen', body: 'Rook: straight lines (up, down, sideways), as far as it likes.\nBishop: diagonals, as far as it likes.\nQueen: any straight line or diagonal — the strongest piece.\nNone of them can jump over other pieces.' },

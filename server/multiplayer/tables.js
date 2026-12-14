@@ -63,6 +63,11 @@ const GAMES = {
     moves: ['play', 'draw', 'pass'], tableMoves: ['nextRound', 'newGame'],
     options: { rounds: { values: [4, 7, 13], default: 4 } },
   },
+  tilerummy: {
+    name: 'Tile Rummy', seats: 4, minSeats: 2, engine: load('tilerummy/tileEngine'), pace: 1.4,
+    moves: ['play', 'draw'], tableMoves: ['nextRound', 'newGame'],
+    options: { rounds: { values: [1, 3, 5], default: 1 } },
+  },
   hearts: {
     name: 'Hearts', seats: 4, engine: load('hearts/heartsEngine'),
     moves: ['pass', 'play'], tableMoves: ['nextHand', 'newGame'],

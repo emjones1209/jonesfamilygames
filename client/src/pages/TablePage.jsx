@@ -43,6 +43,8 @@ import { rotate as rotateChess, waitingFor as waitingChess } from '../games/ches
 import { ChessTable } from '../games/chess/ChessTable';
 import { rotate as rotateFiveRow, waitingFor as waitingFiveRow } from '../games/fiverow/fiveRowEngine';
 import { FiveRowTable } from '../games/fiverow/FiveRowTable';
+import { rotate as rotateTileRummy, waitingFor as waitingTileRummy, ROUND_CHOICES as TILE_ROUNDS } from '../games/tilerummy/tileEngine';
+import { TileRummyTable } from '../games/tilerummy/TileRummyTable';
 import { rotate as rotateWordSpies, waitingOn as waitingOnWordSpies, startProblem as wordSpiesProblem, TURN_CHOICES } from '../games/wordspies/wordSpiesEngine';
 import { WordSpiesTable } from '../games/wordspies/WordSpiesTable';
 import { LAST_TABLE_KEY } from './PlayTogetherPage';
@@ -73,6 +75,11 @@ const GAMES = {
     name: 'Mexican Train', Table: TrainTable, rotate: rotateTrain, unrotate: unrotateTrain, minSeats: 2,
     seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
     option: { key: 'rounds', label: 'Rounds', values: ROUND_CHOICES, unit: 'round' },
+  },
+  tilerummy: {
+    name: 'Tile Rummy', Table: TileRummyTable, rotate: rotateTileRummy, minSeats: 2,
+    seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
+    option: { key: 'rounds', label: 'Rounds', values: TILE_ROUNDS, unit: 'round' },
   },
   hearts: { name: 'Hearts', Table: HeartsTable, rotate: rotateHearts, seatNote: 'Four players, each playing for themselves.' },
   spades: {
@@ -141,6 +148,7 @@ const WAITING = {
   checkers: v => [waitingCheckers(v)],
   chess: v => [waitingChess(v)],
   fiverow: v => [waitingFiveRow(v)],
+  tilerummy: v => [waitingTileRummy(v)],
   wordspies: waitingOnWordSpies,
 };
 const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];
