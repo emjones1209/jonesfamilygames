@@ -100,6 +100,10 @@ const GAMES = {
     name: 'Chess', seats: 2, engine: load('chess/chessEngine'),
     moves: ['move', 'resign'], tableMoves: ['newGame'],
   },
+  fiverow: {
+    name: 'Five in a Row', seats: 4, minSeats: 2, engine: load('fiverow/fiveRowEngine'),
+    moves: ['play', 'swapDead', 'pass'], tableMoves: ['newGame'],
+  },
   canasta: {
     name: 'Canasta', seats: 4, engine: load('canasta/canastaEngine'), pace: 2,
     moves: ['draw', 'takePile', 'meld', 'undo', 'discard'], tableMoves: ['nextHand', 'newGame'],

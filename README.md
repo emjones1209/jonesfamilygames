@@ -21,6 +21,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🌉 Bridge (Full)
 - ⛳ 6-Card Golf
 - ⚫ Checkers
+- 🔵 Five in a Row (play a card, claim its square: 2 or 3 players, or 4 as partners)
 - ♟️ Chess (with lessons and a coach for beginners)
 - 🧙 Magic: The Gathering (ten preconstructed decks, five of one color and five of two, against the computer)
 - 🧩 Jigsaw Puzzle (use your own photos!)
