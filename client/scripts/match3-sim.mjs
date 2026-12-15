@@ -4,59 +4,56 @@
 //   greedy – tries every swap and sees what drops in afterwards (no person can)
 //   random – any swap that makes a match
 // Run from client/:  node scripts/match3-sim.mjs        (N=500 for more games)
+// The 'human' player is the in-game hint: the best move it can see on the board.
 import * as L from '../src/games/match3/match3Logic.js';
 
-const { ROWS, COLS, LEVELS } = L;
+const { ROWS, COLS } = L;
+// FROM and TO pick out some levels, e.g. FROM=450 TO=550
+const LEVELS = L.LEVELS.filter(lv => lv.id >= (Number(process.env.FROM) || 1) && lv.id <= (Number(process.env.TO) || Infinity));
 const N = Number(process.env.N) || 200;
 
+/** Every swap that does something: the board after it and the move. */
 function swapsThatMatch(b) {
   const out = [];
   for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-    if (b[r][c].isBlocker) continue;
+    if (L.isFixed(b[r][c])) continue;
     for (const [r2, c2] of [[r, c + 1], [r + 1, c]]) {
-      if (r2 >= ROWS || c2 >= COLS || b[r2][c2].isBlocker) continue;
+      if (r2 >= ROWS || c2 >= COLS || L.isFixed(b[r2][c2])) continue;
       const s = L.trySwapBoard(b, r, c, r2, c2);
-      if (L.getMatchGroups(s).length) out.push(s);
+      if (L.getMatchGroups(s).length || L.nudgesAcorn(b, r, c, r2, c2)) out.push([r, c, r2, c2]);
     }
   }
   return out;
 }
 
-// How much a move is worth towards this level's goal
-const worth = (t, score, collected, blockers) =>
-  t.type === 'score' ? score : (t.type === 'collect' ? collected : blockers) * 1000 + score;
-
 function play(lv, who) {
-  const t = lv.target, ft = t.type === 'collect' ? t.flowerType : -1;
+  const goals = L.levelGoals(lv);
   let b = L.initBoard(lv);
   if (!L.hasValidMove(b)) b = L.reshuffleBoard(b);
-  let score = 0, collected = 0, blockers = lv.obstacles?.length ?? 0;
+  let toCome = L.levelAcorns(lv) - L.countAcorns(b), prog = L.newProgress();
   for (let m = 0; m < lv.moves; m++) {
-    const options = swapsThatMatch(b);
     let res;
     if (who === 'random') {
-      res = L.fullCascade(options[Math.floor(Math.random() * options.length)], ft);
+      const options = swapsThatMatch(b);
+      const [r, c, r2, c2] = options[Math.floor(Math.random() * options.length)];
+      res = L.playMove(b, r, c, r2, c2, -1, toCome);
     } else if (who === 'human') {
-      let best = -1, pick;
-      for (const s of options) {
-        const r = L.processMatches(s, L.getMatchGroups(s), ft);
-        const v = worth(t, r.score, r.collected, r.blockersRemoved);
-        if (v > best) { best = v; pick = s; }
-      }
-      res = L.fullCascade(pick, ft);
+      const h = L.findHint(b, goals, prog);
+      res = L.playMove(b, h.r1, h.c1, h.r2, h.c2, -1, toCome);
     } else {
+      // Sees what drops in: the move that makes most progress on the goals left
       let best = -1;
-      for (const s of options) {
-        const r = L.fullCascade(s, ft);
-        const v = worth(t, r.totalScore, r.totalCollected, r.totalBlockers);
-        if (v > best) { best = v; res = r; }
+      for (const [r, c, r2, c2] of swapsThatMatch(b)) {
+        const rr = L.playMove(b, r, c, r2, c2, -1, toCome);
+        const p = L.addProgress(prog, rr);
+        const v = goals.reduce((sum, g) => sum + L.goalFraction(g, p), 0) * 1e6 + rr.totalScore;
+        if (v > best) { best = v; res = rr; }
       }
     }
-    score += res.totalScore; collected += res.totalCollected;
-    blockers = Math.max(0, blockers - res.totalBlockers);
+    toCome = res.acornsToCome;
+    prog = L.addProgress(prog, res);
     b = L.hasValidMove(res.board) ? res.board : L.reshuffleBoard(res.board);
-    if ((t.type === 'score' && score >= t.value) || (t.type === 'collect' && collected >= t.value)
-      || (t.type === 'clear' && blockers <= 0)) return true;
+    if (L.goalsMet(lv, prog)) return true;
   }
   return false;
 }
@@ -64,6 +61,6 @@ function play(lv, who) {
 const pct = (lv, who) => `${Math.round(100 * Array.from({ length: N }, () => play(lv, who)).filter(Boolean).length / N)}%`.padStart(4);
 console.log(`Win rates over ${N} games each\nlevel  goal                 human greedy random`);
 for (const lv of LEVELS) {
-  const goal = `${lv.target.type} ${lv.target.value} in ${lv.moves}`.padEnd(20);
+  const goal = `${L.levelGoals(lv).map(g => `${g.type} ${g.value}`).join(' + ')} in ${lv.moves}`.padEnd(20);
   console.log(`${String(lv.id).padStart(5)}  ${goal} ${pct(lv, 'human')}  ${pct(lv, 'greedy')}  ${pct(lv, 'random')}`);
 }

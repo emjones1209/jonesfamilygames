@@ -4,6 +4,9 @@ import {
   blastArea, getMatchGroups, processMatches, CHAPTERS, findHint, trySwapBoard,
   comboBlast, isComboSwap, playMove, fullCascade, leftoverBonus, hasValidMove,
   LAYOUTS, layoutObstacles, parseLevelTable,
+  SHAPES, VINE_PATTERNS, buildLayout, layoutParts, breakables, levelGoals, levelAcorns, newProgress, addProgress,
+  goalsMet, INTRODUCTIONS, initBoard, applyGravity, countAcorns, isFixed, nudgesAcorn, reshuffleBoard,
+  ACORN, EMPTY, ACORNS_AT_ONCE,
 } from './match3Logic';
 
 describe('Garden Match levels', () => {
@@ -21,8 +24,38 @@ describe('Garden Match levels', () => {
         return `${row},${col}`;
       });
       expect(new Set(spots).size).toBe(spots.length);
-      if (lv.target.type === 'clear') expect(lv.target.value).toBe(spots.length);
-      if (lv.target.type === 'collect') expect(FLOWERS[lv.target.flowerType]).toBeDefined();
+      for (const g of levelGoals(lv)) {
+        if (g.type === 'clear') expect(g.value).toBe(breakables(lv));
+        if (g.type === 'collect') expect(FLOWERS[g.flowerType]).toBeDefined();
+      }
+    }
+  });
+
+  it('leave room for flowers: holes, blockers and vines never fill the garden', () => {
+    for (const lv of LEVELS) {
+      const taken = new Set([...(lv.obstacles ?? []), ...(lv.holes ?? []), ...(lv.vines ?? [])].map(({ row, col }) => `${row},${col}`));
+      expect(ROWS * COLS - taken.size, `level ${lv.id}`).toBeGreaterThanOrEqual(28);
+    }
+  });
+
+  it('bring in each new thing on the level its "new!" card is shown, and not before', () => {
+    const first = has => LEVELS.find(has)?.id;
+    expect(first(lv => lv.obstacles?.some(o => o.hp === 2))).toBe(450);
+    expect(first(lv => lv.holes)).toBe(461);
+    expect(first(lv => lv.target2)).toBe(481);
+    expect(first(lv => levelAcorns(lv) > 0)).toBe(501);
+    expect(first(lv => lv.vines)).toBe(541);
+    expect(Object.keys(INTRODUCTIONS).map(Number)).toEqual([450, 461, 481, 501, 541]);
+  });
+
+  it('can all be set up and played a move', () => {
+    for (const lv of LEVELS.filter(l => l.id >= 450)) {
+      let b = initBoard(lv);
+      if (!hasValidMove(b)) b = reshuffleBoard(b);
+      expect(countAcorns(b)).toBe(Math.min(ACORNS_AT_ONCE, levelAcorns(lv)));
+      const h = findHint(b, levelGoals(lv));
+      expect(h, `level ${lv.id}`).not.toBeNull();
+      expect(playMove(b, h.r1, h.c1, h.r2, h.c2, -1, levelAcorns(lv) - countAcorns(b))).not.toBeNull();
     }
   });
 
@@ -36,8 +69,8 @@ describe('Garden Match levels', () => {
     }
   });
 
-  it('go up to level 500, every one in exactly one chapter', () => {
-    expect(LEVELS).toHaveLength(500);
+  it('go up to level 1000, every one in exactly one chapter', () => {
+    expect(LEVELS).toHaveLength(1000);
     let next = 1;
     for (const ch of CHAPTERS) { expect(ch.from).toBe(next); next = ch.to + 1; }
     expect(next).toBe(LEVELS.length + 1);
@@ -68,6 +101,150 @@ describe('Garden Match layouts', () => {
     ]);
     expect(() => layoutObstacles('nope')).toThrow();
   });
+
+  it('shapes and vine patterns are pictures of the 7×7 board too', () => {
+    for (const [set, ch] of [[SHAPES, '_'], [VINE_PATTERNS, 'v']]) {
+      for (const [name, rows] of Object.entries(set)) {
+        expect(rows, name).toHaveLength(ROWS);
+        rows.forEach(line => expect(line, name).toMatch(new RegExp(`^[.${ch}]{${COLS}}$`)));
+      }
+    }
+  });
+
+  it('build up from a layout, stones, a shape and vines', () => {
+    expect(buildLayout('corners+stone')[0]).toBe('@.....@');
+    expect(buildLayout('corners+somestone').join('').replace(/[^#@]/g, '')).toBe('@#@#@');
+    // Holes win over blockers; vines only go on flowers
+    expect(buildLayout('corners+cutCorners')[0]).toBe('__...__');
+    expect(buildLayout('wall+vineRow')[3]).toBe('###.###');
+    expect(buildLayout('corners+vineCorners')[1]).toBe('.v...v.');
+    const parts = layoutParts('corners+stone+pond+vineCorners');
+    expect(parts.obstacles).toEqual([{ row: 0, col: 0, hp: 2 }, { row: 0, col: 6, hp: 2 }, { row: 6, col: 0, hp: 2 }, { row: 6, col: 6, hp: 2 }]);
+    expect(parts.holes).toHaveLength(5);
+    expect(parts.vines).toHaveLength(4);
+    expect(() => buildLayout('corners+nope')).toThrow();
+  });
+
+  it('read two goals, acorns, and clear counting vines too', () => {
+    const [a, b] = parseLevelTable(`
+      600 acorns:4+collect:12:3  30 corners+pond
+      601 collect:15:0+clear     25 corners+stone+vineCorners
+    `);
+    expect(a.target).toEqual({ type: 'acorns', value: 4 });
+    expect(a.target2).toEqual({ type: 'collect', value: 12, flowerType: 3 });
+    expect(a.holes).toHaveLength(5);
+    expect(levelAcorns(a)).toBe(4);
+    expect(b.target2).toEqual({ type: 'clear', value: 9 });   // 5 stones and 4 vines
+    expect(levelGoals(b)).toHaveLength(2);
+  });
+});
+
+describe('Garden Match stones, holes, vines and acorns', () => {
+  let id = 0;
+  // A board with no matches, as in the other tests
+  const board = () => Array.from({ length: ROWS }, (_, r) =>
+    Array.from({ length: COLS }, (_, c) => ({ id: ++id, type: (r * 2 + c) % 3 + (r % 2) * 3, special: null, isBlocker: false })));
+  const matchBottom = b => { for (let c = 0; c < 3; c++) b[6][c] = { ...b[6][c], type: 5 }; };
+
+  it('a stone cracks into dirt on the first match next to it, and breaks on the second', () => {
+    const b = board();
+    matchBottom(b);
+    b[5][1] = { ...b[5][1], type: -1, isBlocker: true, hp: 2 };
+    // An L of 💐 down column 0 and along the bottom: two of its squares sit
+    // next to the stone, but it only takes one hit a match
+    b[4][0] = { ...b[4][0], type: 5 }; b[5][0] = { ...b[5][0], type: 5 };
+    const first = processMatches(b, getMatchGroups(b));
+    expect(first.board[5][1]).toMatchObject({ isBlocker: true, hp: 1 });
+    expect(first.blockersRemoved).toBe(0);
+    expect(first.hits).toBe(1);
+    const again = first.board.map(row => row.map(cl => ({ ...cl })));
+    for (let c = 0; c < 3; c++) again[6][c] = { ...board()[6][c], type: 5 };
+    const second = processMatches(again, getMatchGroups(again));
+    expect(second.board[5][1].isBlocker).toBe(false);
+    expect(second.blockersRemoved).toBe(1);
+  });
+
+  it('holes never break, and flowers fall straight past them', () => {
+    const b = board();
+    matchBottom(b);
+    b[5][0] = { ...b[5][0], type: -1, isBlocker: true, hole: true };
+    const res = processMatches(b, getMatchGroups(b));
+    expect(res.board[5][0]).toMatchObject({ hole: true, isBlocker: true });
+    expect(res.blockersRemoved).toBe(0);
+    const above = b[4][0].id;
+    expect(applyGravity(res.board)[6][0].id).toBe(above);
+  });
+
+  it('a flower held by a vine can\'t be swapped, but a match cuts it free', () => {
+    const b = board();
+    matchBottom(b);
+    b[6][1] = { ...b[6][1], vine: true };
+    expect(isFixed(b[6][1])).toBe(true);
+    const res = processMatches(b, getMatchGroups(b));
+    expect(res.board[6][1]).toMatchObject({ type: 5, vine: false });   // freed, still there
+    expect(res.blockersRemoved).toBe(1);
+    expect(res.flowers[5]).toBe(2);
+  });
+
+  it('a flower held by a vine stays put while the others fall past it', () => {
+    const b = board();
+    b[5][1] = { ...b[5][1], vine: true };
+    b[6][1] = { ...b[6][1], type: EMPTY };
+    const after = applyGravity(b);
+    expect(after[5][1].id).toBe(b[5][1].id);
+    expect(after[6][1].id).toBe(b[4][1].id);
+  });
+
+  it('a hint never moves a flower held by a vine', () => {
+    const b = board();
+    // 🌼 at (6,0), (6,1) and (5,2): swapping (5,2) down would make three…
+    b[6][0] = { ...b[6][0], type: 3 }; b[6][1] = { ...b[6][1], type: 3 }; b[5][2] = { ...b[5][2], type: 3 };
+    expect(findHint(b)).toEqual({ r1: 5, c1: 2, r2: 6, c2: 2 });
+    // …but not while a vine holds it
+    b[5][2] = { ...b[5][2], vine: true };
+    expect(findHint(b)).toBeNull();
+  });
+
+  it('acorns can\'t be matched or blasted, and are collected at the bottom', () => {
+    const b = board();
+    b[3][3] = { ...b[3][3], type: ACORN };
+    expect(blastArea(b, 3, 0, 'row')).not.toContain('3,3');
+    // Nudge it down a square at a time: always a move, and at the bottom it's collected
+    expect(nudgesAcorn(b, 3, 3, 4, 3)).toBe(true);
+    expect(nudgesAcorn(b, 3, 3, 2, 3)).toBe(false);
+    let cur = b, got = 0;
+    for (let r = 3; r < 6; r++) {
+      const res = playMove(cur, r, 3, r + 1, 3, -1, 0);
+      expect(res).not.toBeNull();
+      got += res.totalAcorns;
+      cur = res.board;
+    }
+    expect(got).toBe(1);
+    expect(countAcorns(cur)).toBe(0);
+  });
+
+  it('acorns drop in, a few at a time, until all have come', () => {
+    const lv = { id: 1, target: { type: 'acorns', value: 5 }, moves: 30, obstacles: [] };
+    const b = initBoard(lv);
+    expect(countAcorns(b)).toBe(ACORNS_AT_ONCE);
+    // Bring one down: another drops in
+    const [r, c] = b.flatMap((row, r) => row.map((cl, c) => [r, c])).find(([r, c]) => b[r][c].type === ACORN);
+    let cur = b.map(row => row.map(cl => ({ ...cl })));
+    cur[6][c] = { ...cur[r][c] }; cur[r][c] = { ...cur[6][c], type: 0, id: -5 };
+    const res = fullCascade(cur, -1, null, 3);
+    expect(res.totalAcorns).toBeGreaterThanOrEqual(1);
+    expect(res.acornsToCome).toBe(3 - res.totalAcorns);
+    expect(countAcorns(res.board)).toBe(ACORNS_AT_ONCE);
+  });
+
+  it('need every goal met when there are two', () => {
+    const lv = { id: 1, target: { type: 'collect', value: 3, flowerType: 0 }, target2: { type: 'clear', value: 2 } };
+    let p = newProgress();
+    p = addProgress(p, { totalScore: 100, totalFlowers: [3, 0, 0, 0, 0, 0], totalBlockers: 1, totalAcorns: 0 });
+    expect(goalsMet(lv, p)).toBe(false);
+    p = addProgress(p, { totalBlockers: 1 });
+    expect(goalsMet(lv, p)).toBe(true);
+  });
 });
 
 describe('Garden Match progress', () => {
@@ -92,7 +269,7 @@ describe('Garden Match progress', () => {
   });
 
   it('keeps saved values to real levels (or one past the last, meaning all done)', () => {
-    saveReached({ id: 1 }, 999);
+    saveReached({ id: 1 }, 99999);
     expect(loadReached({ id: 1 })).toBe(LEVELS.length + 1);
     store.set('match3:progress:1', 'not json');
     expect(loadReached({ id: 1 })).toBe(1);
