@@ -31,6 +31,7 @@ const SCORES = {
   hearts: { score: (s, seat) => s.totals?.[seat], low: true },
   golf: { score: (s, seat) => s.totals?.[seat], low: true },
   train: { score: (s, seat) => s.totals?.[seat], low: true },
+  tilerummy: { score: (s, seat) => s.totals?.[seat] },
   gin: { score: (s, seat) => s.scores?.[seat] },
   cribbage: { score: (s, seat) => s.scores?.[seat], min: 8 },
   dice: { score: (s, seat) => (s.cards?.[seat] ? diceTotal(s.cards[seat]) : undefined), min: 25 },

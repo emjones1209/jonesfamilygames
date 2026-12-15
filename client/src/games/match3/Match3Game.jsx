@@ -9,9 +9,10 @@ import { RulesButton } from '../../components/RulesButton';
 import { useAuth } from '../../context/AuthContext';
 
 import {
-  ROWS, COLS, FLOWERS, SPECIAL_ICON, LEVELS, CHAPTERS,
+  ROWS, COLS, FLOWERS, SPECIAL_ICON, LEVELS, CHAPTERS, EMPTY, ACORN, INTRODUCTIONS,
   initBoard, playMove, leftoverBonus, trySwapBoard, hasValidMove, reshuffleBoard, findHint,
   loadReached, saveReached, reachedFromScores,
+  isFixed, countAcorns, levelGoals, levelAcorns, newProgress, addProgress, goalFraction, goalsMet,
 } from './match3Logic';
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -27,19 +28,21 @@ const SWIPE_PX = 18;   // how far a finger must move for a swipe
 const TILE_SIZE = 'clamp(2.75rem, min(calc((100vw - 3rem) / 7.4), calc((var(--screen-h) - 14rem) / 7.4)), 4.5rem)';
 const BOARD_WIDTH = `calc(var(--tile) * ${COLS} + ${(COLS - 1) * 3 + 16}px)`;   // tiles + 3px gaps + padding
 
-function goalText(level) {
-  const { target: t } = level;
+function goalText(t, level) {
   if (t.type === 'score')   return `Score ${t.value.toLocaleString()} pts`;
   if (t.type === 'collect') return `Collect ${t.value} ${FLOWERS[t.flowerType]}`;
-  return `Clear ${t.value} 🟫`;
+  if (t.type === 'acorns')  return `Bring down ${t.value} 🌰`;
+  // Clear: show what there is to break
+  const obs = level.obstacles ?? [];
+  const icons = (obs.some(o => (o.hp ?? 1) === 1) ? '🟫' : '') + (obs.some(o => o.hp === 2) ? '🪨' : '')
+    + (level.vines?.length ? '🌿' : '');
+  return `Clear ${t.value} ${icons}`;
 }
 
-function goalProgress(level, score, collected, blockersLeft) {
-  const { target: t } = level;
-  if (t.type === 'score')   return Math.min(1, score / t.value);
-  if (t.type === 'collect') return Math.min(1, collected / t.value);
-  const total = level.obstacles?.length || 1;
-  return Math.min(1, (total - blockersLeft) / total);
+/** Overall progress: the average of the goals' progress. */
+function goalProgress(level, prog) {
+  const goals = levelGoals(level);
+  return goals.reduce((sum, g) => sum + goalFraction(g, prog), 0) / goals.length;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -57,9 +60,9 @@ export default function Match3Game() {
   const [sel,          setSel]          = useState(null);  // {r,c}
   const [phase,        setPhase]        = useState('playing'); // playing|gameOver|allDone
   const [movesLeft,    setMovesLeft]    = useState(0);
-  const [score,        setScore]        = useState(0);
-  const [collected,    setCollected]    = useState(0);
-  const [blockersLeft, setBlockersLeft] = useState(0);
+  const [prog,         setProg]         = useState(newProgress);  // score, flowers, broken, acorns
+  const [acornsToCome, setAcornsToCome] = useState(0);  // acorns still to drop in
+  const [intro,        setIntro]        = useState(null);  // a "new!" card for this level
   const [celebrating,  setCelebrating]  = useState(false);
   // A suggested move, remembered with the board and touch it was worked out
   // for, so it disappears as soon as the board changes or the player touches it
@@ -87,9 +90,9 @@ export default function Match3Game() {
     const b = initBoard(lv);
     setBoard(hasValidMove(b) ? b : reshuffleBoard(b));
     setMovesLeft(lv.moves);
-    setScore(0);
-    setCollected(0);
-    setBlockersLeft(lv.obstacles?.length ?? 0);
+    setProg(newProgress());
+    setAcornsToCome(levelAcorns(lv) - countAcorns(b));
+    setIntro(INTRODUCTIONS[lv.id] ?? null);
     setSel(null);
     setPhase('playing');
     setLocked(false);
@@ -114,24 +117,18 @@ export default function Match3Game() {
     return () => { live = false; };
   }, [loadLevel, user]);
 
-  const isComplete = useCallback((sc, col, bl) => {
-    const { target: t } = level;
-    if (t.type === 'score'   && sc  >= t.value) return true;
-    if (t.type === 'collect' && col >= t.value) return true;
-    if (t.type === 'clear'   && bl  <= 0)       return true;
-    return false;
-  }, [level]);
+  const score = prog.score;
 
   // Sitting still? After a few seconds, suggest a move. The wait starts again
   // after every move, every press on the board and every change of screen.
   useEffect(() => {
-    if (!board || phase !== 'playing' || locked || celebrating || mapOpen || sel) return;
+    if (!board || phase !== 'playing' || locked || celebrating || mapOpen || sel || intro) return;
     const t = setTimeout(() => {
-      const h = findHint(board, level.target);
+      const h = findHint(board, levelGoals(level), prog);
       if (h) setHint({ ...h, board, touch: touches });
     }, HINT_MS);
     return () => clearTimeout(t);
-  }, [board, phase, locked, celebrating, mapOpen, sel, level, touches]);
+  }, [board, phase, locked, celebrating, mapOpen, sel, intro, level, prog, touches]);
 
   const showHint = hint && hint.board === board && hint.touch === touches
     && phase === 'playing' && !locked && !celebrating && !mapOpen && !sel;
@@ -152,40 +149,37 @@ export default function Match3Game() {
    *  each other's places, then any matches play out — or they slide back. */
   const swapTiles = useCallback((r1, c1, r2, c2) => {
     if (!board || phase !== 'playing' || locked) return;
-    if (!isAdj(r1, c1, r2, c2) || board[r1][c1].isBlocker || board[r2][c2].isBlocker) return;
+    if (!isAdj(r1, c1, r2, c2) || isFixed(board[r1][c1]) || isFixed(board[r2][c2])) return;
     movedYet.current = true;
     setSel(null);
     setBoard(trySwapBoard(board, r1, c1, r2, c2));
     setLocked(true);
 
-    // Swapping two specials sets off a combo; otherwise the swap must make a match
-    const ft = level.target.type === 'collect' ? level.target.flowerType : -1;
-    const res = playMove(board, r1, c1, r2, c2, ft);
+    // Swapping two specials sets off a combo; otherwise the swap must make a
+    // match (or drop an acorn onto the bottom)
+    const res = playMove(board, r1, c1, r2, c2, -1, acornsToCome);
     if (!res) {
       // Nothing happens: slide them back
       later(() => { setBoard(board); setLocked(false); }, STEP_MS + 80);
       return;
     }
 
-    const newScore    = score    + res.totalScore;
-    const newCollect  = collected + res.totalCollected;
-    const newBlockers = Math.max(0, blockersLeft - res.totalBlockers);
-    const newMoves    = movesLeft - 1;
+    const newProg  = addProgress(prog, res);
+    const newMoves = movesLeft - 1;
 
     // Play the cascade: matches sparkle away, tiles fall, new ones drop in
     playSteps(res.steps);
 
     later(() => {
-      setScore(newScore);
-      setCollected(newCollect);
-      setBlockersLeft(newBlockers);
+      setProg(newProg);
+      setAcornsToCome(res.acornsToCome);
       setMovesLeft(newMoves);
-      if (isComplete(newScore, newCollect, newBlockers)) {
+      if (goalsMet(level, newProg)) {
         // Won: any moves left over go off as bonus stars, then the flowers celebrate
         const bonus = leftoverBonus(res.board, newMoves);
         playSteps(bonus.steps, STEP_MS * 2);
         later(() => {
-          setScore(newScore + bonus.totalScore);
+          setProg({ ...newProg, score: newProg.score + bonus.totalScore });
           setCelebrating(true);
         }, STEP_MS * (bonus.steps.length + 2) + 250);
         return;
@@ -199,12 +193,12 @@ export default function Match3Game() {
       setLocked(false);
       if (newMoves <= 0) later(() => setPhase('gameOver'), 250);
     }, STEP_MS * (res.steps.length + 1));
-  }, [board, phase, locked, level, score, collected, blockersLeft, movesLeft, isComplete, playSteps]);
+  }, [board, phase, locked, level, prog, acornsToCome, movesLeft, playSteps]);
 
   const handleTap = useCallback((r, c) => {
     if (!board || phase !== 'playing' || locked) return;
     const tapped = board[r][c];
-    if (tapped.isBlocker) return;
+    if (isFixed(tapped)) return;
 
     // First tap: select
     if (!sel) { setSel({ r, c }); return; }
@@ -257,8 +251,10 @@ export default function Match3Game() {
   };
 
   const cellEmoji = cl => {
-    if (cl.isBlocker)  return '🟫';
-    if (cl.type < 0)   return '✨';          // just cleared
+    if (cl.hole)       return '';
+    if (cl.isBlocker)  return cl.hp === 2 ? '🪨' : '🟫';
+    if (cl.type === ACORN) return '🌰';
+    if (cl.type === EMPTY) return '✨';     // just cleared
     return FLOWERS[cl.type];
   };
 
@@ -344,7 +340,8 @@ export default function Match3Game() {
     </div>
   );
 
-  const progress = goalProgress(level, score, collected, blockersLeft);
+  const progress = goalProgress(level, prog);
+  const goals = levelGoals(level);
 
   // ── Playing ───────────────────────────────────────────────────────────────
   return (
@@ -374,7 +371,11 @@ export default function Match3Game() {
         </div>
         <div className="text-center flex-1">
           <p className="text-white/40 text-xs">Goal</p>
-          <p className="text-white text-sm leading-tight">{goalText(level)}</p>
+          {goals.map((g, i) => (
+            <p key={i} className="text-white text-sm leading-tight">
+              {goalText(g, level)}{goals.length > 1 && goalFraction(g, prog) >= 1 && ' ✓'}
+            </p>
+          ))}
         </div>
         <div className="text-center">
           <p className="text-white/40 text-xs">Difficulty</p>
@@ -395,7 +396,9 @@ export default function Match3Game() {
         {board.map((row, r) =>
           row.map((cl, c) => {
             const isSel = sel?.r === r && sel?.c === c;
-            const cleared = !cl.isBlocker && cl.type < 0;
+            const cleared = !cl.isBlocker && cl.type === EMPTY;
+            // A hole is just a gap in the garden
+            if (cl.hole) return <div key={cl.id} aria-hidden style={{ width: 'var(--tile)', height: 'var(--tile)' }} />;
             const nudge = hintNudge(r, c);
             return (
               <motion.button
@@ -419,7 +422,9 @@ export default function Match3Game() {
                     'relative flex items-center justify-center rounded-lg md:rounded-xl',
                   'transition-colors duration-100 active:opacity-70',
                   cl.isBlocker
-                    ? 'bg-amber-900/60 cursor-not-allowed'
+                    ? (cl.hp === 2 ? 'bg-stone-600/60 cursor-not-allowed' : 'bg-amber-900/60 cursor-not-allowed')
+                    : cl.vine
+                      ? 'bg-green-800/70 ring-2 ring-green-500/80 cursor-not-allowed'
                     : isSel
                       ? 'bg-game-gold/40 ring-2 ring-game-gold'
                       : nudge
@@ -437,6 +442,11 @@ export default function Match3Game() {
                   ].join(' ')} />
                 )}
                 <span className="relative">{cellEmoji(cl)}</span>
+                {/* A vine wraps the flower: it can't move until a match cuts it free */}
+                {cl.vine && (
+                  <span aria-label="held by a vine" className="absolute -bottom-1 -left-1 pointer-events-none drop-shadow"
+                    style={{ fontSize: 'calc(var(--tile) * 0.4)' }}>🌿</span>
+                )}
                 {/* A special still shows its flower (that's what it matches with), plus a badge */}
                 {cl.special && !cl.isBlocker && cl.type >= 0 && (
                   <span className="absolute -top-1 -right-1 pointer-events-none drop-shadow"
@@ -453,6 +463,21 @@ export default function Match3Game() {
       <p className={`text-xs text-center ${notice ? 'text-game-gold font-semibold' : 'text-white/30'}`}>
         {notice || 'Swipe a flower toward a neighbour to swap them — or tap one, then the other'}
       </p>
+
+      {/* Something new in this level: a short explanation before playing */}
+      {intro && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+          onClick={() => setIntro(null)}>
+          <div className="bg-game-card rounded-2xl p-6 w-full max-w-xs shadow-xl text-center flex flex-col items-center gap-3"
+            onClick={e => e.stopPropagation()}>
+            <div className="text-6xl">{intro.emoji}</div>
+            <p className="text-game-gold text-xs font-bold uppercase tracking-wide">New!</p>
+            <h2 className="text-white font-bold text-xl">{intro.title}</h2>
+            <p className="text-white/70 text-sm">{intro.text}</p>
+            <Button variant="primary" onClick={() => setIntro(null)}>Got it</Button>
+          </div>
+        </div>
+      )}
 
       <FlowerCelebration isOpen={celebrating} levelId={level.id} score={score} onClose={handleCelebrationClose} />
       {levelMap}
