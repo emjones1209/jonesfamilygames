@@ -68,6 +68,12 @@ const GAMES = {
     moves: ['play', 'draw'], tableMoves: ['nextRound', 'newGame'],
     options: { rounds: { values: [1, 3, 5], default: 1 } },
   },
+  tycoon: {
+    name: 'Tycoon Town', seats: 4, minSeats: 2, engine: load('tycoon/tycoonEngine'),
+    moves: ['roll', 'bail', 'useCard', 'buy', 'decline', 'build', 'sell', 'mortgage', 'unmortgage', 'pay', 'bankrupt', 'propose', 'answer', 'endTurn'],
+    tableMoves: ['newGame'],
+    options: { length: { values: ['short', 'standard', 'full'], default: 'short' } },
+  },
   hearts: {
     name: 'Hearts', seats: 4, engine: load('hearts/heartsEngine'),
     moves: ['pass', 'play'], tableMoves: ['nextHand', 'newGame'],

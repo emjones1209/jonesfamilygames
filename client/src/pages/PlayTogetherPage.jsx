@@ -10,6 +10,7 @@ const GAMES = [
   { id: 'golf', name: '6-Card Golf', emoji: '⛳', note: '2–4 players' },
   { id: 'train', name: 'Mexican Train', emoji: '🚂', note: '2–4 players' },
   { id: 'tilerummy', name: 'Tile Rummy', emoji: '🔢', note: '2–4 players' },
+  { id: 'tycoon', name: 'Tycoon Town', emoji: '🏘️', note: '2–4 players' },
   { id: 'dice', name: 'Yacht Rock', emoji: '🎲', note: '2–4 players' },
   { id: 'hearts', name: 'Hearts', emoji: '♥️', note: '4 players' },
   { id: 'spades', name: 'Spades', emoji: '♠️', note: '4 players · partners' },
