@@ -45,6 +45,8 @@ import { rotate as rotateFiveRow, waitingFor as waitingFiveRow } from '../games/
 import { FiveRowTable } from '../games/fiverow/FiveRowTable';
 import { rotate as rotateTileRummy, waitingFor as waitingTileRummy, ROUND_CHOICES as TILE_ROUNDS } from '../games/tilerummy/tileEngine';
 import { TileRummyTable } from '../games/tilerummy/TileRummyTable';
+import { rotate as rotateTycoon, unrotateAction as unrotateTycoon, waitingFor as waitingTycoon, LENGTH_CHOICES, LENGTH_NAMES } from '../games/tycoon/tycoonEngine';
+import { TycoonTable } from '../games/tycoon/TycoonTable';
 import { rotate as rotateWordSpies, waitingOn as waitingOnWordSpies, startProblem as wordSpiesProblem, TURN_CHOICES } from '../games/wordspies/wordSpiesEngine';
 import { WordSpiesTable } from '../games/wordspies/WordSpiesTable';
 import { LAST_TABLE_KEY } from './PlayTogetherPage';
@@ -80,6 +82,11 @@ const GAMES = {
     name: 'Tile Rummy', Table: TileRummyTable, rotate: rotateTileRummy, minSeats: 2,
     seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
     option: { key: 'rounds', label: 'Rounds', values: TILE_ROUNDS, unit: 'round' },
+  },
+  tycoon: {
+    name: 'Tycoon Town', Table: TycoonTable, rotate: rotateTycoon, unrotate: unrotateTycoon, minSeats: 2,
+    seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
+    option: { key: 'length', label: 'Game length', values: LENGTH_CHOICES, names: { ...LENGTH_NAMES, short: 'Short (20 rounds)', standard: 'Standard (40)' } },
   },
   hearts: { name: 'Hearts', Table: HeartsTable, rotate: rotateHearts, seatNote: 'Four players, each playing for themselves.' },
   spades: {
@@ -149,6 +156,7 @@ const WAITING = {
   chess: v => [waitingChess(v)],
   fiverow: v => [waitingFiveRow(v)],
   tilerummy: v => [waitingTileRummy(v)],
+  tycoon: v => [waitingTycoon(v)],
   wordspies: waitingOnWordSpies,
 };
 const LEVELS = [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']];

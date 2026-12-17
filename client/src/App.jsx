@@ -35,6 +35,7 @@ import PinochleGame from "./games/pinochle/PinochleGame";
 import CheckersGame from "./games/checkers/CheckersGame";
 import FiveRowGame from "./games/fiverow/FiveRowGame";
 import TileRummyGame from "./games/tilerummy/TileRummyGame";
+import TycoonGame from "./games/tycoon/TycoonGame";
 import ChessGame from "./games/chess/ChessGame";
 import ChessLessons from "./games/chess/ChessLessons";
 import MtgGame from "./games/mtg/MtgGame";
@@ -99,6 +100,7 @@ function AppRoutes() {
       <Route path="/games/checkers" element={<ProtectedRoute><CheckersGame /></ProtectedRoute>} />
       <Route path="/games/fiverow" element={<ProtectedRoute><FiveRowGame /></ProtectedRoute>} />
       <Route path="/games/tilerummy" element={<ProtectedRoute><TileRummyGame /></ProtectedRoute>} />
+      <Route path="/games/tycoon" element={<ProtectedRoute><TycoonGame /></ProtectedRoute>} />
       <Route path="/games/chess" element={<ProtectedRoute><ChessGame /></ProtectedRoute>} />
       <Route path="/games/chess/learn" element={<ProtectedRoute><ChessLessons /></ProtectedRoute>} />
       <Route path="/games/mtg" element={<ProtectedRoute><MtgGame /></ProtectedRoute>} />
