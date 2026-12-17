@@ -103,6 +103,11 @@ const GAMES = {
     name: 'Cribbage', seats: 2, engine: load('cribbage/cribbageEngine'),
     moves: ['discard', 'play'], tableMoves: ['nextHand', 'newGame'],
   },
+  backgammon: {
+    name: 'Backgammon', seats: 2, engine: load('backgammon/backgammonEngine'),
+    moves: ['roll', 'double', 'take', 'drop', 'move'], tableMoves: ['newGame'],
+    options: { matchTo: { values: [1, 3, 5], default: 1 } },
+  },
   checkers: {
     name: 'Checkers', seats: 2, engine: load('checkers/checkersEngine'),
     moves: ['move', 'resign'], tableMoves: ['newGame'],
