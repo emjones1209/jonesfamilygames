@@ -317,6 +317,7 @@ const engines = {
   euchre: require('../../client/src/games/euchre/euchreEngine.js'),
   gin: require('../../client/src/games/gin/ginEngine.js'),
   checkers: require('../../client/src/games/checkers/checkersEngine.js'),
+  backgammon: require('../../client/src/games/backgammon/backgammonEngine.js'),
   chess: require('../../client/src/games/chess/chessEngine.js'),
   fiverow: require('../../client/src/games/fiverow/fiveRowEngine.js'),
   tilerummy: require('../../client/src/games/tilerummy/tileEngine.js'),
@@ -331,6 +332,7 @@ function peeked(game, v, you) {
   // Gin shows both hands once someone knocks
   if (game === 'gin') return !['handOver', 'gameOver'].includes(v.phase) && (v.hands[1 - you].some(Boolean) || v.stock.some(Boolean));
   if (game === 'dice' || game === 'checkers' || game === 'chess') return false;   // nothing is hidden
+  if (game === 'backgammon') return 'nextDice' in v;                              // (only the dice to come)
   // Tile Rummy: the other racks and the pool stay hidden until the round is over
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
   // Tycoon Town: everything's out in the open but the order of the cards
@@ -347,7 +349,7 @@ function peeked(game, v, you) {
 }
 
 let nextId = 40;          // (ids from 40 up; the tests below use 100+ so they never clash)
-const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]], ['fiverow', [1, 2]]];
+const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage', 'backgammon'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]], ['fiverow', [1, 2]]];
 for (const [game, robots] of tablesToPlay) {
   test(`a person and ${robots.length} robot${robots.length > 1 ? 's' : ''} play ${game}`, async () => {
     const me = player(nextId++, 'Aunt Jo');

@@ -18,6 +18,7 @@ const GAMES = [
   { id: 'gin', name: 'Gin Rummy', emoji: '🎴', note: '2 players' },
   { id: 'pinochle', name: 'Pinochle', emoji: '💍', note: '4 players · partners' },
   { id: 'cribbage', name: 'Cribbage', emoji: '🎯', note: '2 players' },
+  { id: 'backgammon', name: 'Backgammon', emoji: '⚪', note: '2 players' },
   { id: 'checkers', name: 'Checkers', emoji: '⚫', note: '2 players' },
   { id: 'chess', name: 'Chess', emoji: '♟️', note: '2 players' },
   { id: 'fiverow', name: 'Consequence', emoji: '🔵', note: '2–4 players · 4 as partners' },

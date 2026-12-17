@@ -37,6 +37,8 @@ import { rotate as rotateCribbage, waitingOn as waitingOnCribbage } from '../gam
 import { CribbageTable } from '../games/cribbage/CribbageTable';
 import { rotate as rotatePinochle, waitingOn as waitingOnPinochle } from '../games/pinochle/pinochleEngine';
 import { PinochleTable } from '../games/pinochle/PinochleTable';
+import { rotate as rotateBackgammon, waitingFor as waitingBackgammon, MATCH_CHOICES } from '../games/backgammon/backgammonEngine';
+import { BackgammonTable } from '../games/backgammon/BackgammonTable';
 import { rotate as rotateCheckers, unrotateAction as unrotateCheckers, waitingFor as waitingCheckers } from '../games/checkers/checkersEngine';
 import { CheckersTable } from '../games/checkers/CheckersTable';
 import { rotate as rotateChess, waitingFor as waitingChess } from '../games/chess/chessEngine';
@@ -99,6 +101,11 @@ const GAMES = {
   gin: { name: 'Gin Rummy', Table: GinTable, rotate: rotateGin, seatNote: 'Two players, head to head.' },
   pinochle: { name: 'Pinochle', Table: PinochleTable, rotate: rotatePinochle, seatNote: PARTNERS, teams: true },
   cribbage: { name: 'Cribbage', Table: CribbageTable, rotate: rotateCribbage, seatNote: 'Two players, head to head. Seat 2 deals first (their crib).' },
+  backgammon: {
+    name: 'Backgammon', Table: BackgammonTable, rotate: rotateBackgammon,
+    seatNote: 'Two players, head to head. The higher opening roll goes first.',
+    option: { key: 'matchTo', label: 'Play', values: MATCH_CHOICES, names: { 1: 'One game', 3: 'Match to 3', 5: 'Match to 5' } },
+  },
   checkers: {
     name: 'Checkers', Table: CheckersTable, rotate: rotateCheckers, unrotate: unrotateCheckers,
     seatNote: 'Two players. Seat 1 plays Black and moves first; colours swap each game.',
@@ -153,6 +160,7 @@ const WAITING = {
   pinochle: waitingOnPinochle,
   cribbage: waitingOnCribbage,
   checkers: v => [waitingCheckers(v)],
+  backgammon: v => [waitingBackgammon(v)],
   chess: v => [waitingChess(v)],
   fiverow: v => [waitingFiveRow(v)],
   tilerummy: v => [waitingTileRummy(v)],

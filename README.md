@@ -22,6 +22,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🎲 Yacht Rock (Yahtzee-style)
 - 🌉 Bridge (Full)
 - ⛳ 6-Card Golf
+- ⚪ Backgammon (one game, or a match to 3 or 5 with the doubling cube)
 - ⚫ Checkers
 - 🔵 Consequence (play a card, claim its square: 2 or 3 players, or 4 as partners)
 - ♟️ Chess (with lessons and a coach for beginners)
@@ -172,7 +173,7 @@ empty seats can be filled with robots (Phoebe, Xavier and Heraldo). Every game
 with computer players can be played together: Rook, Spades, Pinochle, Canasta, Bridge and
 Hearts (4 players), Hand and Foot (3 each for themselves, or 4 as partners), and 6-Card Golf (1, 3 or 9 holes), Mexican Train (4, 7 or
 13 rounds), Tile Rummy (1, 3 or 5 rounds), Tycoon Town (20 or 40 rounds, or until one player is left) and Yacht Rock (2–4 players), and head to head Gin Rummy, Cribbage,
-Checkers and Chess. Spades tables can play to 200, 300 or
+Checkers, Chess and Backgammon (one game, or a match to 3 or 5). Spades tables can play to 200, 300 or
 500, and in partnership games the host can move people between seats to choose
 partners.
 
