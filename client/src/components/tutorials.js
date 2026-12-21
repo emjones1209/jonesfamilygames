@@ -250,6 +250,14 @@ export const TUTORIALS = {
     { emoji: '🎲', heading: 'Mulligans', body: 'You start with 7 cards. Not enough lands (or too many)? Take a mulligan: shuffle and draw a new 7, then put one card on the bottom of your library for each mulligan you\'ve taken.' },
     { emoji: '🤖', heading: 'Difficulty', body: 'Easy: casts whatever it can and attacks on a whim.\nMedium: uses removal on your best creature, attacks when it\'s safe and blocks well.\nHard: also counts lethal damage, holds counterspells and combat tricks for the right moment, and keeps blockers back when it needs them.' },
   ],
+  sudoku: [
+    { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
+    { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },
+    { emoji: '✏️', heading: 'Pencil Marks', body: 'Turn Pencil on to jot down the numbers a square might be. When you write a number in, matching pencil marks in its row, column and box are rubbed out for you.' },
+    { emoji: '💡', heading: 'Help', body: 'Hint finds the next number you can work out, and explains how: a good way to learn the tricks! Each hint takes a little off your score.\nMistakes show in red. For a sterner test, switch off "Show mistakes in red" (two of the same number in a row, column or box still show). Undo takes back as many steps as you like.' },
+    { emoji: '📅', heading: 'Puzzle of the Day', body: 'There\'s a new puzzle every day at each level, the same for the whole family, so you can compare times. You can play as many others as you like too.\nNeed to stop? Just go back: your game is kept on this device until you start another.' },
+    { emoji: '🎚️', heading: 'Difficulty', body: 'Easy: always a number you can spot by looking at one 3×3 box\nMedium: you\'ll need to look along rows and columns too\nHard: needs pencil marks, and spotting pairs\nExpert: needs cleverer patterns, such as triples and X-wings' },
+  ],
   wordsearch: [
     { emoji: '🔍', heading: 'Goal', body: 'Find every word in the list hidden in the grid of letters. Words run in straight lines.' },
     { emoji: '👆', heading: 'Selecting a Word', body: 'Drag your finger from the first letter of a word to the last.\nOr tap the first letter, then tap the last one.\nFound words get coloured in and crossed off the list.' },

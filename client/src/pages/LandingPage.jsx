@@ -38,6 +38,7 @@ const GAMES = [
   { id: 'jigsaw',         name: 'Jigsaw Puzzle',    emoji: '🧩',  color: 'from-pink-700 to-pink-900',       path: '/games/jigsaw',          desc: 'Use your own photos!' },
   { id: 'match3',       name: 'Garden Match',  emoji: '🌸',  color: 'from-fuchsia-700 to-fuchsia-900', path: '/games/match3',       desc: 'Match flowers to bloom!' },
   { id: 'minesweeper',  name: 'Minesweeper',   emoji: '💣',  color: 'from-zinc-600 to-zinc-900',       path: '/games/minesweeper',  desc: 'Clear the minefield!' },
+  { id: 'sudoku',       name: 'Sudoku',        emoji: '🧮',  color: 'from-sky-700 to-sky-950',         path: '/games/sudoku',       desc: 'A new puzzle every day!' },
   { id: 'g2048',        name: '2048',          emoji: '🔢',  color: 'from-yellow-600 to-orange-800',   path: '/games/2048',         desc: 'Slide and join the numbers!' },
   { id: 'wordspies',    name: 'Word Spies',    emoji: '🕵️',  color: 'from-slate-700 to-emerald-950',   path: '/games/wordspies',    desc: 'Clue words with the family' },
   { id: 'wordsearch',   name: 'Word Search',   emoji: '🔍',  color: 'from-violet-700 to-indigo-900',   path: '/games/wordsearch',   desc: 'A new theme every day!' },
