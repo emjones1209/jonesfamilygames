@@ -12,6 +12,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🐦 Rook
 - ♦️ Euchre
 - 🎴 Gin Rummy
+- 🎱 Crazy Eights (with draw-twos, skips and reverses: 2–4 players)
 - 🎯 Cribbage
 - 💍 Pinochle
 - ♣️ Canasta (classic partnership)

@@ -24,6 +24,7 @@ const GAMES = [
   { id: 'canasta',         name: 'Canasta',          emoji: '♣️',  color: 'from-emerald-700 to-emerald-900', path: '/games/canasta',         desc: 'Meld, build canastas, go out!' },
   { id: 'handfoot',        name: 'Hand and Foot',    emoji: '🦶',  color: 'from-cyan-700 to-cyan-900',       path: '/games/handfoot',        desc: 'Play your hand, then your foot!' },
   { id: 'euchre',          name: 'Euchre',           emoji: '♦️',  color: 'from-rose-800 to-rose-950',       path: '/games/euchre',          desc: 'Call trump, watch the bowers!' },
+  { id: 'crazy8',          name: 'Crazy Eights',     emoji: '🎱',  color: 'from-violet-700 to-violet-950',   path: '/games/crazy8',          desc: 'Match it, skip them, go wild!' },
   { id: 'bridge',          name: 'Bridge',           emoji: '🌉',  color: 'from-teal-700 to-teal-900',       path: '/games/bridge',          desc: 'Full Bridge with bidding' },
   { id: 'train',           name: 'Mexican Train',    emoji: '🚂',  color: 'from-sky-700 to-sky-900',         path: '/games/train',           desc: 'Dominoes for the whole family' },
   { id: 'tilerummy',       name: 'Tile Rummy',       emoji: '🔢',  color: 'from-cyan-700 to-cyan-950',       path: '/games/tilerummy',       desc: 'Runs and groups with number tiles' },

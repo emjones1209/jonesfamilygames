@@ -45,6 +45,8 @@ import { rotate as rotateChess, waitingFor as waitingChess } from '../games/ches
 import { ChessTable } from '../games/chess/ChessTable';
 import { rotate as rotateFiveRow, waitingFor as waitingFiveRow } from '../games/fiverow/fiveRowEngine';
 import { FiveRowTable } from '../games/fiverow/FiveRowTable';
+import { rotate as rotateCrazy, waitingFor as waitingCrazy, TARGET_CHOICES as CRAZY_TARGETS } from '../games/crazy8/crazyEngine';
+import { CrazyTable } from '../games/crazy8/CrazyTable';
 import { rotate as rotateTileRummy, waitingFor as waitingTileRummy, ROUND_CHOICES as TILE_ROUNDS } from '../games/tilerummy/tileEngine';
 import { TileRummyTable } from '../games/tilerummy/TileRummyTable';
 import { rotate as rotateTycoon, unrotateAction as unrotateTycoon, waitingFor as waitingTycoon, LENGTH_CHOICES, LENGTH_NAMES } from '../games/tycoon/tycoonEngine';
@@ -119,6 +121,11 @@ const GAMES = {
     seatNote: 'Four players: seats 1 & 3 are partners against 2 & 4, and a team needs two lines. Or two or three, each for themselves (leave seats empty): two players need two lines, three need one.',
     teams: true,        // (with two or three players nobody is partnered: the seat note says so)
   },
+  crazy8: {
+    name: 'Crazy Eights', Table: CrazyTable, rotate: rotateCrazy, minSeats: 2,
+    seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
+    option: { key: 'target', label: 'Play to', values: CRAZY_TARGETS, names: { 0: 'One hand' }, unit: 'point' },
+  },
   handfoot: {
     name: 'Hand and Foot', Table: HandFootTable, rotate: rotateHandFoot, minSeats: 3,
     seatNote: 'Four players: seats 1 & 3 are partners, and so are seats 2 & 4. Or three, each for themselves (leave a seat empty).',
@@ -164,6 +171,7 @@ const WAITING = {
   chess: v => [waitingChess(v)],
   fiverow: v => [waitingFiveRow(v)],
   tilerummy: v => [waitingTileRummy(v)],
+  crazy8: v => [waitingCrazy(v)],
   tycoon: v => [waitingTycoon(v)],
   wordspies: waitingOnWordSpies,
 };

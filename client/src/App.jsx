@@ -47,6 +47,7 @@ import MinesweeperGame from "./games/minesweeper/MinesweeperGame";
 import Game2048 from "./games/g2048/Game2048";
 import SudokuGame from "./games/sudoku/SudokuGame";
 import DailyWordGame from "./games/dailyword/DailyWordGame";
+import CrazyGame from "./games/crazy8/CrazyGame";
 import WordSearchGame from "./games/wordsearch/WordSearchGame";
 import WordSpiesGame from "./games/wordspies/WordSpiesGame";
 
@@ -100,6 +101,7 @@ function AppRoutes() {
       <Route path="/games/gin" element={<ProtectedRoute><GinGame /></ProtectedRoute>} />
       <Route path="/games/cribbage" element={<ProtectedRoute><CribbageGame /></ProtectedRoute>} />
       <Route path="/games/pinochle" element={<ProtectedRoute><PinochleGame /></ProtectedRoute>} />
+      <Route path="/games/crazy8" element={<ProtectedRoute><CrazyGame /></ProtectedRoute>} />
       <Route path="/games/checkers" element={<ProtectedRoute><CheckersGame /></ProtectedRoute>} />
       <Route path="/games/backgammon" element={<ProtectedRoute><BackgammonGame /></ProtectedRoute>} />
       <Route path="/games/fiverow" element={<ProtectedRoute><FiveRowGame /></ProtectedRoute>} />

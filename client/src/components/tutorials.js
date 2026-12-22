@@ -250,6 +250,14 @@ export const TUTORIALS = {
     { emoji: '🎲', heading: 'Mulligans', body: 'You start with 7 cards. Not enough lands (or too many)? Take a mulligan: shuffle and draw a new 7, then put one card on the bottom of your library for each mulligan you\'ve taken.' },
     { emoji: '🤖', heading: 'Difficulty', body: 'Easy: casts whatever it can and attacks on a whim.\nMedium: uses removal on your best creature, attacks when it\'s safe and blocks well.\nHard: also counts lethal damage, holds counterspells and combat tricks for the right moment, and keeps blockers back when it needs them.' },
   ],
+  crazy8: [
+    { emoji: '🎱', heading: 'Goal', body: 'Be first to get rid of all your cards. You score the points left in everyone else\'s hands, and the first to 100 (or 200) wins. Or play just one hand.' },
+    { emoji: '🃏', heading: 'Your Turn', body: 'Play a card that matches the top of the pile: the same suit or the same number. Cards you can play are outlined in green; tap one.\nNothing fits (or you\'d rather not)? Tap the stock to draw a card. If it fits, you can play it straight away; if not, your turn is over.' },
+    { emoji: '8️⃣', heading: 'Eights', body: 'An 8 goes on anything (except a 2 you have to answer), and you choose which suit comes next. Save them for when you\'re stuck, but don\'t get caught with one: it\'s worth 50 points to whoever goes out!' },
+    { emoji: '✨', heading: 'Special Cards', body: '2: the next player draws two cards, unless they put a 2 on top. Then the one after them draws four, and so on!\nQueen: skips the next player.\nAce: turns the direction of play around. With two players it\'s a skip.' },
+    { emoji: '📊', heading: 'Scoring', body: '8 = 50 points • King, Queen, Jack = 10 • Ace = 1 • Everything else = its number.\nIf the cards run out and nobody can go, the lowest hand wins.' },
+    { emoji: '🤖', heading: 'Difficulty', body: 'Easy: the computer plays any card that fits.\nMedium: it keeps to its longest suit and saves its 8s.\nHard: it also remembers which suits you couldn\'t match, and saves its 2s and Queens to stop anyone about to go out.' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },

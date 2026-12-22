@@ -321,6 +321,7 @@ const engines = {
   chess: require('../../client/src/games/chess/chessEngine.js'),
   fiverow: require('../../client/src/games/fiverow/fiveRowEngine.js'),
   tilerummy: require('../../client/src/games/tilerummy/tileEngine.js'),
+  crazy8: require('../../client/src/games/crazy8/crazyEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
   cribbage: require('../../client/src/games/cribbage/cribbageEngine.js'),
   pinochle: require('../../client/src/games/pinochle/pinochleEngine.js'),
@@ -335,6 +336,8 @@ function peeked(game, v, you) {
   if (game === 'backgammon') return 'nextDice' in v;                              // (only the dice to come)
   // Tile Rummy: the other racks and the pool stay hidden until the round is over
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
+  // Crazy Eights: hands are shown when the hand's over; the pile only shows its top card
+  if (game === 'crazy8') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.stock.some(Boolean) || v.pile.slice(0, -1).some(Boolean) || (v.turn !== you && v.drawn != null));
   // Tycoon Town: everything's out in the open but the order of the cards
   if (game === 'tycoon') return v.decks.lucky.some(x => x != null) || v.decks.fund.some(x => x != null) || 'nextDice' in v;
   if (game === 'fiverow') return v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.deck.some(Boolean);
