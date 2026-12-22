@@ -32,7 +32,7 @@ before(async () => {
   server = http.createServer();
   io = new Server(server);
   io.use(socketAuth);
-  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, turnNotifyMs: 40, chatterRng: () => 0, notify: (userIds, message) => notices.push({ userIds, message }) });
+  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, turnNotifyMs: 40, clockRate: 0.02, chatterRng: () => 0, notify: (userIds, message) => notices.push({ userIds, message }) });
   await new Promise(resolve => server.listen(0, resolve));
   url = `http://localhost:${server.address().port}`;
 });
@@ -321,6 +321,9 @@ const engines = {
   chess: require('../../client/src/games/chess/chessEngine.js'),
   fiverow: require('../../client/src/games/fiverow/fiveRowEngine.js'),
   tilerummy: require('../../client/src/games/tilerummy/tileEngine.js'),
+  crazy8: require('../../client/src/games/crazy8/crazyEngine.js'),
+  wordtiles: require('../../client/src/games/wordtiles/tilesEngine.js'),
+  trivianight: require('../../client/src/games/trivianight/triviaNightEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
   cribbage: require('../../client/src/games/cribbage/cribbageEngine.js'),
   pinochle: require('../../client/src/games/pinochle/pinochleEngine.js'),
@@ -335,6 +338,12 @@ function peeked(game, v, you) {
   if (game === 'backgammon') return 'nextDice' in v;                              // (only the dice to come)
   // Tile Rummy: the other racks and the pool stay hidden until the round is over
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
+  // Crazy Eights: hands are shown when the hand's over; the pile only shows its top card
+  if (game === 'crazy8') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.stock.some(Boolean) || v.pile.slice(0, -1).some(Boolean) || (v.turn !== you && v.drawn != null));
+  // Word Tiles: racks are shown at the end; the bag only as how many are in it
+  if (game === 'wordtiles') return v.bag.some(Boolean) || (v.phase === 'playing' && v.racks.some((r, seat) => seat !== you && r.some(Boolean)));
+  // Trivia Night: the answer, and what the others chose, stay secret until the reveal
+  if (game === 'trivianight') return 'questions' in v || (v.phase === 'question' && ('right' in v.question || v.answers.some((x, seat) => seat !== you && x != null)));
   // Tycoon Town: everything's out in the open but the order of the cards
   if (game === 'tycoon') return v.decks.lucky.some(x => x != null) || v.decks.fund.some(x => x != null) || 'nextDice' in v;
   if (game === 'fiverow') return v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.deck.some(Boolean);
@@ -603,6 +612,74 @@ test('"Rejoin your table" comes from the server, so it works on any device you s
   const aunt = player(153, 'Aunt Jo');
   await until(() => aunt.socket.connected);
   assert.deepEqual(await aunt.emit('mp:mine', null), { tables: [] });
+});
+
+test('Trivia Night: the clock moves the game on when nobody answers, and everyone is told how long is left', async () => {
+  const [mom, dad] = [player(211, 'Mom'), player(212, 'Dad')];
+  await until(() => mom.socket.connected && dad.socket.connected);
+  const { code } = await mom.emit('mp:create', { game: 'trivianight' });
+  await dad.emit('mp:join', { code });
+  mom.socket.emit('mp:option', { key: 'seconds', value: 20 });
+  await until(() => dad.table?.options.seconds === 20);
+  assert.equal(dad.table.clock, null);                         // (nothing to time in the lobby)
+  mom.socket.emit('mp:start');
+  await until(() => dad.table.view);
+  assert.ok(dad.table.clock.left > 0 && dad.table.clock.left <= dad.table.clock.total);
+  mom.socket.emit('mp:action', { action: { type: 'timeUp' } });   // only the table's own clock can do this
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(dad.table.view.phase, 'question');
+  mom.socket.emit('mp:action', { action: { type: 'answer', choice: 1 } });
+  await until(() => dad.table.view.answered[0]);
+  assert.equal(dad.table.view.answers[0], null);
+  await until(() => dad.table.view.phase === 'reveal');
+  assert.deepEqual(dad.table.view.answers, [1, null]);
+  await until(() => dad.table.view.n === 1);                    // …and on to the next by itself
+  mom.socket.emit('mp:leave');
+  dad.socket.emit('mp:leave');
+});
+
+test('Draw and Guess: the drawing goes to everyone, only from the artist, and the word stays secret', async () => {
+  const [mom, dad, kid] = [player(221, 'Mom'), player(222, 'Dad'), player(223, 'Kid')];
+  await until(() => [mom, dad, kid].every(p => p.socket.connected));
+  const { code } = await mom.emit('mp:create', { game: 'drawguess' });
+  await dad.emit('mp:join', { code });
+  mom.socket.emit('mp:option', { key: 'seconds', value: 120 });
+  await until(() => dad.table?.options.seconds === 120);
+  mom.socket.emit('mp:start');
+  await until(() => dad.table.view && mom.table.view);
+  assert.equal(dad.table.view.options, null);
+  const word = mom.table.view.options[1];
+  mom.socket.emit('mp:action', { action: { type: 'choose', choice: 1 } });
+  await until(() => dad.table.view.phase === 'draw');
+  assert.equal(mom.table.view.word, word);
+  assert.ok(!JSON.stringify(dad.table.view).includes(word));
+
+  const got = [];
+  dad.socket.on('mp:ink', m => got.push(m));
+  const key = dad.table.view.ink;
+  dad.socket.emit('mp:ink', { op: { t: 's', id: 9, c: 0, w: 0, p: [1, 1] } });        // not the artist
+  mom.socket.emit('mp:ink', { op: { t: 's', id: 1, c: 0, w: 0, p: ['x', 1] } });      // nonsense
+  mom.socket.emit('mp:ink');
+  mom.socket.emit('mp:ink', { op: { t: 's', id: 1, c: 3, w: 1, p: [10, 20] } });
+  mom.socket.emit('mp:ink', { op: { t: 'm', id: 1, p: [30, 40] } });
+  await until(() => got.length === 2);
+  assert.deepEqual(got[0], { key, op: { t: 's', id: 1, c: 3, w: 1, p: [10, 20] } });
+  // Someone who comes back gets the whole drawing
+  assert.deepEqual(await dad.emit('mp:inkAll', null), { key, strokes: [{ id: 1, c: 3, w: 1, p: [10, 20, 30, 40] }] });
+
+  // Only the artist can skip, while they're here
+  dad.socket.emit('mp:action', { action: { type: 'skip' } });
+  await until(() => dad.errors.length > 0);
+  assert.match(dad.errors.at(-1), /Mom is still drawing/);
+  dad.socket.emit('mp:action', { action: { type: 'guess', text: word.toUpperCase() } });
+  await until(() => mom.table.view.phase === 'reveal');
+  assert.equal(dad.table.view.word, word);
+  mom.socket.emit('mp:ink', { op: { t: 'c' } });                                     // too late to change it
+  await until(() => dad.table.view.n === 1);                                          // (the clock moves on)
+  assert.deepEqual((await dad.emit('mp:inkAll', null)).strokes, []);                  // a clean sheet
+  assert.equal(got.length, 2);
+  mom.socket.emit('mp:leave');
+  dad.socket.emit('mp:leave');
 });
 
 test('Word Spies: people only, teams from the seats, and the key stays secret', async () => {

@@ -10,6 +10,7 @@ const GAMES = [
   { id: 'bible-trivia',    name: 'Bible Trivia',    emoji: '✝️',  color: 'from-purple-700 to-purple-900',   path: '/games/trivia/bible',    desc: 'Test your scripture knowledge' },
   { id: 'history-trivia',  name: 'History Trivia',  emoji: '📜',  color: 'from-amber-700 to-amber-900',     path: '/games/trivia/history',  desc: 'Journey through time' },
   { id: 'geo-trivia',      name: 'Geo Trivia',      emoji: '🌍',  color: 'from-blue-700 to-blue-900',       path: '/games/trivia/geography',desc: 'Explore the world' },
+  { id: 'trivianight',     name: 'Trivia Night',    emoji: '🎤',  color: 'from-fuchsia-800 to-purple-950',  path: '/games/trivianight',     desc: 'A quiz for everyone at once' },
   { id: 'solitaire',       name: 'Solitaire',        emoji: '🃏',  color: 'from-green-700 to-green-900',     path: '/games/solitaire',       desc: 'Classic Klondike' },
   { id: 'spider',          name: 'Spider Solitaire', emoji: '🕷️',  color: 'from-green-800 to-emerald-950',   path: '/games/spider',          desc: 'Build runs King to Ace' },
   { id: 'freecell',        name: 'FreeCell',         emoji: '🗃️',  color: 'from-teal-700 to-green-950',      path: '/games/freecell',        desc: 'Every card face up: plan ahead!' },
@@ -24,6 +25,7 @@ const GAMES = [
   { id: 'canasta',         name: 'Canasta',          emoji: '♣️',  color: 'from-emerald-700 to-emerald-900', path: '/games/canasta',         desc: 'Meld, build canastas, go out!' },
   { id: 'handfoot',        name: 'Hand and Foot',    emoji: '🦶',  color: 'from-cyan-700 to-cyan-900',       path: '/games/handfoot',        desc: 'Play your hand, then your foot!' },
   { id: 'euchre',          name: 'Euchre',           emoji: '♦️',  color: 'from-rose-800 to-rose-950',       path: '/games/euchre',          desc: 'Call trump, watch the bowers!' },
+  { id: 'crazy8',          name: 'Crazy Eights',     emoji: '🎱',  color: 'from-violet-700 to-violet-950',   path: '/games/crazy8',          desc: 'Match it, skip them, go wild!' },
   { id: 'bridge',          name: 'Bridge',           emoji: '🌉',  color: 'from-teal-700 to-teal-900',       path: '/games/bridge',          desc: 'Full Bridge with bidding' },
   { id: 'train',           name: 'Mexican Train',    emoji: '🚂',  color: 'from-sky-700 to-sky-900',         path: '/games/train',           desc: 'Dominoes for the whole family' },
   { id: 'tilerummy',       name: 'Tile Rummy',       emoji: '🔢',  color: 'from-cyan-700 to-cyan-950',       path: '/games/tilerummy',       desc: 'Runs and groups with number tiles' },
@@ -38,7 +40,11 @@ const GAMES = [
   { id: 'jigsaw',         name: 'Jigsaw Puzzle',    emoji: '🧩',  color: 'from-pink-700 to-pink-900',       path: '/games/jigsaw',          desc: 'Use your own photos!' },
   { id: 'match3',       name: 'Garden Match',  emoji: '🌸',  color: 'from-fuchsia-700 to-fuchsia-900', path: '/games/match3',       desc: 'Match flowers to bloom!' },
   { id: 'minesweeper',  name: 'Minesweeper',   emoji: '💣',  color: 'from-zinc-600 to-zinc-900',       path: '/games/minesweeper',  desc: 'Clear the minefield!' },
+  { id: 'sudoku',       name: 'Sudoku',        emoji: '🧮',  color: 'from-sky-700 to-sky-950',         path: '/games/sudoku',       desc: 'A new puzzle every day!' },
   { id: 'g2048',        name: '2048',          emoji: '🔢',  color: 'from-yellow-600 to-orange-800',   path: '/games/2048',         desc: 'Slide and join the numbers!' },
+  { id: 'wordtiles',    name: 'Word Tiles', emoji: '🔤', color: 'from-emerald-700 to-emerald-950', path: '/games/wordtiles',    desc: 'Build words across the board' },
+  { id: 'drawguess',    name: 'Draw and Guess', emoji: '🎨', color: 'from-orange-700 to-orange-950',   path: '/games/drawguess',    desc: 'Draw it, and see who gets it!' },
+  { id: 'dailyword',    name: 'Daily Word',    emoji: '🔤',  color: 'from-emerald-700 to-teal-950',    path: '/games/dailyword',    desc: 'Five letters, six guesses' },
   { id: 'wordspies',    name: 'Word Spies',    emoji: '🕵️',  color: 'from-slate-700 to-emerald-950',   path: '/games/wordspies',    desc: 'Clue words with the family' },
   { id: 'wordsearch',   name: 'Word Search',   emoji: '🔍',  color: 'from-violet-700 to-indigo-900',   path: '/games/wordsearch',   desc: 'A new theme every day!' },
 ];
@@ -132,7 +138,7 @@ export default function LandingPage() {
             <span className="text-4xl">👥</span>
             <span>
               <span className="block text-white font-bold">Play Together</span>
-              <span className="block text-white/60 text-xs">Card games, dominoes, dice and Word Spies with the family, each on your own iPad</span>
+              <span className="block text-white/60 text-xs">Card games, board games, trivia nights and more with the family, each on your own iPad</span>
             </span>
           </button>
           {rejoin && (

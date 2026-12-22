@@ -45,6 +45,14 @@ import { rotate as rotateChess, waitingFor as waitingChess } from '../games/ches
 import { ChessTable } from '../games/chess/ChessTable';
 import { rotate as rotateFiveRow, waitingFor as waitingFiveRow } from '../games/fiverow/fiveRowEngine';
 import { FiveRowTable } from '../games/fiverow/FiveRowTable';
+import { rotate as rotateCrazy, waitingFor as waitingCrazy, TARGET_CHOICES as CRAZY_TARGETS } from '../games/crazy8/crazyEngine';
+import { CrazyTable } from '../games/crazy8/CrazyTable';
+import { rotate as rotateTriviaNight, waitingOn as waitingOnTriviaNight, CATEGORIES, DIFFICULTIES as TRIVIA_LEVELS, COUNT_CHOICES, SECONDS_CHOICES } from '../games/trivianight/triviaNightEngine';
+import { TriviaNightTable } from '../games/trivianight/TriviaNightTable';
+import { rotate as rotateDraw, waitingOn as waitingOnDraw, LEVELS as DRAW_LEVELS, ROUND_CHOICES as DRAW_ROUNDS, SECONDS_CHOICES as DRAW_SECONDS } from '../games/drawguess/drawEngine';
+import { DrawGuessTable } from '../games/drawguess/DrawGuessTable';
+import { rotate as rotateWordTiles, waitingFor as waitingWordTiles } from '../games/wordtiles/tilesEngine';
+import { WordTilesTable } from '../games/wordtiles/WordTilesTable';
 import { rotate as rotateTileRummy, waitingFor as waitingTileRummy, ROUND_CHOICES as TILE_ROUNDS } from '../games/tilerummy/tileEngine';
 import { TileRummyTable } from '../games/tilerummy/TileRummyTable';
 import { rotate as rotateTycoon, unrotateAction as unrotateTycoon, waitingFor as waitingTycoon, LENGTH_CHOICES, LENGTH_NAMES } from '../games/tycoon/tycoonEngine';
@@ -119,6 +127,21 @@ const GAMES = {
     seatNote: 'Four players: seats 1 & 3 are partners against 2 & 4, and a team needs two lines. Or two or three, each for themselves (leave seats empty): two players need two lines, three need one.',
     teams: true,        // (with two or three players nobody is partnered: the seat note says so)
   },
+  crazy8: {
+    name: 'Crazy Eights', Table: CrazyTable, rotate: rotateCrazy, minSeats: 2,
+    seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
+    option: { key: 'target', label: 'Play to', values: CRAZY_TARGETS, names: { 0: 'One hand' }, unit: 'point' },
+  },
+  trivianight: {
+    name: 'Trivia Night', Table: TriviaNightTable, rotate: rotateTriviaNight, minSeats: 2,
+    seatNote: '2 to 8 players, each for themselves. Empty seats are left out when the game starts.',
+    options: [
+      { key: 'category', label: 'About', values: CATEGORIES, names: { mixed: 'A mix', bible: 'Bible', history: 'History', geography: 'Geography' } },
+      { key: 'difficulty', label: 'Questions', values: TRIVIA_LEVELS, names: { easy: 'Easy', medium: 'Medium', hard: 'Hard', mixed: 'A mix' } },
+      { key: 'count', label: 'How many', values: COUNT_CHOICES, unit: 'question' },
+      { key: 'seconds', label: 'Time for each', values: SECONDS_CHOICES, names: { 20: '20 s', 40: '40 s', 0: 'No limit' } },
+    ],
+  },
   handfoot: {
     name: 'Hand and Foot', Table: HandFootTable, rotate: rotateHandFoot, minSeats: 3,
     seatNote: 'Four players: seats 1 & 3 are partners, and so are seats 2 & 4. Or three, each for themselves (leave a seat empty).',
@@ -127,6 +150,19 @@ const GAMES = {
   dice: {
     name: 'Yacht Rock', Table: DiceTable, rotate: rotateDice, minSeats: 2,
     seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
+  },
+  wordtiles: {
+    name: 'Word Tiles', Table: WordTilesTable, rotate: rotateWordTiles, minSeats: 2,
+    seatNote: '2 to 4 players, each for themselves. Empty seats are left out when the game starts.',
+  },
+  drawguess: {
+    name: 'Draw and Guess', Table: DrawGuessTable, rotate: rotateDraw, minSeats: 2, noRobots: true,
+    seatNote: '2 to 8 people, taking turns to draw (best with 3 or more). Empty seats are left out when the game starts.',
+    options: [
+      { key: 'words', label: 'Words', values: DRAW_LEVELS, names: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } },
+      { key: 'rounds', label: 'Turns to draw each', values: DRAW_ROUNDS, unit: 'turn' },
+      { key: 'seconds', label: 'Time to draw', values: DRAW_SECONDS, names: { 60: '60 s', 90: '90 s', 120: '2 min' } },
+    ],
   },
   // People only: clues need a person's imagination (and robots would know the key)
   wordspies: {
@@ -164,6 +200,10 @@ const WAITING = {
   chess: v => [waitingChess(v)],
   fiverow: v => [waitingFiveRow(v)],
   tilerummy: v => [waitingTileRummy(v)],
+  crazy8: v => [waitingCrazy(v)],
+  trivianight: waitingOnTriviaNight,
+  wordtiles: v => [waitingWordTiles(v)],
+  drawguess: waitingOnDraw,
   tycoon: v => [waitingTycoon(v)],
   wordspies: waitingOnWordSpies,
 };
@@ -207,7 +247,8 @@ export default function TablePage() {
     window.addEventListener('pagehide', onHide);
     const onTable = t => {
       if (t.code !== code) return;
-      setTable(t);
+      // (The time left, on this device's own clock: the server's may be set differently)
+      setTable({ ...t, clock: t.clock && { until: Date.now() + t.clock.left, total: t.clock.total } });
       setWaiting(w => w.filter(i => t.seats[i]?.gone));          // (back again: ask afresh next time)
       setToldLeft(w => w.filter(i => t.seats[i]?.left));          // (back again: tell you if they leave again)
     };
@@ -375,7 +416,7 @@ export default function TablePage() {
               {options.map(option => (
                 <div key={option.key} className="flex items-center justify-between gap-2">
                   <span className="text-white/70 text-sm">{option.label}</span>
-                  <div className="flex gap-1">
+                  <div className="flex flex-wrap justify-end gap-1">
                     {option.values.map(v => (
                       <button key={v} onClick={() => send('mp:option', { key: option.key, value: v })}
                         className={`rounded-lg px-4 min-h-[40px] text-sm ${table.options?.[option.key] === v ? 'bg-game-gold text-game-bg font-bold' : 'bg-white/10 text-white'}`}>{option.names?.[v] ?? v}</button>
@@ -479,7 +520,7 @@ export default function TablePage() {
   );
 
   return (
-    <game.Table view={view} names={names} error={error} reactions={shown} absent={absent}
+    <game.Table view={view} names={names} error={error} reactions={shown} absent={absent} clock={table.clock}
       // (for the saved game log: who's a robot, and how well robots play)
       about={[`Robots (${table.level}): ${table.seats.map((seat, i) => (seat?.type === 'robot' || seat?.away ? names[(i - you + n) % n] : null)).filter(Boolean).join(', ') || 'none'}.`]}
       // The server fills in your real seat; anything counted from your seat is turned back first

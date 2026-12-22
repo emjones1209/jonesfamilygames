@@ -45,6 +45,12 @@ import JigsawGame from "./games/jigsaw/JigsawGame";
 import Match3Game from "./games/match3/Match3Game";
 import MinesweeperGame from "./games/minesweeper/MinesweeperGame";
 import Game2048 from "./games/g2048/Game2048";
+import SudokuGame from "./games/sudoku/SudokuGame";
+import DailyWordGame from "./games/dailyword/DailyWordGame";
+import CrazyGame from "./games/crazy8/CrazyGame";
+import TriviaNightGame from "./games/trivianight/TriviaNightGame";
+import DrawGuessGame from "./games/drawguess/DrawGuessGame";
+import WordTilesGame from "./games/wordtiles/WordTilesGame";
 import WordSearchGame from "./games/wordsearch/WordSearchGame";
 import WordSpiesGame from "./games/wordspies/WordSpiesGame";
 
@@ -98,6 +104,7 @@ function AppRoutes() {
       <Route path="/games/gin" element={<ProtectedRoute><GinGame /></ProtectedRoute>} />
       <Route path="/games/cribbage" element={<ProtectedRoute><CribbageGame /></ProtectedRoute>} />
       <Route path="/games/pinochle" element={<ProtectedRoute><PinochleGame /></ProtectedRoute>} />
+      <Route path="/games/crazy8" element={<ProtectedRoute><CrazyGame /></ProtectedRoute>} />
       <Route path="/games/checkers" element={<ProtectedRoute><CheckersGame /></ProtectedRoute>} />
       <Route path="/games/backgammon" element={<ProtectedRoute><BackgammonGame /></ProtectedRoute>} />
       <Route path="/games/fiverow" element={<ProtectedRoute><FiveRowGame /></ProtectedRoute>} />
@@ -113,6 +120,11 @@ function AppRoutes() {
       <Route path="/games/match3" element={<ProtectedRoute><Match3Game /></ProtectedRoute>} />
       <Route path="/games/minesweeper" element={<ProtectedRoute><MinesweeperGame /></ProtectedRoute>} />
       <Route path="/games/2048" element={<ProtectedRoute><Game2048 /></ProtectedRoute>} />
+      <Route path="/games/sudoku" element={<ProtectedRoute><SudokuGame /></ProtectedRoute>} />
+      <Route path="/games/dailyword" element={<ProtectedRoute><DailyWordGame /></ProtectedRoute>} />
+      <Route path="/games/trivianight" element={<ProtectedRoute><TriviaNightGame /></ProtectedRoute>} />
+      <Route path="/games/drawguess" element={<ProtectedRoute><DrawGuessGame /></ProtectedRoute>} />
+      <Route path="/games/wordtiles" element={<ProtectedRoute><WordTilesGame /></ProtectedRoute>} />
       <Route path="/games/wordsearch" element={<ProtectedRoute><WordSearchGame /></ProtectedRoute>} />
       <Route path="/games/wordspies" element={<ProtectedRoute><WordSpiesGame /></ProtectedRoute>} />
 

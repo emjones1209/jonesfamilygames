@@ -6,12 +6,14 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - ✝️ Bible Trivia
 - 📜 History Trivia
 - 🌍 Geography Trivia
+- 🎤 Trivia Night (everyone answers the same questions at once: 2–8 players)
 - 🃏 Solitaire (Klondike)
 - ♥️ Hearts
 - ♠️ Spades
 - 🐦 Rook
 - ♦️ Euchre
 - 🎴 Gin Rummy
+- 🎱 Crazy Eights (with draw-twos, skips and reverses: 2–4 players)
 - 🎯 Cribbage
 - 💍 Pinochle
 - ♣️ Canasta (classic partnership)
@@ -31,7 +33,11 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🌸 Garden Match (Candy Crush-style)
 - 💣 Minesweeper
 - 🔢 2048
+- 🧮 Sudoku (four levels, hints that explain themselves, and a daily puzzle for the family)
+- 🔤 Daily Word (a five-letter word in six guesses, the same for everyone each day)
 - 🔍 Word Search (a new theme every day)
+- 🔤 Word Tiles (build words across the board: 1–4 players)
+- 🎨 Draw and Guess (draw a secret word while the others guess: 2–8 players, people only)
 - 🕵️ Word Spies (one-word clues, played together: everyone against the game, or ☀️ Sun vs 🌙 Moon teams — people only, no robots)
 
 ## Features

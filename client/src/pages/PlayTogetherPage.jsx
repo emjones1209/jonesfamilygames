@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Button } from '../components/Button';
 import { request } from '../utils/socket';
 
-// Every game with computer players can be played together — and Word Spies, which is for people only
+// Every game with computer players can be played together — and Word Spies and Draw and Guess, which are for people only
 const GAMES = [
   { id: 'rook', name: 'Rook', emoji: '🐦', note: '4 players · partners' },
   { id: 'golf', name: '6-Card Golf', emoji: '⛳', note: '2–4 players' },
@@ -12,6 +12,7 @@ const GAMES = [
   { id: 'tilerummy', name: 'Tile Rummy', emoji: '🔢', note: '2–4 players' },
   { id: 'tycoon', name: 'Tycoon Town', emoji: '🏘️', note: '2–4 players' },
   { id: 'dice', name: 'Yacht Rock', emoji: '🎲', note: '2–4 players' },
+  { id: 'crazy8', name: 'Crazy Eights', emoji: '🎱', note: '2–4 players' },
   { id: 'hearts', name: 'Hearts', emoji: '♥️', note: '4 players' },
   { id: 'spades', name: 'Spades', emoji: '♠️', note: '4 players · partners' },
   { id: 'euchre', name: 'Euchre', emoji: '♦️', note: '4 players · partners' },
@@ -25,6 +26,9 @@ const GAMES = [
   { id: 'canasta', name: 'Canasta', emoji: '♣️', note: '4 players · partners' },
   { id: 'handfoot', name: 'Hand and Foot', emoji: '🦶', note: '3 players, or 4 as partners' },
   { id: 'bridge', name: 'Bridge', emoji: '🌉', note: '4 players · partners' },
+  { id: 'trivianight', name: 'Trivia Night', emoji: '🎤', note: '2–8 players' },
+  { id: 'wordtiles', name: 'Word Tiles', emoji: '🔤', note: '2–4 players' },
+  { id: 'drawguess', name: 'Draw and Guess', emoji: '🎨', note: '2–8 players · people only' },
   { id: 'wordspies', name: 'Word Spies', emoji: '🕵️', note: '2–8 players · people only' },
 ];
 

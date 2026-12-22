@@ -6,7 +6,8 @@ import { RulesButton } from '../../components/RulesButton';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../utils/api';
 import { isNetworkError } from '../../utils/offline';
-import { avatarEmoji } from '../../utils/avatars';
+import { FamilyTimes } from '../../components/FamilyTimes';
+import { formatTime } from '../../utils/formatTime';
 import {
   DIFFICULTIES, dateKey, nextDateKey, themeForDate, dailyPuzzle, makePuzzle, snapLine, wordAt, scoreFor,
 } from './wordSearchLogic';
@@ -14,9 +15,7 @@ import {
 // Highlighter colours for found words, in turn
 const COLORS = ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#a78bfa', '#f472b6', '#22d3ee', '#fb923c', '#a3e635', '#e879f9', '#2dd4bf', '#facc15'];
 const MISS_MS = 500;
-const MEDALS = ['🥇', '🥈', '🥉'];
 
-const formatTime = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const vibrate = pattern => { if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(pattern); };
 
 // Today's finishing times on this device, so the daily puzzle shows as done straight away
@@ -290,22 +289,6 @@ function Highlight({ cells, color, opacity }) {
   return (
     <line x1={c0 + 0.5} y1={r0 + 0.5} x2={c1 + 0.5} y2={r1 + 0.5}
       stroke={color} strokeOpacity={opacity} strokeWidth={0.8} strokeLinecap="round" />
-  );
-}
-
-function FamilyTimes({ rows }) {
-  return (
-    <ol className="space-y-1 text-left">
-      {rows.map((f, i) => (
-        <li key={`${f.displayName}-${i}`}
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-sm ${f.you ? 'bg-game-gold/20 text-white' : 'bg-white/5 text-white/80'}`}>
-          <span className="w-6 text-center">{MEDALS[i] ?? `${i + 1}.`}</span>
-          <span>{avatarEmoji(f.avatar)}</span>
-          <span className="flex-1 truncate font-semibold">{f.displayName}{f.you ? ' (you)' : ''}</span>
-          <span className="font-mono">{formatTime(f.seconds)}</span>
-        </li>
-      ))}
-    </ol>
   );
 }
 
