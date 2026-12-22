@@ -273,6 +273,13 @@ export const TUTORIALS = {
     { emoji: '📅', heading: 'Puzzle of the Day', body: 'There\'s a new puzzle every day at each level, the same for the whole family, so you can compare times. You can play as many others as you like too.\nNeed to stop? Just go back: your game is kept on this device until you start another.' },
     { emoji: '🎚️', heading: 'Difficulty', body: 'Easy: always a number you can spot by looking at one 3×3 box\nMedium: you\'ll need to look along rows and columns too\nHard: needs pencil marks, and spotting pairs\nExpert: needs cleverer patterns, such as triples and X-wings' },
   ],
+  drawguess: [
+    { emoji: '🎨', heading: 'Goal', body: 'Take turns to draw a secret word while everyone else guesses. The most points after everyone has drawn wins. The host chooses how many turns you each get.' },
+    { emoji: '✏️', heading: 'Drawing', body: 'Pick one of three words before the clock picks for you. Then draw it with your finger or a pencil: choose colors and pen sizes, rub out, undo or start again.\nNo letters or numbers, and no talking!' },
+    { emoji: '⌨️', heading: 'Guessing', body: 'Type what you think it is, as often as you like. Capitals, spaces and "a" or "the" don\'t matter. If you\'re one letter out it says so, but only to you.\nEveryone sees wrong guesses, but not right ones, so you can\'t give it away.' },
+    { emoji: '🔡', heading: 'Letters', body: 'The dashes show how long the word is. Halfway through the time a letter is given away, and another at three quarters.' },
+    { emoji: '📊', heading: 'Scoring', body: 'A right guess scores 100, or 75 after the first letter is given away, or 50 after the second. The first person to get it earns 25 more.\nThe artist scores 50 when someone gets it, and 25 for each person after that. So draw clearly!' },
+  ],
   dailyword: [
     { emoji: '🔤', heading: 'Goal', body: 'Find the secret five-letter word in six guesses or fewer. Every guess has to be a real word.' },
     { emoji: '🟩', heading: 'The Colors', body: '🟩 Green: the letter is in the word, and in the right place.\n🟨 Yellow: the letter is in the word, but somewhere else.\n⬛ Gray: the letter isn\'t in the word (or not again, if you guessed it twice).\nThe keyboard remembers the colors for you.' },

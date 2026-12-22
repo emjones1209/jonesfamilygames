@@ -30,6 +30,9 @@
  *                                                 turn, while I'm away
  *   mp:visible { visible }                        the app has gone into the background (or come back): someone
  *                                                 whose app is in the background counts as away
+ *   mp:ink    { op }                              a little more of the drawing, from whoever's drawing: passed on
+ *                                                 to the others as mp:ink { key, op } (see games/drawguess/ink.js)
+ *   mp:inkAll                  → ack { key, strokes }   the drawing so far (on arriving, or reconnecting)
  *   mp:mine                    → ack { tables }   the open tables I have a seat at, latest first (for "Rejoin your table")
  * To each player:
  *   mp:table  { code, game, status, hostId, level, options, clock, you, seats, view }
@@ -50,6 +53,7 @@
 //   clockOf(state) → { key, ms, action, after } | null: a time limit. If the key is still the same
 //     ms later, the table makes that action by itself (after: ms more that will follow it, for the
 //     time shown). Everyone is sent how long is left.
+//   inkFor(state) → { key, seat }: which drawing is on the table, and who may add to it (see mp:ink)
 //   robotDelay(state): how long a robot thinks (ms), if not the usual moment
 // allow(table, move): a game's own check on a move, at the table (returns why it isn't allowed, or null)
 const load = name => require(`../../client/src/games/${name}.js`);
@@ -151,6 +155,20 @@ const GAMES = {
       count: { values: [10, 15, 20], default: 10 }, seconds: { values: [20, 40, 0], default: 40 },
     },
   },
+  // People only, too. The drawing goes round the table by itself (mp:ink)
+  drawguess: {
+    name: 'Draw and Guess', seats: 8, minSeats: 2, engine: load('drawguess/drawEngine'), noRobots: true,
+    moves: ['choose', 'guess', 'skip'], tableMoves: ['next', 'newGame'],
+    options: {
+      words: { values: ['easy', 'medium', 'hard'], default: 'easy' }, rounds: { values: [1, 2, 3], default: 2 },
+      seconds: { values: [60, 90, 120], default: 90 },
+    },
+    // Giving up on a drawing is up to the artist, unless they've gone
+    allow: (table, move) => {
+      const artist = table.seats[table.state.drawer];
+      return move.type === 'skip' && move.seat !== table.state.drawer && artist?.connected ? `${artist.name} is still drawing.` : null;
+    },
+  },
   // A word game for people only: no robots, not even to stand in for someone who's gone
   wordspies: {
     name: 'Word Spies', seats: 8, minSeats: 2, engine: load('wordspies/wordSpiesEngine'), noRobots: true, seatOrder: true,
@@ -184,6 +202,8 @@ const robotName = table => pickRobots(1, { taken: table.seats.filter(s => s?.typ
   // (More seats than robots with names? Then the rest are numbered)
   ?? `Robot ${1 + table.seats.reduce((n, s) => Math.max(n, Number(/^Robot (\d+)$/.exec(s?.name)?.[1] ?? 0)), 0)}`;
 const personalityAt = (table, seat) => (table.seats[seat]?.type === 'robot' ? robotNamed(table.seats[seat].name) : null);
+
+const { readOp, applyOp } = require('../../client/src/games/drawguess/ink.js');
 
 const REACTIONS = [
   '👍', '😂', '🙃', '🤦', '😮', '😬', '😅', '😮‍💨', '🥺', '😭', '🤔', '😱', '🙈', '😤', '😴', '🤞',
@@ -302,6 +322,14 @@ function createTables(io, {
     }, ms);
     clock.timer.unref?.();
     table.clock = clock;
+  }
+
+  /** The drawing on the table now (a clean sheet for each new one), and the seat that may add to it. */
+  function inkOn(table) {
+    const now = table.status === 'playing' && table.state ? GAMES[table.game].engine.inkFor?.(table.state) : null;
+    if (!now) return null;
+    if (table.ink?.key !== now.key) table.ink = { key: now.key, strokes: [] };
+    return { ...table.ink, seat: now.seat };
   }
 
   /** Forget a table (its game, if any, ends here). */
@@ -455,6 +483,24 @@ function createTables(io, {
       broadcast(table);
       schedule(table);
       if (arriving) announce(table, user);
+    });
+
+    // Drawings: too big to send whole every time, so only the new bits go round
+    on('mp:ink', ({ op } = {}) => {
+      const table = current();
+      if (!table) return;
+      const seat = seatOf(table, user.id), change = readOp(op);
+      if (seat < 0 || !change) return;
+      const ink = inkOn(table);
+      if (ink?.seat !== seat || !applyOp(ink.strokes, change)) return;
+      table.lastActive = Date.now();
+      socket.to(table.code).emit('mp:ink', { key: ink.key, op: change });
+    });
+
+    on('mp:inkAll', (_, ack) => {
+      const table = current();
+      const ink = table && inkOn(table);
+      if (typeof ack === 'function') ack(ink ? { key: ink.key, strokes: ink.strokes } : { key: null, strokes: [] });
     });
 
     // The tables this person has a seat at, on whatever device they joined from

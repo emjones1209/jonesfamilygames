@@ -49,6 +49,8 @@ import { rotate as rotateCrazy, waitingFor as waitingCrazy, TARGET_CHOICES as CR
 import { CrazyTable } from '../games/crazy8/CrazyTable';
 import { rotate as rotateTriviaNight, waitingOn as waitingOnTriviaNight, CATEGORIES, DIFFICULTIES as TRIVIA_LEVELS, COUNT_CHOICES, SECONDS_CHOICES } from '../games/trivianight/triviaNightEngine';
 import { TriviaNightTable } from '../games/trivianight/TriviaNightTable';
+import { rotate as rotateDraw, waitingOn as waitingOnDraw, LEVELS as DRAW_LEVELS, ROUND_CHOICES as DRAW_ROUNDS, SECONDS_CHOICES as DRAW_SECONDS } from '../games/drawguess/drawEngine';
+import { DrawGuessTable } from '../games/drawguess/DrawGuessTable';
 import { rotate as rotateTileRummy, waitingFor as waitingTileRummy, ROUND_CHOICES as TILE_ROUNDS } from '../games/tilerummy/tileEngine';
 import { TileRummyTable } from '../games/tilerummy/TileRummyTable';
 import { rotate as rotateTycoon, unrotateAction as unrotateTycoon, waitingFor as waitingTycoon, LENGTH_CHOICES, LENGTH_NAMES } from '../games/tycoon/tycoonEngine';
@@ -147,6 +149,15 @@ const GAMES = {
     name: 'Yacht Rock', Table: DiceTable, rotate: rotateDice, minSeats: 2,
     seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
   },
+  drawguess: {
+    name: 'Draw and Guess', Table: DrawGuessTable, rotate: rotateDraw, minSeats: 2, noRobots: true,
+    seatNote: '2 to 8 people, taking turns to draw (best with 3 or more). Empty seats are left out when the game starts.',
+    options: [
+      { key: 'words', label: 'Words', values: DRAW_LEVELS, names: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } },
+      { key: 'rounds', label: 'Turns to draw each', values: DRAW_ROUNDS, unit: 'turn' },
+      { key: 'seconds', label: 'Time to draw', values: DRAW_SECONDS, names: { 60: '60 s', 90: '90 s', 120: '2 min' } },
+    ],
+  },
   // People only: clues need a person's imagination (and robots would know the key)
   wordspies: {
     name: 'Word Spies', Table: WordSpiesTable, rotate: rotateWordSpies, minSeats: 2, noRobots: true, teams: true,
@@ -185,6 +196,7 @@ const WAITING = {
   tilerummy: v => [waitingTileRummy(v)],
   crazy8: v => [waitingCrazy(v)],
   trivianight: waitingOnTriviaNight,
+  drawguess: waitingOnDraw,
   tycoon: v => [waitingTycoon(v)],
   wordspies: waitingOnWordSpies,
 };

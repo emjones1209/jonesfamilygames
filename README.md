@@ -36,6 +36,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🧮 Sudoku (four levels, hints that explain themselves, and a daily puzzle for the family)
 - 🔤 Daily Word (a five-letter word in six guesses, the same for everyone each day)
 - 🔍 Word Search (a new theme every day)
+- 🎨 Draw and Guess (draw a secret word while the others guess: 2–8 players, people only)
 - 🕵️ Word Spies (one-word clues, played together: everyone against the game, or ☀️ Sun vs 🌙 Moon teams — people only, no robots)
 
 ## Features
