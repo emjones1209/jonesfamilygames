@@ -285,6 +285,14 @@ export const TUTORIALS = {
     { emoji: '💡', heading: 'Tips', body: 'After a hit, try the squares next to it. Two hits in a line? Keep going that way.\nWhile you\'re searching, spread your shots out in a checkerboard: even the smallest ship covers two squares.\nThe list under each sea shows which ships are still afloat, and how long they are.' },
     { emoji: '🤖', heading: 'Difficulty', body: 'Easy: fires all over the place, and sometimes forgets to follow up a hit.\nMedium: searches in a pattern and follows up every hit.\nHard: works out where your ships are most likely to be. (It never peeks!)' },
   ],
+  liarsdice: [
+    { emoji: '🤥', heading: 'Goal', body: 'Everyone has secret dice. Bid on how many of a number there are among everyone\'s dice together, and catch out anyone who goes too far. Last player with any dice wins!' },
+    { emoji: '🎲', heading: 'Your Turn', body: 'You can only see your own dice. Say how many of a number you think there are, counting everybody\'s: "4 × 5" means at least four 5s.\nEach bid must be higher than the last: more dice (of any number), or as many of a higher number. So after 4 × 5 you could say 4 × 6, or 5 × 2.' },
+    { emoji: '1️⃣', heading: '1s Are Wild', body: 'A 1 counts as every number, so it helps any bid. That\'s why nobody bids on 1s.' },
+    { emoji: '😱', heading: '"Liar!"', body: 'Don\'t believe the last bid? Tap Liar! and everyone shows their dice.\nIf there aren\'t enough, whoever made the bid loses a die. If there are enough (or more), you lose one.\nWhoever lost a die starts the next round.' },
+    { emoji: '💡', heading: 'Tips', body: 'About a third of the hidden dice will match any number (counting 1s). So with 12 dice you can\'t see, expect about four.\nIt\'s fine to bluff, but the best lies are nearly true.\nTurn on "Show me the odds" to see how likely a bid is, going by your own dice.' },
+    { emoji: '🤖', heading: 'Difficulty', body: 'Easy: goes by feel, and takes chances.\nMedium: works out the odds from its own dice.\nHard: also reads your bids for clues, and bluffs now and then. (None of them can see your dice!)' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },

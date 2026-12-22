@@ -22,6 +22,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🔢 Tile Rummy (runs and groups of number tiles, rearranging the table: 2–4 players)
 - 🏘️ Tycoon Town (buy streets, build houses, collect rent and trade: 2–4 players)
 - 🎲 Yacht Rock (Yahtzee-style)
+- 🤥 Liar's Dice (bid, bluff and call: 2–6 players)
 - 🌉 Bridge (Full)
 - ⛳ 6-Card Golf
 - ⚪ Backgammon (one game, or a match to 3 or 5 with the doubling cube)

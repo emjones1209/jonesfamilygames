@@ -324,6 +324,7 @@ const engines = {
   crazy8: require('../../client/src/games/crazy8/crazyEngine.js'),
   fourrow: require('../../client/src/games/fourrow/fourRowEngine.js'),
   seabattle: require('../../client/src/games/seabattle/seaEngine.js'),
+  liarsdice: require('../../client/src/games/liarsdice/liarEngine.js'),
   wordtiles: require('../../client/src/games/wordtiles/tilesEngine.js'),
   trivianight: require('../../client/src/games/trivianight/triviaNightEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
@@ -339,6 +340,8 @@ function peeked(game, v, you) {
   if (['dice', 'checkers', 'chess', 'fourrow'].includes(game)) return false;   // nothing is hidden
   // Sea Battle: the other fleet's ships stay hidden until they're sunk
   if (game === 'seabattle') return v.phase !== 'gameOver' && (v.fleets[1 - you] ?? []).some(ship => ship.cells && !ship.sunk);
+  // Liar's Dice: the others' dice stay hidden until someone calls
+  if (game === 'liarsdice') return v.phase === 'playing' && v.dice.some((d, seat) => seat !== you && d.some(Boolean));
   if (game === 'backgammon') return 'nextDice' in v;                              // (only the dice to come)
   // Tile Rummy: the other racks and the pool stay hidden until the round is over
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));

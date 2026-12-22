@@ -31,6 +31,7 @@ const GAMES = [
   { id: 'tilerummy',       name: 'Tile Rummy',       emoji: '🔢',  color: 'from-cyan-700 to-cyan-950',       path: '/games/tilerummy',       desc: 'Runs and groups with number tiles' },
   { id: 'tycoon',          name: 'Tycoon Town',      emoji: '🏘️',  color: 'from-emerald-700 to-emerald-950', path: '/games/tycoon',          desc: 'Buy streets, build houses, collect rent' },
   { id: 'dice',            name: 'Yacht Rock',       emoji: '🎲',  color: 'from-rose-700 to-rose-900',       path: '/games/dice',            desc: 'Roll, hold and rock the boat!' },
+  { id: 'liarsdice',       name: "Liar's Dice",      emoji: '🤥',  color: 'from-green-700 to-emerald-950',   path: '/games/liarsdice',       desc: 'Bid, bluff and catch them out!' },
   { id: 'golf6',           name: '6-Card Golf',      emoji: '⛳',  color: 'from-lime-700 to-lime-900',       path: '/games/golf6',           desc: 'Lowest score wins!' },
   { id: 'backgammon',      name: 'Backgammon',       emoji: '⚪',  color: 'from-stone-600 to-stone-900',     path: '/games/backgammon',      desc: 'Race home and bear off!' },
   { id: 'checkers',        name: 'Checkers',         emoji: '⚫',  color: 'from-amber-800 to-amber-950',     path: '/games/checkers',        desc: 'Jump your way to a king!' },

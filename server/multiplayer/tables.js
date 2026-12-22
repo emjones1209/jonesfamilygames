@@ -97,6 +97,11 @@ const GAMES = {
     moves: ['place', 'fire'], tableMoves: ['newGame'],
     options: { sea: { values: ['small', 'full'], default: 'full' } },
   },
+  liarsdice: {
+    name: "Liar's Dice", seats: 6, minSeats: 2, engine: load('liarsdice/liarEngine'), pace: 2,
+    moves: ['bid', 'call'], tableMoves: ['nextRound', 'newGame'],
+    options: { dice: { values: [3, 5], default: 5 } },
+  },
   wordtiles: {
     name: 'Word Tiles', seats: 4, minSeats: 2, engine: load('wordtiles/tilesEngine'), pace: 1.5,
     moves: ['place', 'swap', 'pass'], tableMoves: ['newGame'],

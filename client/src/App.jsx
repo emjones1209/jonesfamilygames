@@ -54,6 +54,7 @@ import WordTilesGame from "./games/wordtiles/WordTilesGame";
 import FourRowGame from "./games/fourrow/FourRowGame";
 import MemoryGame from "./games/memory/MemoryGame";
 import SeaBattleGame from "./games/seabattle/SeaBattleGame";
+import LiarsDiceGame from "./games/liarsdice/LiarsDiceGame";
 import WordSearchGame from "./games/wordsearch/WordSearchGame";
 import WordSpiesGame from "./games/wordspies/WordSpiesGame";
 
@@ -131,6 +132,7 @@ function AppRoutes() {
       <Route path="/games/fourrow" element={<ProtectedRoute><FourRowGame /></ProtectedRoute>} />
       <Route path="/games/memory" element={<ProtectedRoute><MemoryGame /></ProtectedRoute>} />
       <Route path="/games/seabattle" element={<ProtectedRoute><SeaBattleGame /></ProtectedRoute>} />
+      <Route path="/games/liarsdice" element={<ProtectedRoute><LiarsDiceGame /></ProtectedRoute>} />
       <Route path="/games/wordsearch" element={<ProtectedRoute><WordSearchGame /></ProtectedRoute>} />
       <Route path="/games/wordspies" element={<ProtectedRoute><WordSpiesGame /></ProtectedRoute>} />
 

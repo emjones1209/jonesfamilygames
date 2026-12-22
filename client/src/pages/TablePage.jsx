@@ -63,6 +63,8 @@ import { rotate as rotateFourRow, waitingFor as waitingFourRow } from '../games/
 import { FourRowTable } from '../games/fourrow/FourRowTable';
 import { rotate as rotateSea, waitingOn as waitingOnSea, SEA_CHOICES } from '../games/seabattle/seaEngine';
 import { SeaTable } from '../games/seabattle/SeaTable';
+import { rotate as rotateLiar, waitingFor as waitingLiar, DICE_CHOICES } from '../games/liarsdice/liarEngine';
+import { LiarTable } from '../games/liarsdice/LiarTable';
 import { LAST_TABLE_KEY } from './PlayTogetherPage';
 import { ReactionBursts, ReactionPicker, REACTION_MS } from '../components/Reactions';
 import { TurnAlert, TurnSoundToggle } from '../components/TurnAlert';
@@ -145,6 +147,11 @@ const GAMES = {
     seatNote: 'Two players, each on your own iPad. Seat 1 fires first; you take turns to start after that.',
     option: { key: 'sea', label: 'Size', values: SEA_CHOICES, names: { small: 'Quick (8×8)', full: 'Classic (10×10)' } },
   },
+  liarsdice: {
+    name: "Liar's Dice", Table: LiarTable, rotate: rotateLiar, minSeats: 2,
+    seatNote: '2 to 6 players, each for themselves (best with 3 or more). Empty seats are left out when the game starts.',
+    option: { key: 'dice', label: 'Dice each', values: DICE_CHOICES, unit: 'die', names: { 3: '3 (quick)', 5: '5' } },
+  },
   trivianight: {
     name: 'Trivia Night', Table: TriviaNightTable, rotate: rotateTriviaNight, minSeats: 2,
     seatNote: '2 to 8 players, each for themselves. Empty seats are left out when the game starts.',
@@ -216,6 +223,7 @@ const WAITING = {
   crazy8: v => [waitingCrazy(v)],
   fourrow: v => [waitingFourRow(v)],
   seabattle: waitingOnSea,
+  liarsdice: v => [waitingLiar(v)],
   trivianight: waitingOnTriviaNight,
   wordtiles: v => [waitingWordTiles(v)],
   drawguess: waitingOnDraw,
