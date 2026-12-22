@@ -31,6 +31,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - ♟️ Chess (with lessons and a coach for beginners)
 - 🧙 Magic: The Gathering (ten preconstructed decks, five of one color and five of two, against the computer)
 - 🧩 Jigsaw Puzzle (use your own photos!)
+- 🐘 Memory Match (find the pairs, with emoji or your own photos: alone, or 2–4 taking turns on one iPad)
 - 🌸 Garden Match (Candy Crush-style)
 - 💣 Minesweeper
 - 🔢 2048

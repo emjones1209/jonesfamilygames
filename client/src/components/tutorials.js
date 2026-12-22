@@ -271,6 +271,13 @@ export const TUTORIALS = {
     { emoji: '💡', heading: 'Tips', body: 'Look before you drop: do they have three in a row that you need to block?\nThe middle column is part of the most lines, so it\'s a good place to start.\nTry to make two threes at once: they can only block one of them!\nStuck? Tap Suggest to see a good move and why.' },
     { emoji: '🤖', heading: 'Difficulty', body: 'Easy: drops discs almost anywhere, and often misses your threes. Great for younger players.\nMedium: always takes a win and blocks yours, and looks a little way ahead.\nHard: looks seven moves ahead.' },
   ],
+  memory: [
+    { emoji: '🐘', heading: 'Goal', body: 'Every picture is hidden twice. Find all the pairs!' },
+    { emoji: '👆', heading: 'How to Play', body: 'Tap a card to turn it over, then tap another. If they match, they stay up. If not, they turn back, so try to remember where they were.' },
+    { emoji: '👨‍👩‍👧', heading: 'Taking Turns', body: 'Up to four of you can share one iPad. Find a pair and it\'s yours, and you get another go. Miss, and it\'s the next player\'s turn. Most pairs wins!' },
+    { emoji: '⭐', heading: 'On Your Own', body: 'There\'s no clock, so take your time. The fewer turns you need, the more stars you get.' },
+    { emoji: '📷', heading: 'Our Photos', body: 'Choose "Our photos" to play with pictures of family, friends and pets. They\'re the same photos you use in Jigsaw, and they stay on this device.\nIf there aren\'t enough for the size you pick, the last few pairs are emoji.' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },

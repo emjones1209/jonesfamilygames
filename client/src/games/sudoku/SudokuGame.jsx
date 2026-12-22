@@ -15,6 +15,7 @@ import { RulesButton } from '../../components/RulesButton';
 import { ResultPanel } from '../cards/GameSetup';
 import { useAuth } from '../../context/AuthContext';
 import { useFamilyDaily } from '../../utils/useFamilyDaily';
+import { store } from '../../utils/store';
 import api from '../../utils/api';
 import { dateKey } from '../wordsearch/wordSearchLogic';
 import {
@@ -24,13 +25,6 @@ import {
 const LEVELS = Object.keys(DIFFICULTIES);
 const NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 const MAX_UNDO = 300;
-
-// Kept on this device, per person: the game in progress, and today's times
-const store = {
-  get: (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
-  set: (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ } },
-  remove: key => { try { localStorage.removeItem(key); } catch { /* private mode */ } },
-};
 
 export default function SudokuGame() {
   const navigate = useNavigate();

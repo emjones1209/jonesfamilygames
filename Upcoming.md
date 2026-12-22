@@ -25,10 +25,5 @@ Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
 | **Nonograms** (picture logic) | Solve number clues to reveal a picture | Medium |
 | **Mini Crossword** | A good daily habit; good clues are the hard part | Medium, plus writing |
 | **Block puzzle** | Fit shapes into a grid; easy to pick up, with no time pressure | Small |
-| **Memory Match** | Best for little ones, and could use family photos as Jigsaw does | Small |
 
 Also fun: Yukon or Golf Solitaire, Water Sort, Hangman, Simon.
-
-## If young kids play most
-
-Move **Memory Match** and **Four in a Row** to the top.
