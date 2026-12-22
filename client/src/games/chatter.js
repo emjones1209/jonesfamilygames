@@ -37,6 +37,7 @@ const SCORES = {
   fourrow: {},
   seabattle: {},
   liarsdice: { score: (s, seat) => s.counts?.[seat] },
+  rails: { score: (s, seat) => s.scores?.[seat], min: 7 },
   trivianight: { score: (s, seat) => s.scores?.[seat], min: 200 },
   wordtiles: { score: (s, seat) => s.scores?.[seat], min: 30 },
   gin: { score: (s, seat) => s.scores?.[seat] },

@@ -330,6 +330,16 @@ export const TUTORIALS = {
     { emoji: '💡', heading: 'Stuck?', body: 'Start with the ones you\'re sure of: their letters help with the rest.\nCheck shows any wrong letters in red, and Letter fills in the square you\'re on. Each takes a little off your score.' },
     { emoji: '📅', heading: 'Every Day', body: 'There\'s a new puzzle each day, the same for the whole family. You\'ll find more under "Or a different one".' },
   ],
+  rails: [
+    { emoji: '🚂', heading: 'Goal', body: 'Lay track between America\'s parks and landmarks. You score for each track, and for making your secret trips. Most points at the end wins!' },
+    { emoji: '🎫', heading: 'Trips', body: 'Each trip names two places. Join them with your own track, by any way round, and you score its points. If you haven\'t by the end, you lose that many!\nYou start with three to look at, and keep at least two. Tap a trip to see it on the map.' },
+    { emoji: '👆', heading: 'Your Turn', body: 'Do one of these:\n• Take two train cards, from the five open ones or the deck.\n• Lay a track.\n• Get more trips: look at three, keep at least one.' },
+    { emoji: '🛤️', heading: 'Laying Track', body: 'Tap a track on the map. Pay as many cards of its color as it has spaces. Gray tracks take any color, but all the same one.\nTracks you have the cards for have a dark edge. Where there are two side by side, with two or three players only one can be used.' },
+    { emoji: '🌈', heading: 'Wild Cards', body: 'A ★ card can be any color. Taking one from the open cards uses your whole turn. From the deck, it\'s just a lucky card!' },
+    { emoji: '⭐', heading: 'Points', body: 'Longer tracks score much more: 1, 2, 4, 7, 10 and 15 points for one to six spaces.\nThe longest unbroken line at the end scores 10 more.' },
+    { emoji: '🏁', heading: 'The End', body: 'When someone has two trains or fewer left, everyone gets one more turn, including them. Then trips are shown and added up.' },
+    { emoji: '💡', heading: 'Tips', body: 'Pick trips that go the same way, so they share track.\nLay the short links others might want before they do. If you\'re cut off, look for a way round.\nEasy robots wander a bit. Hard ones plan ahead, and take on more trips when they have time.' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },

@@ -65,6 +65,8 @@ import { rotate as rotateSea, waitingOn as waitingOnSea, SEA_CHOICES } from '../
 import { SeaTable } from '../games/seabattle/SeaTable';
 import { rotate as rotateLiar, waitingFor as waitingLiar, DICE_CHOICES } from '../games/liarsdice/liarEngine';
 import { LiarTable } from '../games/liarsdice/LiarTable';
+import { rotate as rotateRails, waitingOn as waitingRails, TRAIN_CHOICES } from '../games/rails/railsEngine';
+import { RailsTable } from '../games/rails/RailsTable';
 import { LAST_TABLE_KEY } from './PlayTogetherPage';
 import { ReactionBursts, ReactionPicker, REACTION_MS } from '../components/Reactions';
 import { TurnAlert, TurnSoundToggle } from '../components/TurnAlert';
@@ -152,6 +154,11 @@ const GAMES = {
     seatNote: '2 to 6 players, each for themselves (best with 3 or more). Empty seats are left out when the game starts.',
     option: { key: 'dice', label: 'Dice each', values: DICE_CHOICES, unit: 'die', names: { 3: '3 (quick)', 5: '5' } },
   },
+  rails: {
+    name: 'Scenic Rails', Table: RailsTable, rotate: rotateRails, minSeats: 2,
+    seatNote: '2 to 4 players, each for themselves. Empty seats are left out when the game starts.',
+    option: { key: 'trains', label: 'Trains each', values: TRAIN_CHOICES, unit: 'train', names: { 25: '25 (shorter)', 40: '40 (longer)' } },
+  },
   trivianight: {
     name: 'Trivia Night', Table: TriviaNightTable, rotate: rotateTriviaNight, minSeats: 2,
     seatNote: '2 to 8 players, each for themselves. Empty seats are left out when the game starts.',
@@ -224,6 +231,7 @@ const WAITING = {
   fourrow: v => [waitingFourRow(v)],
   seabattle: waitingOnSea,
   liarsdice: v => [waitingLiar(v)],
+  rails: waitingRails,
   trivianight: waitingOnTriviaNight,
   wordtiles: v => [waitingWordTiles(v)],
   drawguess: waitingOnDraw,

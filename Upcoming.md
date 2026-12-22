@@ -10,7 +10,6 @@ Yacht Rock and Tycoon Town.
 
 | Game | Why it's worth adding | Effort |
 |---|---|---|
-| **Train routes** (Ticket to Ride-style) | A deeper game-night choice, on a map of our own | Large |
 
 Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
 

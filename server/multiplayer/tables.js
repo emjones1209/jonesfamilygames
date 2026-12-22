@@ -102,6 +102,11 @@ const GAMES = {
     moves: ['bid', 'call'], tableMoves: ['nextRound', 'newGame'],
     options: { dice: { values: [3, 5], default: 5 } },
   },
+  rails: {
+    name: 'Scenic Rails', seats: 4, minSeats: 2, engine: load('rails/railsEngine'), pace: 1.2,
+    moves: ['keep', 'draw', 'lay', 'trips', 'pass'], tableMoves: ['newGame'],
+    options: { trains: { values: [25, 40], default: 25 } },
+  },
   wordtiles: {
     name: 'Word Tiles', seats: 4, minSeats: 2, engine: load('wordtiles/tilesEngine'), pace: 1.5,
     moves: ['place', 'swap', 'pass'], tableMoves: ['newGame'],
