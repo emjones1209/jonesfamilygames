@@ -258,6 +258,12 @@ export const TUTORIALS = {
     { emoji: '📅', heading: 'Puzzle of the Day', body: 'There\'s a new puzzle every day at each level, the same for the whole family, so you can compare times. You can play as many others as you like too.\nNeed to stop? Just go back: your game is kept on this device until you start another.' },
     { emoji: '🎚️', heading: 'Difficulty', body: 'Easy: always a number you can spot by looking at one 3×3 box\nMedium: you\'ll need to look along rows and columns too\nHard: needs pencil marks, and spotting pairs\nExpert: needs cleverer patterns, such as triples and X-wings' },
   ],
+  dailyword: [
+    { emoji: '🔤', heading: 'Goal', body: 'Find the secret five-letter word in six guesses or fewer. Every guess has to be a real word.' },
+    { emoji: '🟩', heading: 'The Colors', body: '🟩 Green: the letter is in the word, and in the right place.\n🟨 Yellow: the letter is in the word, but somewhere else.\n⬛ Gray: the letter isn\'t in the word (or not again, if you guessed it twice).\nThe keyboard remembers the colors for you.' },
+    { emoji: '📅', heading: 'One a Day', body: 'The whole family gets the same word each day, and a new one the next. Once you\'ve finished you can see how many guesses everyone took. No spoilers for anyone who hasn\'t played yet!\nWant more? Play as many extra words as you like.' },
+    { emoji: '💡', heading: 'Tips', body: 'Start with a word that has common letters, such as R, S, T, L, N and a couple of vowels.\nLetters can be in the word twice. The answer is always an everyday word, never a plural made by adding S.' },
+  ],
   wordsearch: [
     { emoji: '🔍', heading: 'Goal', body: 'Find every word in the list hidden in the grid of letters. Words run in straight lines.' },
     { emoji: '👆', heading: 'Selecting a Word', body: 'Drag your finger from the first letter of a word to the last.\nOr tap the first letter, then tap the last one.\nFound words get coloured in and crossed off the list.' },
