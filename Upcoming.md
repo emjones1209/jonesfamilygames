@@ -8,14 +8,8 @@ Yacht Rock and Tycoon Town.
 
 ## To play together
 
-| Game | Why it's worth adding | Effort |
-|---|---|---|
-
-Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
+Everything planned here has been built. Some ideas for next time: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
 
 ## To play alone
 
-| Game | Why it's worth adding | Effort |
-|---|---|---|
-
-Also fun: Yukon or Golf Solitaire, Water Sort, Hangman, Simon.
+Everything planned here has been built. Some ideas for next time: Yukon or Golf Solitaire, Water Sort, Hangman, Simon.

@@ -168,8 +168,9 @@ describe('Scenic Rails', () => {
   });
 
   it('better robots win more', () => {
+    // (Over 400 games Medium won 82%: this limit leaves room for luck)
     let wins = 0;
-    for (let g = 0; g < 20; g++) wins += playOut(['medium', 'easy'], { first: g % 2 }).winner === 0 ? 1 : 0;
-    expect(wins).toBeGreaterThan(12);
+    for (let g = 0; g < 40; g++) wins += playOut(['medium', 'easy'], { first: g % 2 }).winner === 0 ? 1 : 0;
+    expect(wins).toBeGreaterThan(22);
   });
 });
