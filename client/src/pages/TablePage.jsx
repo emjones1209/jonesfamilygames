@@ -51,6 +51,8 @@ import { rotate as rotateTriviaNight, waitingOn as waitingOnTriviaNight, CATEGOR
 import { TriviaNightTable } from '../games/trivianight/TriviaNightTable';
 import { rotate as rotateDraw, waitingOn as waitingOnDraw, LEVELS as DRAW_LEVELS, ROUND_CHOICES as DRAW_ROUNDS, SECONDS_CHOICES as DRAW_SECONDS } from '../games/drawguess/drawEngine';
 import { DrawGuessTable } from '../games/drawguess/DrawGuessTable';
+import { rotate as rotateWordTiles, waitingFor as waitingWordTiles } from '../games/wordtiles/tilesEngine';
+import { WordTilesTable } from '../games/wordtiles/WordTilesTable';
 import { rotate as rotateTileRummy, waitingFor as waitingTileRummy, ROUND_CHOICES as TILE_ROUNDS } from '../games/tilerummy/tileEngine';
 import { TileRummyTable } from '../games/tilerummy/TileRummyTable';
 import { rotate as rotateTycoon, unrotateAction as unrotateTycoon, waitingFor as waitingTycoon, LENGTH_CHOICES, LENGTH_NAMES } from '../games/tycoon/tycoonEngine';
@@ -149,6 +151,10 @@ const GAMES = {
     name: 'Yacht Rock', Table: DiceTable, rotate: rotateDice, minSeats: 2,
     seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
   },
+  wordtiles: {
+    name: 'Word Tiles', Table: WordTilesTable, rotate: rotateWordTiles, minSeats: 2,
+    seatNote: '2 to 4 players, each for themselves. Empty seats are left out when the game starts.',
+  },
   drawguess: {
     name: 'Draw and Guess', Table: DrawGuessTable, rotate: rotateDraw, minSeats: 2, noRobots: true,
     seatNote: '2 to 8 people, taking turns to draw (best with 3 or more). Empty seats are left out when the game starts.',
@@ -196,6 +202,7 @@ const WAITING = {
   tilerummy: v => [waitingTileRummy(v)],
   crazy8: v => [waitingCrazy(v)],
   trivianight: waitingOnTriviaNight,
+  wordtiles: v => [waitingWordTiles(v)],
   drawguess: waitingOnDraw,
   tycoon: v => [waitingTycoon(v)],
   wordspies: waitingOnWordSpies,

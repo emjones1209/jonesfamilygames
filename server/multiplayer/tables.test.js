@@ -322,6 +322,7 @@ const engines = {
   fiverow: require('../../client/src/games/fiverow/fiveRowEngine.js'),
   tilerummy: require('../../client/src/games/tilerummy/tileEngine.js'),
   crazy8: require('../../client/src/games/crazy8/crazyEngine.js'),
+  wordtiles: require('../../client/src/games/wordtiles/tilesEngine.js'),
   trivianight: require('../../client/src/games/trivianight/triviaNightEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
   cribbage: require('../../client/src/games/cribbage/cribbageEngine.js'),
@@ -339,6 +340,8 @@ function peeked(game, v, you) {
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
   // Crazy Eights: hands are shown when the hand's over; the pile only shows its top card
   if (game === 'crazy8') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.stock.some(Boolean) || v.pile.slice(0, -1).some(Boolean) || (v.turn !== you && v.drawn != null));
+  // Word Tiles: racks are shown at the end; the bag only as how many are in it
+  if (game === 'wordtiles') return v.bag.some(Boolean) || (v.phase === 'playing' && v.racks.some((r, seat) => seat !== you && r.some(Boolean)));
   // Trivia Night: the answer, and what the others chose, stay secret until the reveal
   if (game === 'trivianight') return 'questions' in v || (v.phase === 'question' && ('right' in v.question || v.answers.some((x, seat) => seat !== you && x != null)));
   // Tycoon Town: everything's out in the open but the order of the cards

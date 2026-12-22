@@ -280,6 +280,15 @@ export const TUTORIALS = {
     { emoji: '🔡', heading: 'Letters', body: 'The dashes show how long the word is. Halfway through the time a letter is given away, and another at three quarters.' },
     { emoji: '📊', heading: 'Scoring', body: 'A right guess scores 100, or 75 after the first letter is given away, or 50 after the second. The first person to get it earns 25 more.\nThe artist scores 50 when someone gets it, and 25 for each person after that. So draw clearly!' },
   ],
+  wordtiles: [
+    { emoji: '🔤', heading: 'Goal', body: 'Make words on the board, crossword style, from the seven tiles in your rack. The most points at the end wins.' },
+    { emoji: '👆', heading: 'Your turn', body: 'Drag tiles onto the board, or tap a tile and then a square. They go in one line, across or down, and must join on to a word that\'s there. The first word covers the star.\nTap a tile to take it back. When you\'re happy, tap Play.' },
+    { emoji: '📖', heading: 'Real words only', body: 'Every word you make has to be in the dictionary, including the ones made sideways. If one isn\'t, your tiles just come back: you don\'t lose your turn.' },
+    { emoji: '🎯', heading: 'Scoring', body: 'Add up the numbers on the tiles, for every word you make.\n2L and 3L double or triple a letter; 2W and 3W the whole word. They only count for the turn you cover them.\nUse all seven tiles at once for 40 more!' },
+    { emoji: '⬜', heading: 'Blanks', body: 'There are two blank tiles. A blank can be any letter you like, but scores nothing.' },
+    { emoji: '🔄', heading: 'Stuck?', body: 'Swap some tiles for new ones (it takes your turn), or pass. Playing alone, Suggest finds a word for you.' },
+    { emoji: '🏁', heading: 'The end', body: 'When the bag is empty and someone plays their last tile, they get the points of everyone else\'s leftover tiles, and the others lose theirs. It also ends if everyone passes or swaps twice in a row.' },
+  ],
   dailyword: [
     { emoji: '🔤', heading: 'Goal', body: 'Find the secret five-letter word in six guesses or fewer. Every guess has to be a real word.' },
     { emoji: '🟩', heading: 'The Colors', body: '🟩 Green: the letter is in the word, and in the right place.\n🟨 Yellow: the letter is in the word, but somewhere else.\n⬛ Gray: the letter isn\'t in the word (or not again, if you guessed it twice).\nThe keyboard remembers the colors for you.' },

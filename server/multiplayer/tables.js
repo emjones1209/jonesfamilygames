@@ -88,6 +88,10 @@ const GAMES = {
     moves: ['play', 'draw', 'pass'], tableMoves: ['nextHand', 'newGame'],
     options: { target: { values: [0, 100, 200], default: 100 } },
   },
+  wordtiles: {
+    name: 'Word Tiles', seats: 4, minSeats: 2, engine: load('wordtiles/tilesEngine'), pace: 1.5,
+    moves: ['place', 'swap', 'pass'], tableMoves: ['newGame'],
+  },
   hearts: {
     name: 'Hearts', seats: 4, engine: load('hearts/heartsEngine'),
     moves: ['pass', 'play'], tableMoves: ['nextHand', 'newGame'],
@@ -186,6 +190,8 @@ const GAMES = {
   },
 };
 
+// (The dictionary is big, so it's only opened when a table first needs it)
+GAMES.wordtiles.engine.setDictionary(() => load('wordtiles/dictionary').fromData(load('wordtiles/wordListData')));
 GAMES.trivianight.engine.setQuestions(require('../db/seedTrivia').ALL_QUESTIONS);
 
 const defaultOptions = game => Object.fromEntries(

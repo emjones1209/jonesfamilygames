@@ -35,6 +35,7 @@ const SCORES = {
   tycoon: { score: (s, seat) => (s.phase === 'gameOver' ? s.worth?.[seat] : s.money?.[seat]), min: 300 },
   crazy8: { score: (s, seat) => s.scores?.[seat] },
   trivianight: { score: (s, seat) => s.scores?.[seat], min: 200 },
+  wordtiles: { score: (s, seat) => s.scores?.[seat], min: 30 },
   gin: { score: (s, seat) => s.scores?.[seat] },
   cribbage: { score: (s, seat) => s.scores?.[seat], min: 8 },
   dice: { score: (s, seat) => (s.cards?.[seat] ? diceTotal(s.cards[seat]) : undefined), min: 25 },
