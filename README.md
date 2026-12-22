@@ -40,6 +40,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 💣 Minesweeper
 - 🔢 2048
 - 🧮 Sudoku (four levels, hints that explain themselves, and a daily puzzle for the family)
+- 📰 Mini Crossword (five by five, with a new one for the family each day)
 - 🧩 Word Groups (sort 16 words into four groups; a new puzzle each day, or make your own and send it to the family)
 - 🖼️ Nonograms (follow the numbers to find a hidden picture, with hints that explain themselves and a daily picture for the family)
 - 🔤 Daily Word (a five-letter word in six guesses, the same for everyone each day)

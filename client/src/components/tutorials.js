@@ -323,6 +323,13 @@ export const TUTORIALS = {
     { emoji: '📅', heading: 'Every Day', body: 'There\'s a new puzzle each day, the same for the whole family. At the end you\'ll see how everyone did. Extra puzzles don\'t count towards the day.' },
     { emoji: '✏️', heading: 'Make Your Own', body: 'Write a puzzle about your own family, then send the link. Whoever opens it can play your puzzle.' },
   ],
+  crossword: [
+    { emoji: '📰', heading: 'Goal', body: 'Fill the little grid with words that match the clues, as fast as you can.' },
+    { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then type. Tap the same square again to switch between across and down.\nThe arrows beside the clue take you to the next one. The clock stops by itself when every letter is right.' },
+    { emoji: '💬', heading: 'Reading Clues', body: '"___" means a word is missing: "___ upon a time".\nIf the clue is in the past, so is the answer. "For short" means it\'s shortened.' },
+    { emoji: '💡', heading: 'Stuck?', body: 'Start with the ones you\'re sure of: their letters help with the rest.\nCheck shows any wrong letters in red, and Letter fills in the square you\'re on. Each takes a little off your score.' },
+    { emoji: '📅', heading: 'Every Day', body: 'There\'s a new puzzle each day, the same for the whole family. You\'ll find more under "Or a different one".' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },

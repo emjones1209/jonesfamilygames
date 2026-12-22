@@ -18,6 +18,5 @@ Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
 
 | Game | Why it's worth adding | Effort |
 |---|---|---|
-| **Mini Crossword** | A good daily habit; good clues are the hard part | Medium, plus writing |
 
 Also fun: Yukon or Golf Solitaire, Water Sort, Hangman, Simon.
