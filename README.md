@@ -26,6 +26,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - ⛳ 6-Card Golf
 - ⚪ Backgammon (one game, or a match to 3 or 5 with the doubling cube)
 - ⚫ Checkers
+- 🔴 Four in a Row (drop your discs and line up four: 2 players)
 - 🔵 Consequence (play a card, claim its square: 2 or 3 players, or 4 as partners)
 - ♟️ Chess (with lessons and a coach for beginners)
 - 🧙 Magic: The Gathering (ten preconstructed decks, five of one color and five of two, against the computer)

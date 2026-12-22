@@ -322,6 +322,7 @@ const engines = {
   fiverow: require('../../client/src/games/fiverow/fiveRowEngine.js'),
   tilerummy: require('../../client/src/games/tilerummy/tileEngine.js'),
   crazy8: require('../../client/src/games/crazy8/crazyEngine.js'),
+  fourrow: require('../../client/src/games/fourrow/fourRowEngine.js'),
   wordtiles: require('../../client/src/games/wordtiles/tilesEngine.js'),
   trivianight: require('../../client/src/games/trivianight/triviaNightEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
@@ -334,7 +335,7 @@ function peeked(game, v, you) {
   if (game === 'euchre' && (v.kitty.some(Boolean) || (you !== v.dealer && v.discarded))) return true;
   // Gin shows both hands once someone knocks
   if (game === 'gin') return !['handOver', 'gameOver'].includes(v.phase) && (v.hands[1 - you].some(Boolean) || v.stock.some(Boolean));
-  if (game === 'dice' || game === 'checkers' || game === 'chess') return false;   // nothing is hidden
+  if (['dice', 'checkers', 'chess', 'fourrow'].includes(game)) return false;   // nothing is hidden
   if (game === 'backgammon') return 'nextDice' in v;                              // (only the dice to come)
   // Tile Rummy: the other racks and the pool stay hidden until the round is over
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
@@ -358,7 +359,7 @@ function peeked(game, v, you) {
 }
 
 let nextId = 40;          // (ids from 40 up; the tests below use 100+ so they never clash)
-const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage', 'backgammon'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]], ['fiverow', [1, 2]]];
+const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage', 'backgammon', 'fourrow'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]], ['fiverow', [1, 2]]];
 for (const [game, robots] of tablesToPlay) {
   test(`a person and ${robots.length} robot${robots.length > 1 ? 's' : ''} play ${game}`, async () => {
     const me = player(nextId++, 'Aunt Jo');

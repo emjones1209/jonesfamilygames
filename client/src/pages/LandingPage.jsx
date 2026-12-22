@@ -34,6 +34,7 @@ const GAMES = [
   { id: 'golf6',           name: '6-Card Golf',      emoji: '⛳',  color: 'from-lime-700 to-lime-900',       path: '/games/golf6',           desc: 'Lowest score wins!' },
   { id: 'backgammon',      name: 'Backgammon',       emoji: '⚪',  color: 'from-stone-600 to-stone-900',     path: '/games/backgammon',      desc: 'Race home and bear off!' },
   { id: 'checkers',        name: 'Checkers',         emoji: '⚫',  color: 'from-amber-800 to-amber-950',     path: '/games/checkers',        desc: 'Jump your way to a king!' },
+  { id: 'fourrow',         name: 'Four in a Row',    emoji: '🔴',  color: 'from-blue-700 to-blue-950',       path: '/games/fourrow',         desc: 'Drop your discs, line up four!' },
   { id: 'fiverow',         name: 'Consequence',      emoji: '🔵',  color: 'from-teal-700 to-teal-950',       path: '/games/fiverow',         desc: 'Play a card, claim its square!' },
   { id: 'chess',           name: 'Chess',            emoji: '♟️',  color: 'from-emerald-800 to-emerald-950', path: '/games/chess',           desc: 'Lessons and a coach included' },
   { id: 'mtg',             name: 'Magic',            emoji: '🧙',  color: 'from-purple-800 to-emerald-950',  path: '/games/mtg',             desc: 'Summon creatures, cast spells!' },

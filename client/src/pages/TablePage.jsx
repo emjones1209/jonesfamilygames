@@ -59,6 +59,8 @@ import { rotate as rotateTycoon, unrotateAction as unrotateTycoon, waitingFor as
 import { TycoonTable } from '../games/tycoon/TycoonTable';
 import { rotate as rotateWordSpies, waitingOn as waitingOnWordSpies, startProblem as wordSpiesProblem, TURN_CHOICES } from '../games/wordspies/wordSpiesEngine';
 import { WordSpiesTable } from '../games/wordspies/WordSpiesTable';
+import { rotate as rotateFourRow, waitingFor as waitingFourRow } from '../games/fourrow/fourRowEngine';
+import { FourRowTable } from '../games/fourrow/FourRowTable';
 import { LAST_TABLE_KEY } from './PlayTogetherPage';
 import { ReactionBursts, ReactionPicker, REACTION_MS } from '../components/Reactions';
 import { TurnAlert, TurnSoundToggle } from '../components/TurnAlert';
@@ -132,6 +134,10 @@ const GAMES = {
     seatNote: '2 to 4 players. Empty seats are left out when the game starts.',
     option: { key: 'target', label: 'Play to', values: CRAZY_TARGETS, names: { 0: 'One hand' }, unit: 'point' },
   },
+  fourrow: {
+    name: 'Four in a Row', Table: FourRowTable, rotate: rotateFourRow,
+    seatNote: 'Two players. Seat 1 plays red and goes first; you take turns to start after that.',
+  },
   trivianight: {
     name: 'Trivia Night', Table: TriviaNightTable, rotate: rotateTriviaNight, minSeats: 2,
     seatNote: '2 to 8 players, each for themselves. Empty seats are left out when the game starts.',
@@ -201,6 +207,7 @@ const WAITING = {
   fiverow: v => [waitingFiveRow(v)],
   tilerummy: v => [waitingTileRummy(v)],
   crazy8: v => [waitingCrazy(v)],
+  fourrow: v => [waitingFourRow(v)],
   trivianight: waitingOnTriviaNight,
   wordtiles: v => [waitingWordTiles(v)],
   drawguess: waitingOnDraw,

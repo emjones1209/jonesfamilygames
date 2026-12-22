@@ -88,6 +88,10 @@ const GAMES = {
     moves: ['play', 'draw', 'pass'], tableMoves: ['nextHand', 'newGame'],
     options: { target: { values: [0, 100, 200], default: 100 } },
   },
+  fourrow: {
+    name: 'Four in a Row', seats: 2, engine: load('fourrow/fourRowEngine'),
+    moves: ['drop'], tableMoves: ['newGame'],
+  },
   wordtiles: {
     name: 'Word Tiles', seats: 4, minSeats: 2, engine: load('wordtiles/tilesEngine'), pace: 1.5,
     moves: ['place', 'swap', 'pass'], tableMoves: ['newGame'],

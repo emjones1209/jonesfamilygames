@@ -12,7 +12,6 @@ Yacht Rock and Tycoon Town.
 |---|---|---|
 | **Sea Battle** (Battleship-style) | A two-player favorite, and separate iPads hide each fleet well | Small |
 | **Liar's Dice** | Adds bluffing, which no game here has yet; can reuse the Yacht Rock dice | Small |
-| **Four in a Row** | Fast, and good for younger kids | Small |
 | **Train routes** (Ticket to Ride-style) | A deeper game-night choice, on a map of our own | Large |
 
 Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.

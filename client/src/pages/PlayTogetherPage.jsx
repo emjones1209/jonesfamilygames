@@ -22,6 +22,7 @@ const GAMES = [
   { id: 'backgammon', name: 'Backgammon', emoji: '⚪', note: '2 players' },
   { id: 'checkers', name: 'Checkers', emoji: '⚫', note: '2 players' },
   { id: 'chess', name: 'Chess', emoji: '♟️', note: '2 players' },
+  { id: 'fourrow', name: 'Four in a Row', emoji: '🔴', note: '2 players' },
   { id: 'fiverow', name: 'Consequence', emoji: '🔵', note: '2–4 players · 4 as partners' },
   { id: 'canasta', name: 'Canasta', emoji: '♣️', note: '4 players · partners' },
   { id: 'handfoot', name: 'Hand and Foot', emoji: '🦶', note: '3 players, or 4 as partners' },
