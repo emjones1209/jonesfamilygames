@@ -309,6 +309,12 @@ export const TUTORIALS = {
     { emoji: '💡', heading: 'Help', body: 'Hint finds a line you can work on, and explains why. Each hint takes a little off your score.\nMistakes show in red: switch that off for a sterner test. Undo takes back as many steps as you like.' },
     { emoji: '📅', heading: 'Picture of the Day', body: 'There\'s a new picture every day at each size, the same for the whole family. You can look for others too, and the ones you\'ve found are hung in your gallery.\nNeed to stop? Just go back: your game is kept on this device.' },
   ],
+  blocks: [
+    { emoji: '🧱', heading: 'Goal', body: 'Fit the shapes into the grid. Fill a whole row or column and it clears away, making room for more. Keep going as long as you can!' },
+    { emoji: '👆', heading: 'How to Play', body: 'Drag any of your three shapes into the grid. Or tap a shape, then tap where it goes. Shapes can\'t be turned.\nOnce you\'ve used all three, you get three more.' },
+    { emoji: '⭐', heading: 'Scoring', body: 'A point for every square you place, and 10 for clearing a line. Clear more at once for a lot more: 30 for two, 60 for three!' },
+    { emoji: '💡', heading: 'Tips', body: 'There\'s no clock, so take your time. Look at all three shapes before you place the first.\nTry to keep a 3×3 space free for the big square, and a long gap for the five-in-a-line.\nUndo takes back your last shape. The game ends when none of your shapes will fit.' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },

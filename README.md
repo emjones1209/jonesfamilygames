@@ -36,6 +36,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🐘 Memory Match (find the pairs, with emoji or your own photos: alone, or 2–4 taking turns on one iPad)
 - 🀄 Mahjong Solitaire (match the tiles on three layouts; every deal can be cleared)
 - 🌸 Garden Match (Candy Crush-style)
+- 🧱 Block Puzzle (fit the shapes, fill the lines; no clock)
 - 💣 Minesweeper
 - 🔢 2048
 - 🧮 Sudoku (four levels, hints that explain themselves, and a daily puzzle for the family)
