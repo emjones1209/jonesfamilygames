@@ -325,6 +325,7 @@ const engines = {
   fourrow: require('../../client/src/games/fourrow/fourRowEngine.js'),
   seabattle: require('../../client/src/games/seabattle/seaEngine.js'),
   liarsdice: require('../../client/src/games/liarsdice/liarEngine.js'),
+  rails: require('../../client/src/games/rails/railsEngine.js'),
   wordtiles: require('../../client/src/games/wordtiles/tilesEngine.js'),
   trivianight: require('../../client/src/games/trivianight/triviaNightEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
@@ -342,6 +343,8 @@ function peeked(game, v, you) {
   if (game === 'seabattle') return v.phase !== 'gameOver' && (v.fleets[1 - you] ?? []).some(ship => ship.cells && !ship.sunk);
   // Liar's Dice: the others' dice stay hidden until someone calls
   if (game === 'liarsdice') return v.phase === 'playing' && v.dice.some((d, seat) => seat !== you && d.some(Boolean));
+  // Scenic Rails: cards and trips stay hidden (the trips until the end), and the deck always
+  if (game === 'rails') return [...v.deck, ...v.pile].some(x => x != null) || (v.phase !== 'gameOver' && [v.hands, v.trips, v.offers].some(all => all.some((x, seat) => seat !== you && x?.some(y => y != null))));
   if (game === 'backgammon') return 'nextDice' in v;                              // (only the dice to come)
   // Tile Rummy: the other racks and the pool stay hidden until the round is over
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
@@ -395,7 +398,7 @@ for (const [game, robots] of tablesToPlay) {
         : engine.robotAction(v, t.you, 'medium');
       // Hearts, Cribbage, Sea Battle: the others' passes (or crib cards, or fleets) arrive before ours is counted, so only
       // pass or throw to the crib once a hand (In Euchre, "pass" is a bid, and you may pass in both rounds)
-      if ((game === 'hearts' && action.type === 'pass') || (game === 'cribbage' && action.type === 'discard') || (game === 'seabattle' && action.type === 'place')) {
+      if ((game === 'hearts' && action.type === 'pass') || (game === 'cribbage' && action.type === 'discard') || (game === 'seabattle' && action.type === 'place') || (game === 'rails' && v.phase === 'choosing')) {
         if (passedHand === v.handNo) return;
         passedHand = v.handNo;
       }

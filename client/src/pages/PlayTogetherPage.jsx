@@ -12,6 +12,7 @@ const GAMES = [
   { id: 'tilerummy', name: 'Tile Rummy', emoji: '🔢', note: '2–4 players' },
   { id: 'tycoon', name: 'Tycoon Town', emoji: '🏘️', note: '2–4 players' },
   { id: 'dice', name: 'Yacht Rock', emoji: '🎲', note: '2–4 players' },
+  { id: 'rails', name: 'Scenic Rails', emoji: '🚂', note: '2–4 players' },
   { id: 'liarsdice', name: "Liar's Dice", emoji: '🤥', note: '2–6 players' },
   { id: 'crazy8', name: 'Crazy Eights', emoji: '🎱', note: '2–4 players' },
   { id: 'hearts', name: 'Hearts', emoji: '♥️', note: '4 players' },

@@ -8,18 +8,8 @@ Yacht Rock and Tycoon Town.
 
 ## To play together
 
-| Game | Why it's worth adding | Effort |
-|---|---|---|
-| **Train routes** (Ticket to Ride-style) | A deeper game-night choice, on a map of our own | Large |
-
-Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
+Everything planned here has been built. Some ideas for next time: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
 
 ## To play alone
 
-| Game | Why it's worth adding | Effort |
-|---|---|---|
-| **Word groups** (Connections-style) | Sort 16 words into four groups; could have family-themed puzzles, but each one is written by hand | Small, plus writing |
-| **Mini Crossword** | A good daily habit; good clues are the hard part | Medium, plus writing |
-| **Block puzzle** | Fit shapes into a grid; easy to pick up, with no time pressure | Small |
-
-Also fun: Yukon or Golf Solitaire, Water Sort, Hangman, Simon.
+Everything planned here has been built. Some ideas for next time: Yukon or Golf Solitaire, Water Sort, Hangman, Simon.

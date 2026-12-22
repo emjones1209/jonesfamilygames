@@ -23,6 +23,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🏘️ Tycoon Town (buy streets, build houses, collect rent and trade: 2–4 players)
 - 🎲 Yacht Rock (Yahtzee-style)
 - 🤥 Liar's Dice (bid, bluff and call: 2–6 players)
+- 🚂 Scenic Rails (lay track between national parks to make your secret trips: 2–4 players)
 - 🌉 Bridge (Full)
 - ⛳ 6-Card Golf
 - ⚪ Backgammon (one game, or a match to 3 or 5 with the doubling cube)
@@ -36,9 +37,12 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🐘 Memory Match (find the pairs, with emoji or your own photos: alone, or 2–4 taking turns on one iPad)
 - 🀄 Mahjong Solitaire (match the tiles on three layouts; every deal can be cleared)
 - 🌸 Garden Match (Candy Crush-style)
+- 🧱 Block Puzzle (fit the shapes, fill the lines; no clock)
 - 💣 Minesweeper
 - 🔢 2048
 - 🧮 Sudoku (four levels, hints that explain themselves, and a daily puzzle for the family)
+- 📰 Mini Crossword (five by five, with a new one for the family each day)
+- 🧩 Word Groups (sort 16 words into four groups; a new puzzle each day, or make your own and send it to the family)
 - 🖼️ Nonograms (follow the numbers to find a hidden picture, with hints that explain themselves and a daily picture for the family)
 - 🔤 Daily Word (a five-letter word in six guesses, the same for everyone each day)
 - 🔍 Word Search (a new theme every day)

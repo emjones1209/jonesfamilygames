@@ -4,7 +4,7 @@
  * their names round the table, and the reactions they send now and then.
  */
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { pickRobots, introduce } from './players';
+import { pickRobots, introduce, robotNamed } from './players';
 import { moments, reactionsFor } from './chatter';
 import { REACTION_MS } from '../components/Reactions';
 
@@ -20,6 +20,8 @@ export function useRobots(players) {
     const names = ['You', ...cast.map(r => r.name)];
     return {
       cast, names,
+      /** The same robots as before, by name (for carrying on with a saved game) */
+      restore: before => setCast(before.map(robotNamed)),
       recast: (n = players) => setCast(pickRobots(n - 1)),
       styleOf: seat => cast[seat - 1],
       /** "Ajax (daredevil)", for the robot in a seat */
