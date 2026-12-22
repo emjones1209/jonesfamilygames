@@ -293,6 +293,14 @@ export const TUTORIALS = {
     { emoji: '💡', heading: 'Tips', body: 'About a third of the hidden dice will match any number (counting 1s). So with 12 dice you can\'t see, expect about four.\nIt\'s fine to bluff, but the best lies are nearly true.\nTurn on "Show me the odds" to see how likely a bid is, going by your own dice.' },
     { emoji: '🤖', heading: 'Difficulty', body: 'Easy: goes by feel, and takes chances.\nMedium: works out the odds from its own dice.\nHard: also reads your bids for clues, and bluffs now and then. (None of them can see your dice!)' },
   ],
+  mahjong: [
+    { emoji: '🀄', heading: 'Goal', body: 'Clear the board by taking away matching tiles, two at a time.' },
+    { emoji: '👆', heading: 'Free Tiles', body: 'You can only take a tile that\'s free: nothing on top of it, and its left or its right side open. Tiles that are stuck are shaded.\nTap a free tile, then tap its match.' },
+    { emoji: '🎋', heading: 'What Matches', body: 'Most tiles match one exactly the same: circles, bamboo, characters, winds and dragons. The small number in the corner helps you tell them apart. There are four of each.\nAny flower (pink) matches any other flower, and any season (blue) matches any other season.' },
+    { emoji: '💡', heading: 'Help', body: 'Every board can be cleared, but it does matter which pairs you take. Try to free up the tall stacks and the long rows first.\nHint shows a good pair. Undo goes back as far as you like. If you run out of matches, Shuffle mixes up the tiles that are left. Hints and shuffles take a little off your score.' },
+    { emoji: '⏸️', heading: 'Take a Break', body: 'Just go back: your game is kept on this device until you start another.' },
+    { emoji: '🎚️', heading: 'Boards', body: 'Garden: 72 tiles, a quick game with bigger tiles\nTurtle: the classic, with 144\nGreat Wall: 144 tiles in tall stacks, so you can see fewer of them' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },
