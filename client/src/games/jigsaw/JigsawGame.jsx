@@ -8,28 +8,7 @@ import { TutorialModal } from '../../components/TutorialModal';
 import { TUTORIALS } from '../../components/tutorials';
 import api from '../../utils/api';
 import { RulesButton } from '../../components/RulesButton';
-
-// ── IndexedDB helpers ─────────────────────────────────────────────────────────
-const DB_NAME = 'jigsawPhotoDB', DB_VER = 1, STORE = 'photos';
-function openDB() {
-  return new Promise((res, rej) => {
-    const req = indexedDB.open(DB_NAME, DB_VER);
-    req.onupgradeneeded = e => e.target.result.createObjectStore(STORE, { keyPath: 'id' });
-    req.onsuccess = e => res(e.target.result);
-    req.onerror = e => rej(e.target.error);
-  });
-}
-async function idbOp(mode, fn) {
-  const db = await openDB();
-  return new Promise((res, rej) => {
-    const req = fn(db.transaction(STORE, mode).objectStore(STORE));
-    req.onsuccess = e => res(e.target.result);
-    req.onerror = e => rej(e.target.error);
-  });
-}
-const getPhotos   = ()  => idbOp('readonly',  s => s.getAll());
-const savePhoto   = p   => idbOp('readwrite', s => s.put(p));
-const deletePhoto = id  => idbOp('readwrite', s => s.delete(id));
+import { getPhotos, savePhoto, deletePhoto, shrinkPhoto, alertPhotoError } from '../../utils/photos';
 
 // ── Jigsaw shape engine ───────────────────────────────────────────────────────
 
@@ -172,31 +151,6 @@ function sliceJigsawPieces(imgSrc, rows, cols, maxBoardW, maxBoardH) {
     img.src = imgSrc;
   });
 }
-
-// ── Photos ────────────────────────────────────────────────────────────────────
-const MAX_PHOTO_PX = 1600;   // longest side kept; plenty for the board and much faster to cut
-
-/** Read an image file and scale it down so its longest side is at most MAX_PHOTO_PX. */
-function shrinkPhoto(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, MAX_PHOTO_PX / Math.max(img.width, img.height));
-      const cv = document.createElement('canvas');
-      cv.width = Math.round(img.width * scale);
-      cv.height = Math.round(img.height * scale);
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(url);
-      resolve(cv.toDataURL('image/jpeg', 0.9));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image')); };
-    img.src = url;
-  });
-}
-
-const alertPhotoError = () =>
-  window.alert("Sorry, that picture couldn't be opened. Please try a different photo.");
 
 // ── Difficulty config ─────────────────────────────────────────────────────────
 const DIFFS = {

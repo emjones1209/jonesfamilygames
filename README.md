@@ -22,18 +22,24 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - 🔢 Tile Rummy (runs and groups of number tiles, rearranging the table: 2–4 players)
 - 🏘️ Tycoon Town (buy streets, build houses, collect rent and trade: 2–4 players)
 - 🎲 Yacht Rock (Yahtzee-style)
+- 🤥 Liar's Dice (bid, bluff and call: 2–6 players)
 - 🌉 Bridge (Full)
 - ⛳ 6-Card Golf
 - ⚪ Backgammon (one game, or a match to 3 or 5 with the doubling cube)
 - ⚫ Checkers
+- 🔴 Four in a Row (drop your discs and line up four: 2 players)
+- 🚢 Sea Battle (hide your fleet, then hunt for theirs: 2 players)
 - 🔵 Consequence (play a card, claim its square: 2 or 3 players, or 4 as partners)
 - ♟️ Chess (with lessons and a coach for beginners)
 - 🧙 Magic: The Gathering (ten preconstructed decks, five of one color and five of two, against the computer)
 - 🧩 Jigsaw Puzzle (use your own photos!)
+- 🐘 Memory Match (find the pairs, with emoji or your own photos: alone, or 2–4 taking turns on one iPad)
+- 🀄 Mahjong Solitaire (match the tiles on three layouts; every deal can be cleared)
 - 🌸 Garden Match (Candy Crush-style)
 - 💣 Minesweeper
 - 🔢 2048
 - 🧮 Sudoku (four levels, hints that explain themselves, and a daily puzzle for the family)
+- 🖼️ Nonograms (follow the numbers to find a hidden picture, with hints that explain themselves and a daily picture for the family)
 - 🔤 Daily Word (a five-letter word in six guesses, the same for everyone each day)
 - 🔍 Word Search (a new theme every day)
 - 🔤 Word Tiles (build words across the board: 1–4 players)

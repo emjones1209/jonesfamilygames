@@ -55,7 +55,7 @@ export function dateKey(date = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-const dayNumber = key => {
+export const dayNumber = key => {
   const [y, m, d] = key.split('-').map(Number);
   return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
 };

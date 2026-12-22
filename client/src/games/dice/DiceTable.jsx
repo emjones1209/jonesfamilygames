@@ -9,14 +9,11 @@ import { motion } from 'framer-motion';
 import { Button } from '../../components/Button';
 import { RulesButton } from '../../components/RulesButton';
 import { ResultPanel } from '../cards/GameSetup';
+import { Pips } from './Pips';
 import {
   UPPER, LOWER, LABELS, HINTS, UPPER_BONUS_AT, UPPER_BONUS, ROLLS_PER_TURN, options, total, upperTotal, upperBonus,
 } from './diceRules';
 
-// Pip positions on a 3×3 grid for each face
-const PIPS = {
-  1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8],
-};
 const listNames = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} & ${list[list.length - 1]}`);
 
 function Die({ value, held, rollId, onClick, disabled }) {
@@ -31,9 +28,7 @@ function Die({ value, held, rollId, onClick, disabled }) {
         className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-white shadow-lg grid grid-cols-3 grid-rows-3 p-2 md:p-2.5 gap-0.5
           border-4 ${held ? 'border-game-gold' : 'border-transparent'} ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
         aria-label={value ? `Die showing ${value}${held ? ', held' : ''}` : 'Die'}>
-        {Array.from({ length: 9 }, (_, i) => (
-          <span key={i} className={`rounded-full m-auto w-3 h-3 md:w-3.5 md:h-3.5 ${value && PIPS[value].includes(i) ? 'bg-gray-900' : ''}`} />
-        ))}
+        <Pips value={value} className="w-3 h-3 md:w-3.5 md:h-3.5" />
       </motion.button>
       <span className={`text-xs font-bold h-4 ${held ? 'text-game-gold' : 'text-transparent'}`}>HELD</span>
     </div>

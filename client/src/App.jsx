@@ -51,6 +51,12 @@ import CrazyGame from "./games/crazy8/CrazyGame";
 import TriviaNightGame from "./games/trivianight/TriviaNightGame";
 import DrawGuessGame from "./games/drawguess/DrawGuessGame";
 import WordTilesGame from "./games/wordtiles/WordTilesGame";
+import FourRowGame from "./games/fourrow/FourRowGame";
+import MemoryGame from "./games/memory/MemoryGame";
+import SeaBattleGame from "./games/seabattle/SeaBattleGame";
+import LiarsDiceGame from "./games/liarsdice/LiarsDiceGame";
+import MahjongGame from "./games/mahjong/MahjongGame";
+import NonogramGame from "./games/nonogram/NonogramGame";
 import WordSearchGame from "./games/wordsearch/WordSearchGame";
 import WordSpiesGame from "./games/wordspies/WordSpiesGame";
 
@@ -125,6 +131,12 @@ function AppRoutes() {
       <Route path="/games/trivianight" element={<ProtectedRoute><TriviaNightGame /></ProtectedRoute>} />
       <Route path="/games/drawguess" element={<ProtectedRoute><DrawGuessGame /></ProtectedRoute>} />
       <Route path="/games/wordtiles" element={<ProtectedRoute><WordTilesGame /></ProtectedRoute>} />
+      <Route path="/games/fourrow" element={<ProtectedRoute><FourRowGame /></ProtectedRoute>} />
+      <Route path="/games/memory" element={<ProtectedRoute><MemoryGame /></ProtectedRoute>} />
+      <Route path="/games/seabattle" element={<ProtectedRoute><SeaBattleGame /></ProtectedRoute>} />
+      <Route path="/games/liarsdice" element={<ProtectedRoute><LiarsDiceGame /></ProtectedRoute>} />
+      <Route path="/games/mahjong" element={<ProtectedRoute><MahjongGame /></ProtectedRoute>} />
+      <Route path="/games/nonogram" element={<ProtectedRoute><NonogramGame /></ProtectedRoute>} />
       <Route path="/games/wordsearch" element={<ProtectedRoute><WordSearchGame /></ProtectedRoute>} />
       <Route path="/games/wordspies" element={<ProtectedRoute><WordSpiesGame /></ProtectedRoute>} />
 
