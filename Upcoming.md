@@ -10,7 +10,6 @@ Yacht Rock and Tycoon Town.
 
 | Game | Why it's worth adding | Effort |
 |---|---|---|
-| **Sea Battle** (Battleship-style) | A two-player favorite, and separate iPads hide each fleet well | Small |
 | **Liar's Dice** | Adds bluffing, which no game here has yet; can reuse the Yacht Rock dice | Small |
 | **Train routes** (Ticket to Ride-style) | A deeper game-night choice, on a map of our own | Large |
 

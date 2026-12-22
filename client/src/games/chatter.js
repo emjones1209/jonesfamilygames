@@ -35,6 +35,7 @@ const SCORES = {
   tycoon: { score: (s, seat) => (s.phase === 'gameOver' ? s.worth?.[seat] : s.money?.[seat]), min: 300 },
   crazy8: { score: (s, seat) => s.scores?.[seat] },
   fourrow: {},
+  seabattle: {},
   trivianight: { score: (s, seat) => s.scores?.[seat], min: 200 },
   wordtiles: { score: (s, seat) => s.scores?.[seat], min: 30 },
   gin: { score: (s, seat) => s.scores?.[seat] },
@@ -46,7 +47,7 @@ const SCORES = {
   fiverow: {},
   mtg: { score: (s, seat) => s.seats?.[seat]?.life, min: 4 },
 };
-const TWO_PLAYER = new Set(['gin', 'cribbage', 'checkers', 'chess', 'mtg', 'backgammon', 'fourrow']);
+const TWO_PLAYER = new Set(['gin', 'cribbage', 'checkers', 'chess', 'mtg', 'backgammon', 'seabattle', 'fourrow']);
 const seatCount = (game, s) => s.players ?? (TWO_PLAYER.has(game) ? 2 : 4);
 
 /**

@@ -323,6 +323,7 @@ const engines = {
   tilerummy: require('../../client/src/games/tilerummy/tileEngine.js'),
   crazy8: require('../../client/src/games/crazy8/crazyEngine.js'),
   fourrow: require('../../client/src/games/fourrow/fourRowEngine.js'),
+  seabattle: require('../../client/src/games/seabattle/seaEngine.js'),
   wordtiles: require('../../client/src/games/wordtiles/tilesEngine.js'),
   trivianight: require('../../client/src/games/trivianight/triviaNightEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
@@ -336,6 +337,8 @@ function peeked(game, v, you) {
   // Gin shows both hands once someone knocks
   if (game === 'gin') return !['handOver', 'gameOver'].includes(v.phase) && (v.hands[1 - you].some(Boolean) || v.stock.some(Boolean));
   if (['dice', 'checkers', 'chess', 'fourrow'].includes(game)) return false;   // nothing is hidden
+  // Sea Battle: the other fleet's ships stay hidden until they're sunk
+  if (game === 'seabattle') return v.phase !== 'gameOver' && (v.fleets[1 - you] ?? []).some(ship => ship.cells && !ship.sunk);
   if (game === 'backgammon') return 'nextDice' in v;                              // (only the dice to come)
   // Tile Rummy: the other racks and the pool stay hidden until the round is over
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
@@ -359,7 +362,7 @@ function peeked(game, v, you) {
 }
 
 let nextId = 40;          // (ids from 40 up; the tests below use 100+ so they never clash)
-const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage', 'backgammon', 'fourrow'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]], ['fiverow', [1, 2]]];
+const tablesToPlay = [...Object.keys(engines).map(game => [game, ['dice', 'gin', 'checkers', 'chess', 'cribbage', 'backgammon', 'fourrow', 'seabattle'].includes(game) ? [1] : [1, 2, 3]]), ['handfoot', [1, 2]], ['fiverow', [1]], ['fiverow', [1, 2]]];
 for (const [game, robots] of tablesToPlay) {
   test(`a person and ${robots.length} robot${robots.length > 1 ? 's' : ''} play ${game}`, async () => {
     const me = player(nextId++, 'Aunt Jo');
@@ -387,9 +390,9 @@ for (const [game, robots] of tablesToPlay) {
         : game === 'canasta' || game === 'handfoot'
           ? (v.phase === 'draw' ? { type: 'draw' } : { type: 'discard', id: v.hands[t.you][0].id })
         : engine.robotAction(v, t.you, 'medium');
-      // Hearts, Cribbage: the others' passes (or crib cards) arrive before ours is counted, so only
+      // Hearts, Cribbage, Sea Battle: the others' passes (or crib cards, or fleets) arrive before ours is counted, so only
       // pass or throw to the crib once a hand (In Euchre, "pass" is a bid, and you may pass in both rounds)
-      if ((game === 'hearts' && action.type === 'pass') || (game === 'cribbage' && action.type === 'discard')) {
+      if ((game === 'hearts' && action.type === 'pass') || (game === 'cribbage' && action.type === 'discard') || (game === 'seabattle' && action.type === 'place')) {
         if (passedHand === v.handNo) return;
         passedHand = v.handNo;
       }

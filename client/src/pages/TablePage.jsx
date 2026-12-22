@@ -61,6 +61,8 @@ import { rotate as rotateWordSpies, waitingOn as waitingOnWordSpies, startProble
 import { WordSpiesTable } from '../games/wordspies/WordSpiesTable';
 import { rotate as rotateFourRow, waitingFor as waitingFourRow } from '../games/fourrow/fourRowEngine';
 import { FourRowTable } from '../games/fourrow/FourRowTable';
+import { rotate as rotateSea, waitingOn as waitingOnSea, SEA_CHOICES } from '../games/seabattle/seaEngine';
+import { SeaTable } from '../games/seabattle/SeaTable';
 import { LAST_TABLE_KEY } from './PlayTogetherPage';
 import { ReactionBursts, ReactionPicker, REACTION_MS } from '../components/Reactions';
 import { TurnAlert, TurnSoundToggle } from '../components/TurnAlert';
@@ -138,6 +140,11 @@ const GAMES = {
     name: 'Four in a Row', Table: FourRowTable, rotate: rotateFourRow,
     seatNote: 'Two players. Seat 1 plays red and goes first; you take turns to start after that.',
   },
+  seabattle: {
+    name: 'Sea Battle', Table: SeaTable, rotate: rotateSea,
+    seatNote: 'Two players, each on your own iPad. Seat 1 fires first; you take turns to start after that.',
+    option: { key: 'sea', label: 'Size', values: SEA_CHOICES, names: { small: 'Quick (8×8)', full: 'Classic (10×10)' } },
+  },
   trivianight: {
     name: 'Trivia Night', Table: TriviaNightTable, rotate: rotateTriviaNight, minSeats: 2,
     seatNote: '2 to 8 players, each for themselves. Empty seats are left out when the game starts.',
@@ -208,6 +215,7 @@ const WAITING = {
   tilerummy: v => [waitingTileRummy(v)],
   crazy8: v => [waitingCrazy(v)],
   fourrow: v => [waitingFourRow(v)],
+  seabattle: waitingOnSea,
   trivianight: waitingOnTriviaNight,
   wordtiles: v => [waitingWordTiles(v)],
   drawguess: waitingOnDraw,

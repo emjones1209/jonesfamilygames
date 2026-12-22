@@ -92,6 +92,11 @@ const GAMES = {
     name: 'Four in a Row', seats: 2, engine: load('fourrow/fourRowEngine'),
     moves: ['drop'], tableMoves: ['newGame'],
   },
+  seabattle: {
+    name: 'Sea Battle', seats: 2, engine: load('seabattle/seaEngine'), pace: 1.5,
+    moves: ['place', 'fire'], tableMoves: ['newGame'],
+    options: { sea: { values: ['small', 'full'], default: 'full' } },
+  },
   wordtiles: {
     name: 'Word Tiles', seats: 4, minSeats: 2, engine: load('wordtiles/tilesEngine'), pace: 1.5,
     moves: ['place', 'swap', 'pass'], tableMoves: ['newGame'],

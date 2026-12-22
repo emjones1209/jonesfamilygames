@@ -278,6 +278,13 @@ export const TUTORIALS = {
     { emoji: '⭐', heading: 'On Your Own', body: 'There\'s no clock, so take your time. The fewer turns you need, the more stars you get.' },
     { emoji: '📷', heading: 'Our Photos', body: 'Choose "Our photos" to play with pictures of family, friends and pets. They\'re the same photos you use in Jigsaw, and they stay on this device.\nIf there aren\'t enough for the size you pick, the last few pairs are emoji.' },
   ],
+  seabattle: [
+    { emoji: '🚢', heading: 'Goal', body: 'Each of you hides a fleet of ships. Be first to find and sink all of the other player\'s.' },
+    { emoji: '🫣', heading: 'Hiding Your Fleet', body: 'Drag a ship to move it, and tap it to turn it. Shuffle hides them all somewhere new. Ships can touch, but not overlap.\nTap Ready when you\'re happy: after that they stay put!' },
+    { emoji: '🎯', heading: 'Your Turn', body: 'Tap a square on their sea to fire at it. 🔥 is a hit, and a white dot is a miss. One shot each, turn and turn about.\nWhen you\'ve hit every square of a ship it sinks, and you\'re told which one it was.' },
+    { emoji: '💡', heading: 'Tips', body: 'After a hit, try the squares next to it. Two hits in a line? Keep going that way.\nWhile you\'re searching, spread your shots out in a checkerboard: even the smallest ship covers two squares.\nThe list under each sea shows which ships are still afloat, and how long they are.' },
+    { emoji: '🤖', heading: 'Difficulty', body: 'Easy: fires all over the place, and sometimes forgets to follow up a hit.\nMedium: searches in a pattern and follows up every hit.\nHard: works out where your ships are most likely to be. (It never peeks!)' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },
