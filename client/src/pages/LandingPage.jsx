@@ -10,6 +10,7 @@ const GAMES = [
   { id: 'bible-trivia',    name: 'Bible Trivia',    emoji: '✝️',  color: 'from-purple-700 to-purple-900',   path: '/games/trivia/bible',    desc: 'Test your scripture knowledge' },
   { id: 'history-trivia',  name: 'History Trivia',  emoji: '📜',  color: 'from-amber-700 to-amber-900',     path: '/games/trivia/history',  desc: 'Journey through time' },
   { id: 'geo-trivia',      name: 'Geo Trivia',      emoji: '🌍',  color: 'from-blue-700 to-blue-900',       path: '/games/trivia/geography',desc: 'Explore the world' },
+  { id: 'trivianight',     name: 'Trivia Night',    emoji: '🎤',  color: 'from-fuchsia-800 to-purple-950',  path: '/games/trivianight',     desc: 'A quiz for everyone at once' },
   { id: 'solitaire',       name: 'Solitaire',        emoji: '🃏',  color: 'from-green-700 to-green-900',     path: '/games/solitaire',       desc: 'Classic Klondike' },
   { id: 'spider',          name: 'Spider Solitaire', emoji: '🕷️',  color: 'from-green-800 to-emerald-950',   path: '/games/spider',          desc: 'Build runs King to Ace' },
   { id: 'freecell',        name: 'FreeCell',         emoji: '🗃️',  color: 'from-teal-700 to-green-950',      path: '/games/freecell',        desc: 'Every card face up: plan ahead!' },
@@ -135,7 +136,7 @@ export default function LandingPage() {
             <span className="text-4xl">👥</span>
             <span>
               <span className="block text-white font-bold">Play Together</span>
-              <span className="block text-white/60 text-xs">Card games, dominoes, dice and Word Spies with the family, each on your own iPad</span>
+              <span className="block text-white/60 text-xs">Card games, board games, trivia nights and more with the family, each on your own iPad</span>
             </span>
           </button>
           {rejoin && (

@@ -32,7 +32,7 @@ before(async () => {
   server = http.createServer();
   io = new Server(server);
   io.use(socketAuth);
-  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, turnNotifyMs: 40, chatterRng: () => 0, notify: (userIds, message) => notices.push({ userIds, message }) });
+  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, turnNotifyMs: 40, clockRate: 0.02, chatterRng: () => 0, notify: (userIds, message) => notices.push({ userIds, message }) });
   await new Promise(resolve => server.listen(0, resolve));
   url = `http://localhost:${server.address().port}`;
 });
@@ -322,6 +322,7 @@ const engines = {
   fiverow: require('../../client/src/games/fiverow/fiveRowEngine.js'),
   tilerummy: require('../../client/src/games/tilerummy/tileEngine.js'),
   crazy8: require('../../client/src/games/crazy8/crazyEngine.js'),
+  trivianight: require('../../client/src/games/trivianight/triviaNightEngine.js'),
   tycoon: require('../../client/src/games/tycoon/tycoonEngine.js'),
   cribbage: require('../../client/src/games/cribbage/cribbageEngine.js'),
   pinochle: require('../../client/src/games/pinochle/pinochleEngine.js'),
@@ -338,6 +339,8 @@ function peeked(game, v, you) {
   if (game === 'tilerummy') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.pool.some(Boolean));
   // Crazy Eights: hands are shown when the hand's over; the pile only shows its top card
   if (game === 'crazy8') return v.phase === 'playing' && (v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.stock.some(Boolean) || v.pile.slice(0, -1).some(Boolean) || (v.turn !== you && v.drawn != null));
+  // Trivia Night: the answer, and what the others chose, stay secret until the reveal
+  if (game === 'trivianight') return 'questions' in v || (v.phase === 'question' && ('right' in v.question || v.answers.some((x, seat) => seat !== you && x != null)));
   // Tycoon Town: everything's out in the open but the order of the cards
   if (game === 'tycoon') return v.decks.lucky.some(x => x != null) || v.decks.fund.some(x => x != null) || 'nextDice' in v;
   if (game === 'fiverow') return v.hands.some((h, seat) => seat !== you && h.some(Boolean)) || v.deck.some(Boolean);
@@ -606,6 +609,30 @@ test('"Rejoin your table" comes from the server, so it works on any device you s
   const aunt = player(153, 'Aunt Jo');
   await until(() => aunt.socket.connected);
   assert.deepEqual(await aunt.emit('mp:mine', null), { tables: [] });
+});
+
+test('Trivia Night: the clock moves the game on when nobody answers, and everyone is told how long is left', async () => {
+  const [mom, dad] = [player(211, 'Mom'), player(212, 'Dad')];
+  await until(() => mom.socket.connected && dad.socket.connected);
+  const { code } = await mom.emit('mp:create', { game: 'trivianight' });
+  await dad.emit('mp:join', { code });
+  mom.socket.emit('mp:option', { key: 'seconds', value: 20 });
+  await until(() => dad.table?.options.seconds === 20);
+  assert.equal(dad.table.clock, null);                         // (nothing to time in the lobby)
+  mom.socket.emit('mp:start');
+  await until(() => dad.table.view);
+  assert.ok(dad.table.clock.left > 0 && dad.table.clock.left <= dad.table.clock.total);
+  mom.socket.emit('mp:action', { action: { type: 'timeUp' } });   // only the table's own clock can do this
+  await new Promise(r => setTimeout(r, 30));
+  assert.equal(dad.table.view.phase, 'question');
+  mom.socket.emit('mp:action', { action: { type: 'answer', choice: 1 } });
+  await until(() => dad.table.view.answered[0]);
+  assert.equal(dad.table.view.answers[0], null);
+  await until(() => dad.table.view.phase === 'reveal');
+  assert.deepEqual(dad.table.view.answers, [1, null]);
+  await until(() => dad.table.view.n === 1);                    // …and on to the next by itself
+  mom.socket.emit('mp:leave');
+  dad.socket.emit('mp:leave');
 });
 
 test('Word Spies: people only, teams from the seats, and the key stays secret', async () => {

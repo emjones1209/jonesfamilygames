@@ -26,6 +26,7 @@ const GAMES = [
   { id: 'canasta', name: 'Canasta', emoji: '♣️', note: '4 players · partners' },
   { id: 'handfoot', name: 'Hand and Foot', emoji: '🦶', note: '3 players, or 4 as partners' },
   { id: 'bridge', name: 'Bridge', emoji: '🌉', note: '4 players · partners' },
+  { id: 'trivianight', name: 'Trivia Night', emoji: '🎤', note: '2–8 players' },
   { id: 'wordspies', name: 'Word Spies', emoji: '🕵️', note: '2–8 players · people only' },
 ];
 

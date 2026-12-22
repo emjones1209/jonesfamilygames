@@ -6,6 +6,7 @@ An ad-free web app suite of games for the whole family, optimized for iPad.
 - ✝️ Bible Trivia
 - 📜 History Trivia
 - 🌍 Geography Trivia
+- 🎤 Trivia Night (everyone answers the same questions at once: 2–8 players)
 - 🃏 Solitaire (Klondike)
 - ♥️ Hearts
 - ♠️ Spades

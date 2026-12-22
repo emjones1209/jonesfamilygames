@@ -48,6 +48,7 @@ import Game2048 from "./games/g2048/Game2048";
 import SudokuGame from "./games/sudoku/SudokuGame";
 import DailyWordGame from "./games/dailyword/DailyWordGame";
 import CrazyGame from "./games/crazy8/CrazyGame";
+import TriviaNightGame from "./games/trivianight/TriviaNightGame";
 import WordSearchGame from "./games/wordsearch/WordSearchGame";
 import WordSpiesGame from "./games/wordspies/WordSpiesGame";
 
@@ -119,6 +120,7 @@ function AppRoutes() {
       <Route path="/games/2048" element={<ProtectedRoute><Game2048 /></ProtectedRoute>} />
       <Route path="/games/sudoku" element={<ProtectedRoute><SudokuGame /></ProtectedRoute>} />
       <Route path="/games/dailyword" element={<ProtectedRoute><DailyWordGame /></ProtectedRoute>} />
+      <Route path="/games/trivianight" element={<ProtectedRoute><TriviaNightGame /></ProtectedRoute>} />
       <Route path="/games/wordsearch" element={<ProtectedRoute><WordSearchGame /></ProtectedRoute>} />
       <Route path="/games/wordspies" element={<ProtectedRoute><WordSpiesGame /></ProtectedRoute>} />
 

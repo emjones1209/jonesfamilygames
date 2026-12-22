@@ -32,7 +32,7 @@
  *                                                 whose app is in the background counts as away
  *   mp:mine                    → ack { tables }   the open tables I have a seat at, latest first (for "Rejoin your table")
  * To each player:
- *   mp:table  { code, game, status, hostId, level, options, you, seats, view }
+ *   mp:table  { code, game, status, hostId, level, options, clock, you, seats, view }
  *   mp:reaction { seat, emoji }                   (robots send them too, now and then: see chatter.js)
  *
  * Notifications: someone who sends an invitation and puts their iPad down can
@@ -46,6 +46,11 @@
 // pace: robots take this many times longer over each step (for games whose turns are several steps)
 // noRobots: people only (no robots in seats, nor standing in for someone who's gone)
 // seatOrder: the game is told which lobby seats were filled (Word Spies' teams alternate round the table)
+// An engine may also have:
+//   clockOf(state) → { key, ms, action, after } | null: a time limit. If the key is still the same
+//     ms later, the table makes that action by itself (after: ms more that will follow it, for the
+//     time shown). Everyone is sent how long is left.
+//   robotDelay(state): how long a robot thinks (ms), if not the usual moment
 // allow(table, move): a game's own check on a move, at the table (returns why it isn't allowed, or null)
 const load = name => require(`../../client/src/games/${name}.js`);
 const GAMES = {
@@ -137,6 +142,15 @@ const GAMES = {
     name: 'Yacht Rock', seats: 4, minSeats: 2, engine: load('dice/diceEngine'), pace: 1.8,
     moves: ['roll', 'hold', 'score'], tableMoves: ['newGame'],
   },
+  trivianight: {
+    name: 'Trivia Night', seats: 8, minSeats: 2, engine: load('trivianight/triviaNightEngine'),
+    moves: ['answer'], tableMoves: ['next', 'newGame'],
+    options: {
+      category: { values: ['mixed', 'bible', 'history', 'geography'], default: 'mixed' },
+      difficulty: { values: ['easy', 'medium', 'hard', 'mixed'], default: 'easy' },
+      count: { values: [10, 15, 20], default: 10 }, seconds: { values: [20, 40, 0], default: 40 },
+    },
+  },
   // A word game for people only: no robots, not even to stand in for someone who's gone
   wordspies: {
     name: 'Word Spies', seats: 8, minSeats: 2, engine: load('wordspies/wordSpiesEngine'), noRobots: true, seatOrder: true,
@@ -154,6 +168,8 @@ const GAMES = {
   },
 };
 
+GAMES.trivianight.engine.setQuestions(require('../db/seedTrivia').ALL_QUESTIONS);
+
 const defaultOptions = game => Object.fromEntries(
   Object.entries(GAMES[game].options ?? {}).map(([key, o]) => [key, o.default]));
 
@@ -164,7 +180,9 @@ const waitingOn = (engine, s) => (engine.waitingOn ? engine.waitingOn(s) : [engi
 // picked at random, each with their own personality: how boldly they play and what they say
 const { pickRobots, robotNamed } = require('../../client/src/games/players.js');
 const { moments, reactionsFor } = require('../../client/src/games/chatter.js');
-const robotName = table => pickRobots(1, { taken: table.seats.filter(s => s?.type === 'robot').map(s => s.name) })[0]?.name ?? 'Robot';
+const robotName = table => pickRobots(1, { taken: table.seats.filter(s => s?.type === 'robot').map(s => s.name) })[0]?.name
+  // (More seats than robots with names? Then the rest are numbered)
+  ?? `Robot ${1 + table.seats.reduce((n, s) => Math.max(n, Number(/^Robot (\d+)$/.exec(s?.name)?.[1] ?? 0)), 0)}`;
 const personalityAt = (table, seat) => (table.seats[seat]?.type === 'robot' ? robotNamed(table.seats[seat].name) : null);
 
 const REACTIONS = [
@@ -186,6 +204,7 @@ function createTables(io, {
   idleMs = 3 * 60 * 60 * 1000,
   notify = () => {},
   notifyAgainMs = 15 * 60 * 1000,   // iPads reconnect all the time: only tell of the same guest again after this
+  clockRate = 1,          // (tests run games' time limits faster)
   turnNotifyMs = 30000,   // your turn, and you're away: tell you after this (once a turn)
 } = {}) {
   const tables = new Map();       // code → table
@@ -267,9 +286,35 @@ function createTables(io, {
     }
   }
 
+  /** Start, keep or stop the game's time limit (see clockOf), as the game moves along. */
+  function keepClock(table) {
+    const limit = table.status === 'playing' && table.state ? GAMES[table.game].engine.clockOf?.(table.state) : null;
+    if (limit?.key === table.clock?.key) return;
+    clearTimeout(table.clock?.timer);
+    table.clock = null;
+    if (!limit) return;
+    const ms = limit.ms * clockRate, total = ms + (limit.after ?? 0) * clockRate;
+    const clock = { key: limit.key, until: Date.now() + total, total: (limit.total ?? limit.ms + (limit.after ?? 0)) * clockRate };
+    clock.timer = setTimeout(() => {
+      if (tables.get(table.code) !== table || table.clock !== clock) return;
+      table.clock = null;
+      try { apply(table, limit.action); } catch (e) { console.error(`Clock at table ${table.code} (${table.game}):`, e.message); }
+    }, ms);
+    clock.timer.unref?.();
+    table.clock = clock;
+  }
+
+  /** Forget a table (its game, if any, ends here). */
+  function drop(table) {
+    clearTimeout(table.timer);
+    clearTimeout(table.clock?.timer);
+    tables.delete(table.code);
+  }
+
   /** Send every player at the table their own picture of it. */
   function broadcast(table) {
     table.lastActive = Date.now();
+    keepClock(table);
     checkTurns(table);
     const { engine } = GAMES[table.game];
     for (const socket of io.sockets.adapter.rooms.get(table.code) ?? []) {
@@ -283,6 +328,7 @@ function createTables(io, {
         hostId: table.hostId,
         level: table.level,
         options: table.options,
+        clock: table.clock ? { left: Math.max(0, table.clock.until - Date.now()), total: table.clock.total } : null,
         you: you >= 0 ? you : null,
         seats: table.seats.map(seat => seat && {
           type: seat.type,
@@ -306,7 +352,10 @@ function createTables(io, {
     if (table.status !== 'playing' || GAMES[table.game].noRobots) return;
     const { engine } = GAMES[table.game];
     const s = table.state;
-    const seat = waitingOn(engine, s).find(x => table.seats[x].type === 'robot' || table.seats[x].away);
+    const robots = waitingOn(engine, s).filter(x => table.seats[x].type === 'robot' || table.seats[x].away);
+    // (When they take different times to think, any of them may be first)
+    const seat = engine.robotDelay ? robots[Math.floor(Math.random() * robots.length)] : robots[0];
+    const thinking = engine.robotDelay ? (engine.robotDelay(s) * robotMs) / 900 / robots.length : robotMs * (GAMES[table.game].pace ?? 1);
     if (seat != null) {
       table.timer = setTimeout(() => {
         if (!waitingOn(engine, table.state).includes(seat)) return;
@@ -322,7 +371,7 @@ function createTables(io, {
             console.error(`Easy robot move refused too at table ${table.code} (${table.game}):`, e2.message);
           }
         }
-      }, robotMs * (GAMES[table.game].pace ?? 1));
+      }, thinking);
     } else if (s.phase === 'playing' && s.table?.status === 'collecting') {
       table.timer = setTimeout(() => apply(table, { type: 'collect' }), collectMs);
     }
@@ -558,8 +607,7 @@ function createTables(io, {
       const hosting = inLobby(table) && table.hostId === user.id;
       if (hosting && close) {
         // The host closes the table: everyone still there is told
-        clearTimeout(table.timer);
-        tables.delete(table.code);
+        drop(table);
         io.to(table.code).emit('mp:closed', { code: table.code });
         io.in(table.code).socketsLeave(table.code);
         for (const s of io.sockets.sockets.values()) if (s.data.code === table.code) s.data.code = null;
@@ -579,7 +627,7 @@ function createTables(io, {
         else Object.assign(table.seats[seat], { connected: false, away: true, left: true });   // a robot plays for you
       }
       table.watchers.delete(user.id);
-      if (inLobby(table) && !table.seats.some(s => s?.type === 'human')) { tables.delete(table.code); return; }
+      if (inLobby(table) && !table.seats.some(s => s?.type === 'human')) { drop(table); return; }
       broadcast(table);
       schedule(table);
     });
@@ -610,13 +658,13 @@ function createTables(io, {
   // Clear away tables nobody has used for a while
   const sweeper = setInterval(() => {
     const now = Date.now();
-    for (const [code, table] of tables) {
-      if (now - table.lastActive > idleMs) { clearTimeout(table.timer); tables.delete(code); }
+    for (const table of tables.values()) {
+      if (now - table.lastActive > idleMs) drop(table);
     }
   }, 10 * 60 * 1000);
   sweeper.unref?.();
 
-  return { tables, stop: () => { clearInterval(sweeper); for (const t of tables.values()) clearTimeout(t.timer); } };
+  return { tables, stop: () => { clearInterval(sweeper); for (const t of [...tables.values()]) drop(t); } };
 }
 
 module.exports = { createTables, GAMES, REACTIONS };

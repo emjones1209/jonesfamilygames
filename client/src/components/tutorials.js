@@ -8,6 +8,13 @@ export const TUTORIALS = {
     { emoji: '⏱️', heading: 'The Timer', body: 'A timer counts down for each question — it\'s just a hint, not a deadline. Take your time and choose wisely.' },
     { emoji: '⭐', heading: 'Difficulty Levels', body: 'Easy: basic knowledge\nMedium: moderate challenge\nHard: deep expertise required (biblical scholars beware — these are tough!)' },
   ],
+  trivianight: [
+    { emoji: '🎤', heading: 'Goal', body: 'Everyone gets the same question at the same time. Score the most points by the last question.' },
+    { emoji: '👆', heading: 'Answering', body: 'Tap your answer; your first tap counts, so be sure! Nobody sees what you chose until everyone has answered or time is up. Then the right answer lights up, and you can see who picked what.\nThe next question comes by itself after a few seconds, or tap Next.' },
+    { emoji: '📊', heading: 'Scoring', body: 'Easy questions are worth 100, medium 200 and hard 300.\n⚡ The first person to get it right earns 50 more.\n🔥 From your third right answer in a row, questions are worth half as much again.\nA wrong answer scores nothing, but costs nothing either.' },
+    { emoji: '⚙️', heading: 'Setting Up', body: 'The host picks the subject, how hard the questions are, how many, and how long you have for each. Choose No limit to take all the time you need.' },
+    { emoji: '🤖', heading: 'Robots', body: 'Robots can play too. The better they are, the more answers they know, but even the best get some wrong.' },
+  ],
   solitaire: [
     { emoji: '🃏', heading: 'Goal', body: 'Move all 52 cards to the four foundation piles, one per suit, from Ace up to King.\nEvery game is dealt so it can be won — but you\'ll still need to play it well!' },
     { emoji: '📐', heading: 'Tableau Rules', body: 'Build columns in descending order, alternating red/black colors. Only Kings may be placed on empty columns.' },
