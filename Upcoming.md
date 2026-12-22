@@ -18,7 +18,6 @@ Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
 
 | Game | Why it's worth adding | Effort |
 |---|---|---|
-| **Word groups** (Connections-style) | Sort 16 words into four groups; could have family-themed puzzles, but each one is written by hand | Small, plus writing |
 | **Mini Crossword** | A good daily habit; good clues are the hard part | Medium, plus writing |
 
 Also fun: Yukon or Golf Solitaire, Water Sort, Hangman, Simon.

@@ -48,6 +48,7 @@ const GAMES = [
   { id: 'minesweeper',  name: 'Minesweeper',   emoji: '💣',  color: 'from-zinc-600 to-zinc-900',       path: '/games/minesweeper',  desc: 'Clear the minefield!' },
   { id: 'sudoku',       name: 'Sudoku',        emoji: '🧮',  color: 'from-sky-700 to-sky-950',         path: '/games/sudoku',       desc: 'A new puzzle every day!' },
   { id: 'nonogram',     name: 'Nonograms',     emoji: '🖼️',  color: 'from-indigo-600 to-indigo-950',   path: '/games/nonogram',     desc: 'Follow the numbers, find the picture!' },
+  { id: 'groups',       name: 'Word Groups',   emoji: '🧩',  color: 'from-yellow-600 to-purple-900',   path: '/games/groups',       desc: 'Sort 16 words into four groups' },
   { id: 'g2048',        name: '2048',          emoji: '🔢',  color: 'from-yellow-600 to-orange-800',   path: '/games/2048',         desc: 'Slide and join the numbers!' },
   { id: 'wordtiles',    name: 'Word Tiles', emoji: '🔤', color: 'from-emerald-700 to-emerald-950', path: '/games/wordtiles',    desc: 'Build words across the board' },
   { id: 'drawguess',    name: 'Draw and Guess', emoji: '🎨', color: 'from-orange-700 to-orange-950',   path: '/games/drawguess',    desc: 'Draw it, and see who gets it!' },

@@ -58,6 +58,7 @@ import LiarsDiceGame from "./games/liarsdice/LiarsDiceGame";
 import MahjongGame from "./games/mahjong/MahjongGame";
 import NonogramGame from "./games/nonogram/NonogramGame";
 import BlocksGame from "./games/blocks/BlocksGame";
+import GroupsGame from "./games/groups/GroupsGame";
 import WordSearchGame from "./games/wordsearch/WordSearchGame";
 import WordSpiesGame from "./games/wordspies/WordSpiesGame";
 
@@ -139,6 +140,7 @@ function AppRoutes() {
       <Route path="/games/mahjong" element={<ProtectedRoute><MahjongGame /></ProtectedRoute>} />
       <Route path="/games/nonogram" element={<ProtectedRoute><NonogramGame /></ProtectedRoute>} />
       <Route path="/games/blocks" element={<ProtectedRoute><BlocksGame /></ProtectedRoute>} />
+      <Route path="/games/groups" element={<ProtectedRoute><GroupsGame /></ProtectedRoute>} />
       <Route path="/games/wordsearch" element={<ProtectedRoute><WordSearchGame /></ProtectedRoute>} />
       <Route path="/games/wordspies" element={<ProtectedRoute><WordSpiesGame /></ProtectedRoute>} />
 

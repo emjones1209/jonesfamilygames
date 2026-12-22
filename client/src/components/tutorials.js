@@ -315,6 +315,14 @@ export const TUTORIALS = {
     { emoji: '⭐', heading: 'Scoring', body: 'A point for every square you place, and 10 for clearing a line. Clear more at once for a lot more: 30 for two, 60 for three!' },
     { emoji: '💡', heading: 'Tips', body: 'There\'s no clock, so take your time. Look at all three shapes before you place the first.\nTry to keep a 3×3 space free for the big square, and a long gap for the five-in-a-line.\nUndo takes back your last shape. The game ends when none of your shapes will fit.' },
   ],
+  groups: [
+    { emoji: '🧩', heading: 'Goal', body: 'Sort the sixteen words into four groups of four. The words in a group have something in common, like "Farm animals" or "___ball".' },
+    { emoji: '👆', heading: 'How to Play', body: 'Tap four words you think belong together, then Guess. If you\'re right, the group is set aside.\nIf three of the four belong together, you\'ll see "One away".\nFour mistakes and the game is over.' },
+    { emoji: '🌈', heading: 'The Colors', body: 'Yellow is the easiest group, then green, then blue. Purple is the trickiest: often a word that goes before or after, or a bit of wordplay.' },
+    { emoji: '💡', heading: 'Tips', body: 'Watch out for words that could go in two groups! If you can find five words for a group, look for where the extra one might go.\nShuffle can help you see things afresh.' },
+    { emoji: '📅', heading: 'Every Day', body: 'There\'s a new puzzle each day, the same for the whole family. At the end you\'ll see how everyone did. Extra puzzles don\'t count towards the day.' },
+    { emoji: '✏️', heading: 'Make Your Own', body: 'Write a puzzle about your own family, then send the link. Whoever opens it can play your puzzle.' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },
