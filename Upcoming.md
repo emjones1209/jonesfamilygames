@@ -19,7 +19,6 @@ Also fun: Farkle, Oh Hell, Dots and Boxes, Go Fish, Reversi, Parcheesi.
 | Game | Why it's worth adding | Effort |
 |---|---|---|
 | **Word groups** (Connections-style) | Sort 16 words into four groups; could have family-themed puzzles, but each one is written by hand | Small, plus writing |
-| **Nonograms** (picture logic) | Solve number clues to reveal a picture | Medium |
 | **Mini Crossword** | A good daily habit; good clues are the hard part | Medium, plus writing |
 | **Block puzzle** | Fit shapes into a grid; easy to pick up, with no time pressure | Small |
 

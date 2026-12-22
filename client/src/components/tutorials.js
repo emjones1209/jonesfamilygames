@@ -301,6 +301,14 @@ export const TUTORIALS = {
     { emoji: '⏸️', heading: 'Take a Break', body: 'Just go back: your game is kept on this device until you start another.' },
     { emoji: '🎚️', heading: 'Boards', body: 'Garden: 72 tiles, a quick game with bigger tiles\nTurtle: the classic, with 144\nGreat Wall: 144 tiles in tall stacks, so you can see fewer of them' },
   ],
+  nonogram: [
+    { emoji: '🖼️', heading: 'Goal', body: 'There\'s a picture hidden in the grid. The numbers tell you which squares to fill in to find it.' },
+    { emoji: '🔢', heading: 'The Numbers', body: 'Each number is a run of filled squares side by side. So "3, 1" beside a row means three filled squares together, then a gap of at least one, then one more.\nThe numbers along the top do the same for the columns, reading down.' },
+    { emoji: '👆', heading: 'How to Play', body: 'Tap a square to fill it, or drag along a row or column to fill several. Tap it again to clear it.\nSwitch to Cross to mark squares you know are empty: it helps a lot! A line\'s numbers turn grey once it has the right runs.' },
+    { emoji: '🧠', heading: 'Where to Start', body: 'Look for big numbers. In a row of 10, a run of 8 must cover the middle six squares, wherever it goes.\nThen use what you\'ve filled to work out the lines that cross it. You never need to guess.' },
+    { emoji: '💡', heading: 'Help', body: 'Hint finds a line you can work on, and explains why. Each hint takes a little off your score.\nMistakes show in red: switch that off for a sterner test. Undo takes back as many steps as you like.' },
+    { emoji: '📅', heading: 'Picture of the Day', body: 'There\'s a new picture every day at each size, the same for the whole family. You can look for others too, and the ones you\'ve found are hung in your gallery.\nNeed to stop? Just go back: your game is kept on this device.' },
+  ],
   sudoku: [
     { emoji: '🧮', heading: 'Goal', body: 'Fill every square with a number from 1 to 9, so that each row, each column and each 3×3 box has every number exactly once.\nEach puzzle has just one answer, and you never have to guess.' },
     { emoji: '👆', heading: 'How to Play', body: 'Tap a square, then a number. Tap the same number again (or Erase) to clear it. The dark numbers were there from the start and can\'t be changed.\nTap any number on the grid to light up all the others like it. The small number on each button says how many are left to place.' },
