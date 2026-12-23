@@ -12,6 +12,7 @@ const triviaRoutes = require('./routes/trivia');
 const dadJokeRoutes = require('./routes/dadJokes');
 const pushRoutes = require('./routes/push');
 const gameLogRoutes = require('./routes/gameLogs');
+const { saveTeamScore } = scoreRoutes;
 const { socketAuth } = require('./middleware/auth');
 const { createTables } = require('./multiplayer/tables');
 const { setup } = require('./db/setup');
@@ -58,7 +59,7 @@ if (process.env.NODE_ENV === 'production') {
 
 // Play-together tables (Socket.io): players sign in with their login token
 io.use(socketAuth);
-createTables(io, { notify: notifyUsers });
+createTables(io, { notify: notifyUsers, saveTeamScore });
 
 const PORT = process.env.PORT || 3001;
 

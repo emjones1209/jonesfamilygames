@@ -11,10 +11,20 @@
  * away, and the first gets 25 more. The artist scores 50 for the first person
  * to get it and 25 for each one after, so it pays to draw clearly.
  *
+ * With just two there's nobody to race, so they're a team (`race`): one clock
+ * for the whole game, swapping the pen after each picture, to see how many they
+ * can get. A letter is given away after every few wrong guesses, and either of
+ * them may pass. The clock waits for them to be ready. Their count goes on the
+ * family's leaderboard (see `teamResult`).
+ *
+ * `history` has every finished drawing, for the pictures shown at the end.
+ *
  * `act(state, action)`:
  *   { type: 'choose', seat, choice }   the artist picks a word (0–2)
  *   { type: 'guess', seat, text }
- *   { type: 'skip', seat }             give this one up (the artist; or anyone, if the artist has gone)
+ *   { type: 'go' }                     start the clock (two players)
+ *   { type: 'skip', seat, n }          give this one up (the artist; or anyone, if the artist has gone or it's
+ *                                      a race). n: the drawing meant, so a second tap can't skip the next one
  *   { type: 'tick' }                   the table's clock ran out (see clockOf)
  *   { type: 'next' }                   on to the next drawing, once the word's been shown
  *   { type: 'newGame' }
@@ -27,6 +37,8 @@ export const SECONDS_CHOICES = [60, 90, 120];
 export const GUESS_POINTS = [100, 75, 50];             // by letters given away
 export const FIRST_BONUS = 25, ARTIST_FIRST = 50, ARTIST_MORE = 25;
 export const MAX_GUESS = 40;
+export const MINUTES_CHOICES = [2, 3, 5];              // two players: the whole game
+export const MISSES_PER_LETTER = 3, MAX_LETTERS = 2;   // two players: letters for wrong guesses
 const CHOOSE_MS = 20000, REVEAL_MS = 10000, MAX_CHAT = 80;
 const STAGES = [0.5, 0.25, 0.25];                      // how the time is split between letters
 
@@ -39,29 +51,46 @@ function pickWords(level, used, rng) {
 /** The next drawing: number n of the game (players take turns). */
 function turnTo(s, n, rng = Math.random) {
   const options = pickWords(s.level, s.used, rng);
+  // (Older words are forgotten in time, so there are always some to pick from that haven't been seen lately)
+  const remember = DRAW_WORDS[s.level].length - 20;
   return {
-    ...s, n, drawer: (n + s.first) % s.players, phase: 'choose', options, used: [...s.used, ...options].slice(-200),
-    word: null, stage: 0, letters: [], guessed: Array(s.players).fill(null), gains: Array(s.players).fill(0), chat: [], reason: null,
+    ...s, n, drawer: (n + s.first) % s.players, phase: 'choose', options, used: [...s.used, ...options].slice(-remember),
+    misses: 0, word: null, stage: 0, letters: [], guessed: Array(s.players).fill(null), gains: Array(s.players).fill(0), chat: [], reason: null,
   };
 }
 
 export function newGame({
-  players = 2, rounds = 2, seconds = 90, words = 'easy', game = 0, used = [], wins, first = 0, rng = Math.random,
+  players = 2, rounds = 2, seconds = 90, minutes = 3, words = 'easy', game = 0, used = [], wins, first = 0, rng = Math.random,
 } = {}) {
-  return turnTo({
-    players, rounds, seconds, level: words, game, used, first, total: players * rounds,
+  const race = players === 2;
+  const s = turnTo({
+    players, rounds, seconds, minutes, race, level: words, game, used, first, total: race ? null : players * rounds, history: [],
     scores: Array(players).fill(0), wins: wins ?? Array(players).fill(0), winners: null,
   }, 0, rng);
+  return race ? { ...s, phase: 'ready' } : s;
 }
+
+/** How many pictures a team of two has got so far. */
+export const gotCount = s => s.history.filter(h => h.by.length).length;
+
+/** Two players' finished game, for the leaderboard (null: nothing to save). */
+export const teamResult = s => (s.race && s.phase === 'gameOver' && gotCount(s) > 0
+  ? { score: gotCount(s), durationS: s.minutes * 60, difficulty: raceKind(s.level, s.minutes) } : null);
+/** Races are only compared with others of the same length and kind of words. */
+export const raceKind = (words, minutes) => `${words}-${minutes}`;
 
 export const waitingOn = s => (s.phase === 'choose' ? [s.drawer] : []);
 export const waitingFor = s => waitingOn(s)[0] ?? null;
 
+const inkKey = s => `${s.game}.${s.n}`;
 /** Which drawing the ink belongs to, and who may add to it now (null: nobody). */
-export const inkFor = s => ({ key: `${s.game}.${s.n}`, seat: s.phase === 'draw' ? s.drawer : null });
+export const inkFor = s => ({ key: inkKey(s), seat: s.phase === 'draw' ? s.drawer : null });
 
 export function clockOf(s) {
-  const at = `${s.game}.${s.n}`;
+  const at = inkKey(s);
+  if (s.race) {
+    return s.phase === 'choose' || s.phase === 'draw' ? { key: `race${s.game}`, ms: s.minutes * 60000, action: { type: 'tick' } } : null;
+  }
   if (s.phase === 'choose') return { key: `choose${at}`, ms: CHOOSE_MS, action: { type: 'tick' } };
   if (s.phase === 'reveal') return { key: `reveal${at}`, ms: REVEAL_MS, action: { type: 'next' } };
   if (s.phase !== 'draw') return null;
@@ -98,12 +127,21 @@ function giveLetter(s, rng) {
   return hidden.length <= 2 ? s.letters : [...s.letters, hidden[Math.floor(rng() * hidden.length)]];
 }
 
+/** Adds this drawing to the history: its word, and who guessed it (first to last). */
+const record = s => [...s.history, {
+  key: inkKey(s), word: s.word, drawer: s.drawer,
+  by: s.guessed.map((place, seat) => ({ place, seat })).filter(x => x.place != null).sort((a, b) => a.place - b.place).map(x => x.seat),
+}];
+
 const reveal = (s, reason) => ({
-  ...s, phase: 'reveal', reason, scores: s.scores.map((n, i) => n + s.gains[i]),
+  ...s, phase: 'reveal', reason, scores: s.scores.map((n, i) => n + s.gains[i]), history: record(s),
 });
 
 export function act(s, a, rng = Math.random) {
   switch (a.type) {
+    case 'go':
+      return s.phase === 'ready' ? { ...s, phase: 'choose' } : s;
+
     case 'choose': {
       if (s.phase !== 'choose') return s;                      // (the clock chose first)
       if (a.seat !== s.drawer) throw new Error('It\'s not your turn to draw.');
@@ -118,7 +156,15 @@ export function act(s, a, rng = Math.random) {
       const text = String(a.text ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_GUESS);
       if (!text) throw new Error('Type a guess first.');
       const say = entry => [...s.chat, { seat: a.seat, ...entry }].slice(-MAX_CHAT);
-      if (!isRight(text, s.word)) return { ...s, chat: say({ text, close: isClose(text, s.word) }) };
+      if (!isRight(text, s.word)) {
+        const misses = s.misses + 1;
+        const letter = s.race && misses % MISSES_PER_LETTER === 0 && s.letters.length < MAX_LETTERS;
+        return { ...s, misses, letters: letter ? giveLetter(s, rng) : s.letters, chat: say({ text, close: isClose(text, s.word) }) };
+      }
+      if (s.race) {
+        const done = { ...s, guessed: s.guessed.map((x, i) => (i === a.seat ? 0 : x)) };
+        return turnTo({ ...done, history: record(done) }, s.n + 1, rng);
+      }
       const before = s.guessed.filter(x => x != null).length;
       const points = GUESS_POINTS[s.stage] + (before ? 0 : FIRST_BONUS);
       const next = {
@@ -130,9 +176,16 @@ export function act(s, a, rng = Math.random) {
 
     case 'skip':
       if (s.phase !== 'choose' && s.phase !== 'draw') return s;
+      if (a.n != null && a.n !== s.n) return s;                // (that one's over already)
+      // (Passed before a word was picked: nothing to remember)
+      if (s.race) return turnTo({ ...s, history: s.word ? record(s) : s.history }, s.n + 1, rng);
       return reveal({ ...s, word: s.word ?? s.options[0] }, 'skipped');
 
     case 'tick':
+      if (s.race) {
+        if (s.phase !== 'choose' && s.phase !== 'draw') return s;
+        return { ...s, phase: 'gameOver', reason: 'time', history: s.word ? record(s) : s.history };
+      }
       if (s.phase === 'choose') return { ...s, phase: 'draw', word: s.options[0] };
       if (s.phase !== 'draw') return s;
       return s.stage + 1 < STAGES.length ? { ...s, stage: s.stage + 1, letters: giveLetter(s, rng) } : reveal(s, 'time');
@@ -147,7 +200,7 @@ export function act(s, a, rng = Math.random) {
 
     case 'newGame':
       if (s.phase !== 'gameOver') return s;
-      return newGame({ players: s.players, rounds: s.rounds, seconds: s.seconds, words: s.level, game: s.game + 1, used: s.used, wins: s.wins, first: (s.first + 1) % s.players });
+      return newGame({ players: s.players, rounds: s.rounds, seconds: s.seconds, minutes: s.minutes, words: s.level, game: s.game + 1, used: s.used, wins: s.wins, first: (s.first + 1) % s.players });
 
     default:
       throw new Error(`Unknown action ${a.type}`);
@@ -176,6 +229,7 @@ export function rotate(v, seat) {
   const bySeat = a => a.map((_, i) => a[(i + seat) % n]);
   return {
     ...v, drawer: r(v.drawer), first: r(v.first), guessed: bySeat(v.guessed), gains: bySeat(v.gains), scores: bySeat(v.scores), wins: bySeat(v.wins),
+    history: v.history.map(h => ({ ...h, drawer: r(h.drawer), by: h.by.map(r) })),
     winners: v.winners && v.winners.map(r), chat: v.chat.map(c => ({ ...c, seat: r(c.seat) })),
   };
 }

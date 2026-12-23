@@ -6,31 +6,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, Trash2, Undo2 } from 'lucide-react';
 import { getSocket } from '../../utils/socket';
-import { COLORS, COLOR_NAMES, ERASER, WIDTHS, applyOp } from './ink';
+import { COLORS, COLOR_NAMES, ERASER, SHAPE, WIDTHS, applyOp, paint } from './ink';
 
 const SEND_MS = 60;
-const SHAPE = 4 / 3;            // the paper is always 4 wide by 3 tall
-
-function paint(ctx, stroke, size, from = 0) {
-  const { p, c, w } = stroke;
-  const at = i => [(p[i] / 1000) * size.w, (p[i + 1] / 1000) * size.h];
-  ctx.strokeStyle = COLORS[c];
-  ctx.fillStyle = COLORS[c];
-  ctx.lineWidth = (WIDTHS[w] / 1000) * size.w;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  if (p.length === 2) {
-    const [x, y] = at(0);
-    ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-  const start = Math.max(0, from - 2);
-  ctx.moveTo(...at(start));
-  for (let i = start + 2; i < p.length; i += 2) ctx.lineTo(...at(i));
-  ctx.stroke();
-}
 
 /** @param inkKey which drawing this is: a new one starts with a clean sheet */
 export function DrawBoard({ inkKey, drawing, width }) {
