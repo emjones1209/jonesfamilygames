@@ -349,11 +349,13 @@ export const TUTORIALS = {
     { emoji: '🎚️', heading: 'Difficulty', body: 'Easy: always a number you can spot by looking at one 3×3 box\nMedium: you\'ll need to look along rows and columns too\nHard: needs pencil marks, and spotting pairs\nExpert: needs cleverer patterns, such as triples and X-wings' },
   ],
   drawguess: [
-    { emoji: '🎨', heading: 'Goal', body: 'Take turns to draw a secret word while everyone else guesses. The most points after everyone has drawn wins. The host chooses how many turns you each get.' },
+    { emoji: '🎨', heading: 'Goal', body: 'Take turns to draw a secret word while everyone else guesses. The most points after everyone has drawn wins. The host chooses how many turns you each get.\nWith just two of you, you\'re a team instead (see Two Players).' },
     { emoji: '✏️', heading: 'Drawing', body: 'Pick one of three words before the clock picks for you. Then draw it with your finger or a pencil: choose colors and pen sizes, rub out, undo or start again.\nNo letters or numbers, and no talking!' },
     { emoji: '⌨️', heading: 'Guessing', body: 'Type what you think it is, as often as you like. Capitals, spaces and "a" or "the" don\'t matter. If you\'re one letter out it says so, but only to you.\nEveryone sees wrong guesses, but not right ones, so you can\'t give it away.' },
     { emoji: '🔡', heading: 'Letters', body: 'The dashes show how long the word is. Halfway through the time a letter is given away, and another at three quarters.' },
     { emoji: '📊', heading: 'Scoring', body: 'A right guess scores 100, or 75 after the first letter is given away, or 50 after the second. The first person to get it earns 25 more.\nThe artist scores 50 when someone gets it, and 25 for each person after that. So draw clearly!' },
+    { emoji: '🤝', heading: 'Two Players', body: 'You\'re a team against the clock! One draws and the other guesses. As soon as it\'s guessed, swap over, and get as many as you can before the time runs out.\nEvery three wrong guesses gives away a letter, up to two. Stuck? Either of you can pass.\nYour best goes on the leaderboard, with one for each kind of words and length of game.' },
+    { emoji: '🖼️', heading: 'The Gallery', body: 'At the end, look back at everyone\'s drawings. Tap one to see it big. They\'re gone once you play again, so enjoy them while they last!' },
   ],
   wordtiles: [
     { emoji: '🔤', heading: 'Goal', body: 'Make words on the board, crossword style, from the seven tiles in your rack. The most points at the end wins.' },

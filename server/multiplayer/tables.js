@@ -33,9 +33,11 @@
  *   mp:ink    { op }                              a little more of the drawing, from whoever's drawing: passed on
  *                                                 to the others as mp:ink { key, op } (see games/drawguess/ink.js)
  *   mp:inkAll                  → ack { key, strokes }   the drawing so far (on arriving, or reconnecting)
+ *   mp:inkRecap                → ack { drawings: { key: strokes } }   every drawing, once the game's over
  *   mp:mine                    → ack { tables }   the open tables I have a seat at, latest first (for "Rejoin your table")
  * To each player:
  *   mp:table  { code, game, status, hostId, level, options, clock, you, seats, view }
+ *   mp:scored { code }                            the team's result is on the leaderboard now
  *   mp:reaction { seat, emoji }                   (robots send them too, now and then: see chatter.js)
  *
  * Notifications: someone who sends an invitation and puts their iPad down can
@@ -54,6 +56,8 @@
 //     ms later, the table makes that action by itself (after: ms more that will follow it, for the
 //     time shown). Everyone is sent how long is left.
 //   inkFor(state) → { key, seat }: which drawing is on the table, and who may add to it (see mp:ink)
+//   teamResult(state) → { score, durationS, difficulty } | null: at the end of a game played as a
+//     team, what to put on the leaderboard (see saveTeamScore)
 //   robotDelay(state): how long a robot thinks (ms), if not the usual moment
 // allow(table, move): a game's own check on a move, at the table (returns why it isn't allowed, or null)
 const load = name => require(`../../client/src/games/${name}.js`);
@@ -181,13 +185,14 @@ const GAMES = {
   // People only, too. The drawing goes round the table by itself (mp:ink)
   drawguess: {
     name: 'Draw and Guess', seats: 8, minSeats: 2, engine: load('drawguess/drawEngine'), noRobots: true,
-    moves: ['choose', 'guess', 'skip'], tableMoves: ['next', 'newGame'],
+    moves: ['choose', 'guess', 'skip'], tableMoves: ['go', 'next', 'newGame'],
     options: {
       words: { values: ['easy', 'medium', 'hard'], default: 'easy' }, rounds: { values: [1, 2, 3], default: 2 },
-      seconds: { values: [60, 90, 120], default: 90 },
+      seconds: { values: [60, 90, 120], default: 90 }, minutes: { values: [2, 3, 5], default: 3 },
     },
-    // Giving up on a drawing is up to the artist, unless they've gone
+    // Giving up on a drawing is up to the artist, unless they've gone (or it's two playing as a team)
     allow: (table, move) => {
+      if (table.state.race) return null;
       const artist = table.seats[table.state.drawer];
       return move.type === 'skip' && move.seat !== table.state.drawer && artist?.connected ? `${artist.name} is still drawing.` : null;
     },
@@ -238,6 +243,7 @@ const REACTIONS = [
   'Too easy! 😎', 'Bring it on!', 'Is that all? 🥱', 'Watch and learn!',
 ];
 const LEVELS = ['easy', 'medium', 'hard'];
+const MAX_GALLERY = 80;                                // drawings kept to look back on at the end of a game
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ';        // no I, L or O (easily confused)
 
 function createTables(io, {
@@ -249,6 +255,7 @@ function createTables(io, {
   idleMs = 3 * 60 * 60 * 1000,
   notify = () => {},
   notifyAgainMs = 15 * 60 * 1000,   // iPads reconnect all the time: only tell of the same guest again after this
+  saveTeamScore = async () => {},   // ({ game, userIds, names, score, durationS, difficulty }) → saved
   clockRate = 1,          // (tests run games' time limits faster)
   turnNotifyMs = 30000,   // your turn, and you're away: tell you after this (once a turn)
 } = {}) {
@@ -353,7 +360,10 @@ function createTables(io, {
   function inkOn(table) {
     const now = table.status === 'playing' && table.state ? GAMES[table.game].engine.inkFor?.(table.state) : null;
     if (!now) return null;
-    if (table.ink?.key !== now.key) table.ink = { key: now.key, strokes: [] };
+    if (table.ink?.key !== now.key) {
+      if (table.ink?.strokes.length && table.gallery.size < MAX_GALLERY) table.gallery.set(table.ink.key, table.ink.strokes);
+      table.ink = { key: now.key, strokes: [] };
+    }
     return { ...table.ink, seat: now.seat };
   }
 
@@ -433,9 +443,20 @@ function createTables(io, {
   function apply(table, action) {
     const before = table.state;
     table.state = GAMES[table.game].engine.act(table.state, action);
+    if (action.type === 'newGame' && table.state !== before) { table.gallery.clear(); table.ink = null; }
     broadcast(table);
+    if (before.phase !== 'gameOver' && table.state.phase === 'gameOver') recordTeam(table);
     schedule(table);
     chatter(table, before);
+  }
+
+  /** A game played as a team is over: put it on the leaderboard, and tell the table once it's there. */
+  function recordTeam(table) {
+    const result = GAMES[table.game].engine.teamResult?.(table.state);
+    if (!result || !table.seats.every(s => s?.type === 'human')) return;
+    Promise.resolve(saveTeamScore({ game: table.game, userIds: table.seats.map(s => s.userId), names: table.seats.map(s => s.name), ...result }))
+      .then(() => io.to(table.code).emit('mp:scored', { code: table.code }))
+      .catch(e => console.error('Saving a team score failed:', e.message));
   }
 
   /** Now and then, a robot reacts to what just happened (see chatter.js), as a person would. */
@@ -477,7 +498,7 @@ function createTables(io, {
       const table = {
         code, game, hostId: user.id, status: 'lobby', level: 'hard', options: defaultOptions(game), state: null, timer: null,
         seats: Array(GAMES[game].seats).fill(null), lastActive: Date.now(), lastReaction: new Map(), lastSaid: new Map(),
-        watchers: new Set(), notified: new Map(), turnTimers: new Map(), turnNotified: new Set(),
+        watchers: new Set(), notified: new Map(), turnTimers: new Map(), turnNotified: new Set(), gallery: new Map(),
       };
       table.seats[0] = { type: 'human', userId: user.id, name: user.displayName, connected: true };
       tables.set(code, table);
@@ -526,6 +547,17 @@ function createTables(io, {
       const table = current();
       const ink = table && inkOn(table);
       if (typeof ack === 'function') ack(ink ? { key: ink.key, strokes: ink.strokes } : { key: null, strokes: [] });
+    });
+
+    // Everyone's drawings, to look back on once the game's over
+    on('mp:inkRecap', (_, ack) => {
+      if (typeof ack !== 'function') return;
+      const table = current();
+      if (!table || table.state?.phase !== 'gameOver') return ack({ drawings: {} });
+      const last = inkOn(table);
+      const drawings = Object.fromEntries(table.gallery);
+      if (last?.strokes.length) drawings[last.key] = last.strokes;
+      ack({ drawings });
     });
 
     // The tables this person has a seat at, on whatever device they joined from

@@ -26,13 +26,14 @@ function robotNames(seats) {
 
 let server, io, tables, url;
 const clients = [];
+const teamScores = [];    // …and the team scores that would have been saved
 const notices = [];       // the notifications that would have gone to people's phones
 
 before(async () => {
   server = http.createServer();
   io = new Server(server);
   io.use(socketAuth);
-  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, turnNotifyMs: 40, clockRate: 0.02, chatterRng: () => 0, notify: (userIds, message) => notices.push({ userIds, message }) });
+  tables = createTables(io, { robotMs: 2, collectMs: 2, awayMs: 60, sayAfterMs: 1, turnNotifyMs: 40, clockRate: 0.02, chatterRng: () => 0, saveTeamScore: async s => { teamScores.push(s); }, notify: (userIds, message) => notices.push({ userIds, message }) });
   await new Promise(resolve => server.listen(0, resolve));
   url = `http://localhost:${server.address().port}`;
 });
@@ -653,6 +654,7 @@ test('Draw and Guess: the drawing goes to everyone, only from the artist, and th
   await until(() => [mom, dad, kid].every(p => p.socket.connected));
   const { code } = await mom.emit('mp:create', { game: 'drawguess' });
   await dad.emit('mp:join', { code });
+  await kid.emit('mp:join', { code });
   mom.socket.emit('mp:option', { key: 'seconds', value: 120 });
   await until(() => dad.table?.options.seconds === 120);
   mom.socket.emit('mp:start');
@@ -682,12 +684,49 @@ test('Draw and Guess: the drawing goes to everyone, only from the artist, and th
   await until(() => dad.errors.length > 0);
   assert.match(dad.errors.at(-1), /Mom is still drawing/);
   dad.socket.emit('mp:action', { action: { type: 'guess', text: word.toUpperCase() } });
+  kid.socket.emit('mp:action', { action: { type: 'guess', text: word } });
   await until(() => mom.table.view.phase === 'reveal');
   assert.equal(dad.table.view.word, word);
   mom.socket.emit('mp:ink', { op: { t: 'c' } });                                     // too late to change it
   await until(() => dad.table.view.n === 1);                                          // (the clock moves on)
   assert.deepEqual((await dad.emit('mp:inkAll', null)).strokes, []);                  // a clean sheet
   assert.equal(got.length, 2);
+  for (const p of [mom, dad, kid]) p.socket.emit('mp:leave');
+});
+
+test('Draw and Guess for two: a team against one clock, with a score to save and pictures to look back on', async () => {
+  const [mom, dad] = [player(231, 'Mom'), player(232, 'Dad')];
+  await until(() => [mom, dad].every(p => p.socket.connected));
+  const { code } = await mom.emit('mp:create', { game: 'drawguess' });
+  await dad.emit('mp:join', { code });
+  const scored = [];
+  dad.socket.on('mp:scored', m => scored.push(m));
+  mom.socket.emit('mp:start');
+  await until(() => dad.table?.view?.phase === 'ready' && mom.table.view);
+  assert.equal(dad.table.clock, null);
+  dad.socket.emit('mp:action', { action: { type: 'go' } });
+  await until(() => mom.table.view.phase === 'choose');
+  assert.ok(mom.table.clock);
+  const word = mom.table.view.options[0];
+  mom.socket.emit('mp:action', { action: { type: 'choose', choice: 0 } });
+  await until(() => dad.table.view.phase === 'draw');
+  mom.socket.emit('mp:ink', { op: { t: 's', id: 1, c: 3, w: 1, p: [10, 20] } });
+  await dad.emit('mp:inkAll', null);
+  assert.deepEqual((await dad.emit('mp:inkRecap', null)).drawings, {});       // not until the end
+  dad.socket.emit('mp:action', { action: { type: 'guess', text: word } });
+  await until(() => dad.table.view.phase === 'choose' && dad.table.view.drawer === 1);
+  dad.socket.emit('mp:action', { action: { type: 'choose', choice: 0 } });
+  await until(() => mom.table.view.phase === 'draw');
+  dad.socket.emit('mp:ink', { op: { t: 's', id: 2, c: 0, w: 0, p: [5, 5] } });
+  await until(() => mom.table.view.phase === 'gameOver');                      // (the clock ran out)
+  await until(() => scored.length === 1);
+  assert.deepEqual(teamScores, [{ game: 'drawguess', userIds: [231, 232], names: ['Mom', 'Dad'], score: 1, durationS: 180, difficulty: 'easy-3' }]);
+  const { drawings } = await mom.emit('mp:inkRecap', null);
+  assert.deepEqual(mom.table.view.history.map(h => drawings[h.key]), [[{ id: 1, c: 3, w: 1, p: [10, 20] }], [{ id: 2, c: 0, w: 0, p: [5, 5] }]]);
+  // Playing again starts with nothing in the gallery
+  mom.socket.emit('mp:action', { action: { type: 'newGame' } });
+  await until(() => mom.table.view.phase === 'ready');
+  assert.deepEqual((await mom.emit('mp:inkRecap', null)).drawings, {});
   mom.socket.emit('mp:leave');
   dad.socket.emit('mp:leave');
 });

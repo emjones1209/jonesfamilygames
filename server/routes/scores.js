@@ -98,5 +98,47 @@ router.get('/daily/:game', requireAuth, async (req, res) => {
   }
 });
 
+/** Two people's score as a team: one row, under the first of them, with both in its metadata. */
+async function saveTeamScore({ game, userIds, names, score, durationS, difficulty }) {
+  await pool.query(
+    'INSERT INTO scores (user_id, game, score, duration_s, difficulty, metadata) VALUES ($1,$2,$3,$4,$5,$6)',
+    [userIds[0], game, score, durationS ?? null, difficulty ?? null, JSON.stringify({ team: userIds, names })]
+  );
+}
+
+// GET /api/scores/teams/:game?difficulty=easy-3 — each team's best score at that kind of
+// game, best first (whoever got there first, if they're level)
+const TEAM_SCAN = 1000, TEAMS_SHOWN = 10;
+router.get('/teams/:game', requireAuth, async (req, res) => {
+  const { difficulty } = req.query;
+  if (typeof difficulty !== 'string') return res.status(400).json({ error: 'difficulty required' });
+  try {
+    const { rows } = await pool.query(
+      `SELECT score, metadata, created_at FROM scores
+       WHERE game = $1 AND difficulty = $2
+       ORDER BY score DESC, created_at, id
+       LIMIT ${TEAM_SCAN}`,
+      [req.params.game, difficulty]
+    );
+    const people = await pool.query('SELECT id, display_name FROM users');
+    const nameNow = new Map(people.rows.map(u => [u.id, u.display_name]));
+    const best = new Map();
+    for (const row of rows) {
+      const meta = typeof row.metadata === 'string' ? JSON.parse(row.metadata || '{}') : (row.metadata ?? {});
+      if (!Array.isArray(meta.team)) continue;
+      const key = [...meta.team].sort((a, b) => a - b).join('+');      // (the same two, whoever was host)
+      if (best.has(key)) continue;
+      best.set(key, {
+        names: meta.team.map((id, i) => nameNow.get(id) ?? meta.names?.[i] ?? 'Someone'),
+        ids: meta.team, score: row.score, at: row.created_at, you: meta.team.includes(req.user.id),
+      });
+    }
+    res.json([...best.values()].slice(0, TEAMS_SHOWN));
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 module.exports = router;
+module.exports.saveTeamScore = saveTeamScore;
 module.exports.playedTime = playedTime;   // (for tests)

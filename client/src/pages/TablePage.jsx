@@ -49,7 +49,7 @@ import { rotate as rotateCrazy, waitingFor as waitingCrazy, TARGET_CHOICES as CR
 import { CrazyTable } from '../games/crazy8/CrazyTable';
 import { rotate as rotateTriviaNight, waitingOn as waitingOnTriviaNight, CATEGORIES, DIFFICULTIES as TRIVIA_LEVELS, COUNT_CHOICES, SECONDS_CHOICES } from '../games/trivianight/triviaNightEngine';
 import { TriviaNightTable } from '../games/trivianight/TriviaNightTable';
-import { rotate as rotateDraw, waitingOn as waitingOnDraw, LEVELS as DRAW_LEVELS, ROUND_CHOICES as DRAW_ROUNDS, SECONDS_CHOICES as DRAW_SECONDS } from '../games/drawguess/drawEngine';
+import { rotate as rotateDraw, waitingOn as waitingOnDraw, LEVELS as DRAW_LEVELS, ROUND_CHOICES as DRAW_ROUNDS, SECONDS_CHOICES as DRAW_SECONDS, MINUTES_CHOICES as DRAW_MINUTES } from '../games/drawguess/drawEngine';
 import { DrawGuessTable } from '../games/drawguess/DrawGuessTable';
 import { rotate as rotateWordTiles, waitingFor as waitingWordTiles } from '../games/wordtiles/tilesEngine';
 import { WordTilesTable } from '../games/wordtiles/WordTilesTable';
@@ -184,11 +184,12 @@ const GAMES = {
   },
   drawguess: {
     name: 'Draw and Guess', Table: DrawGuessTable, rotate: rotateDraw, minSeats: 2, noRobots: true,
-    seatNote: '2 to 8 people, taking turns to draw (best with 3 or more). Empty seats are left out when the game starts.',
+    seatNote: 'Two of you are a team, racing the clock to get as many pictures as you can. With 3 to 8, take turns to draw and play for points. Empty seats are left out when the game starts.',
     options: [
       { key: 'words', label: 'Words', values: DRAW_LEVELS, names: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } },
-      { key: 'rounds', label: 'Turns to draw each', values: DRAW_ROUNDS, unit: 'turn' },
-      { key: 'seconds', label: 'Time to draw', values: DRAW_SECONDS, names: { 60: '60 s', 90: '90 s', 120: '2 min' } },
+      { key: 'rounds', label: 'Turns to draw each', values: DRAW_ROUNDS, unit: 'turn', when: (o, people) => people > 2 },
+      { key: 'seconds', label: 'Time to draw', values: DRAW_SECONDS, names: { 60: '60 s', 90: '90 s', 120: '2 min' }, when: (o, people) => people > 2 },
+      { key: 'minutes', label: 'Time on the clock', values: DRAW_MINUTES, unit: 'minute', names: { 2: '2 min', 3: '3 min', 5: '5 min' }, when: (o, people) => people <= 2 },
     ],
   },
   // People only: clues need a person's imagination (and robots would know the key)
@@ -365,8 +366,8 @@ export default function TablePage() {
     const host = hostSeat?.name ?? 'the host';
     const filled = table.seats.filter(Boolean).length;
     const needed = (game.minSeats ?? n) - filled;
-    // The settings the host picks (some only matter in one way of playing)
-    const options = (game.options ?? (game.option ? [game.option] : [])).filter(o => !o.when || o.when(table.options));
+    // The settings the host picks (some only matter in one way of playing, or for so many people)
+    const options = (game.options ?? (game.option ? [game.option] : [])).filter(o => !o.when || o.when(table.options, filled));
     const valueText = (o, v) => o.names?.[v] ?? `${v} ${o.unit}${v === 1 ? '' : 's'}`;
     const chosenText = options.map(o => valueText(o, table.options?.[o.key])).join('; ');
     const problem = needed <= 0 && game.startProblem?.(table.seats.map((s, i) => (s ? i : -1)).filter(i => i >= 0), table.options);
@@ -551,7 +552,7 @@ export default function TablePage() {
   );
 
   return (
-    <game.Table view={view} names={names} error={error} reactions={shown} absent={absent} clock={table.clock}
+    <game.Table view={view} names={names} userIds={table.seats.map((_, i) => table.seats[(i + you) % n].userId)} error={error} reactions={shown} absent={absent} clock={table.clock}
       // (for the saved game log: who's a robot, and how well robots play)
       about={[`Robots (${table.level}): ${table.seats.map((seat, i) => (seat?.type === 'robot' || seat?.away ? names[(i - you + n) % n] : null)).filter(Boolean).join(', ') || 'none'}.`]}
       // The server fills in your real seat; anything counted from your seat is turned back first

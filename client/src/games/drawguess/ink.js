@@ -14,6 +14,7 @@ export const COLORS = ['#111827', '#6b7280', '#ffffff', '#dc2626', '#f97316', '#
 export const COLOR_NAMES = ['black', 'gray', 'white (eraser)', 'red', 'orange', 'yellow', 'green', 'light blue', 'blue', 'purple', 'pink', 'brown', 'peach'];
 export const ERASER = 2;
 export const WIDTHS = [6, 14, 30, 70];                 // in the same 1000ths
+export const SHAPE = 4 / 3;                            // the paper is always 4 wide by 3 tall
 const MAX_OP = 600, MAX_NUMBERS = 60000, MAX_STROKES = 2000;
 
 const whole = (x, max) => Number.isInteger(x) && x >= 0 && x <= max;
@@ -42,4 +43,26 @@ export function applyOp(strokes, op) {
   if (last?.id !== op.id || strokes.reduce((n, s) => n + s.p.length, 0) > MAX_NUMBERS) return false;
   last.p.push(...op.p);
   return true;
+}
+
+/** Draws a stroke on a canvas `size` { w, h } big, from the given place in its points on. */
+export function paint(ctx, stroke, size, from = 0) {
+  const { p, c, w } = stroke;
+  const at = i => [(p[i] / 1000) * size.w, (p[i + 1] / 1000) * size.h];
+  ctx.strokeStyle = COLORS[c];
+  ctx.fillStyle = COLORS[c];
+  ctx.lineWidth = (WIDTHS[w] / 1000) * size.w;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (p.length === 2) {
+    const [x, y] = at(0);
+    ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  const start = Math.max(0, from - 2);
+  ctx.moveTo(...at(start));
+  for (let i = start + 2; i < p.length; i += 2) ctx.lineTo(...at(i));
+  ctx.stroke();
 }

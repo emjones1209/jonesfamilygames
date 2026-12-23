@@ -1,6 +1,6 @@
 /**
  * The home-screen page for a game that's only played at a play-together table:
- * what it is, how to play, and a button that opens a table.
+ * what it is, how to play, and a button that opens a table. Anything else a game has to show (`children`) goes at the bottom.
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { Button } from '../components/Button';
 import { RulesButton } from '../components/RulesButton';
 import { request } from '../utils/socket';
 
-export function TogetherIntro({ game, title, emoji, bgClass, intro, points, note }) {
+export function TogetherIntro({ game, title, emoji, bgClass, intro, points, note, children }) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -37,6 +37,7 @@ export function TogetherIntro({ game, title, emoji, bgClass, intro, points, note
         {error && <p role="alert" className="text-red-300 text-center">{error}</p>}
         <Button variant="ghost" className="w-full" onClick={() => navigate('/together')}>Join someone&apos;s table</Button>
         <p className="text-white/40 text-xs text-center">{note}</p>
+        {children}
       </div>
     </div>
   );
